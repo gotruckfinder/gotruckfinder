@@ -58,14 +58,20 @@
       const heading = document.createElement("h3");
       heading.textContent = vehicle.title || "Used " + category;
       body.appendChild(heading);
-      addLine(body, "Brand", vehicle.brand);
-      addLine(body, "Model", vehicle.model);
-      addLine(body, "Year", vehicle.year);
-      if (category === "Tank Trucks") {
-        addLine(body, "Tanker Volume", vehicle.mileage ? String(vehicle.mileage) + " CBM" : "");
+      if (category === "Aerial Work Platforms") {
+        addLine(body, "Brand", vehicle.brand);
+        addLine(body, "Year", vehicle.year);
+        addLine(body, "Boom Length", vehicle.boom_length || vehicle.boomLength);
       } else {
-        addLine(body, "Type", vehicle.sub_category || vehicle.subCategory);
-        addLine(body, "Specifications", vehicle.specifications);
+        addLine(body, "Brand", vehicle.brand);
+        addLine(body, "Model", vehicle.model);
+        addLine(body, "Year", vehicle.year);
+        if (category === "Tank Trucks") {
+          addLine(body, "Tanker Volume", vehicle.mileage ? String(vehicle.mileage) + " CBM" : "");
+        } else {
+          addLine(body, "Type", vehicle.sub_category || vehicle.subCategory);
+          addLine(body, "Specifications", vehicle.specifications);
+        }
       }
       const price = document.createElement("p");
       price.className = "category-vehicle-price";
