@@ -84,9 +84,11 @@ h1{
 .layout > div:first-child{width:100%;min-width:0}
 .layout > .info{width:100%;min-width:0}
 .main-image{
+  display:block;
   width:100%;
-  height:390px;
-  object-fit:cover;
+  height:auto;
+  aspect-ratio:16 / 9;
+  object-fit:contain;
   border-radius:12px;
   background:#edf3fb;
 }
@@ -97,9 +99,11 @@ h1{
   margin-top:12px;
 }
 .gallery img{
+  display:block;
   width:100%;
-  height:85px;
-  object-fit:cover;
+  height:auto;
+  aspect-ratio:1 / 1;
+  object-fit:contain;
   border-radius:7px;
   cursor:pointer;
   background:#edf3fb;
@@ -256,7 +260,7 @@ footer{
   header{flex-direction:column}
   nav{justify-content:center}
   .layout{grid-template-columns:1fr}
-  .main-image{height:270px}
+  .main-image{height:auto}
   main{padding:25px 15px 45px}
   .buttons{flex-wrap:wrap}
   .buttons a,
