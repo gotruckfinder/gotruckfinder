@@ -238,7 +238,12 @@ th:nth-child(4),td:nth-child(4){width:36%}
         <div><label>Crane Brand</label><input name="crane_brand"></div>
         <div><label>Crane Capacity</label><input name="crane_capacity"></div>
         <div><label>Boom Type</label><input name="boom_type"></div>
-        <div><label>Boom Length</label><input name="boom_length"></div>
+      </div>
+    </div>
+    <div id="aerialBoomLengthField" style="display:none;">
+      <h3>Aerial Work Platform Specifications</h3>
+      <div class="form-grid">
+        <div><label>Boom Length</label><input name="boom_length" placeholder="e.g. 25 m"></div>
       </div>
     </div>
 
@@ -404,6 +409,7 @@ function toggleCategoryFields() {
   const generalSubtype = document.getElementById("generalSubtype");
   const videoField = document.getElementById("vehicleVideoField");
   const craneField = document.getElementById("craneSpecificationsField");
+  const aerialBoomLengthField = document.getElementById("aerialBoomLengthField");
   const specificationsField = form.elements.specifications;
   const mileageFieldLabel = document.getElementById("mileageFieldLabel");
   const mileageField = form.elements.mileage;
@@ -434,6 +440,7 @@ function toggleCategoryFields() {
   if (generalField) generalField.style.display = category && !isSanitation ? "block" : "none";
   if (videoField) videoField.style.display = "block";
   if (craneField) craneField.style.display = isTruckCrane ? "block" : "none";
+  if (aerialBoomLengthField) aerialBoomLengthField.style.display = category === "Aerial Work Platforms" ? "block" : "none";
   if (sanitationSubtype) {
     sanitationSubtype.disabled = !isSanitation;
     sanitationSubtype.required = isSanitation;
