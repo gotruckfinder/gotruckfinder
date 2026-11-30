@@ -48,6 +48,7 @@
       #gtf-site-footer .gtf-footer-brand p,#gtf-site-footer .gtf-footer-contact p{margin:6px 0 0;color:#d8e7fa;font-size:13px;line-height:1.5}
       #gtf-site-footer .gtf-footer-logo{display:inline-block;color:#fff!important;font-size:22px;font-weight:800;letter-spacing:.5px;text-decoration:none}
       #gtf-site-footer .gtf-footer-col{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+      #gtf-site-footer nav.gtf-footer-col{gap:2px}
       #gtf-site-footer .gtf-footer-col h2{margin:0 0 3px;color:#fff;font-size:14px;font-weight:700;letter-spacing:.7px}
       #gtf-site-footer .gtf-footer-col a{color:#d8e7fa!important;font-size:13px;line-height:1.15;text-decoration:none;overflow-wrap:anywhere}
       #gtf-site-footer .gtf-footer-col a:hover,#gtf-site-footer .gtf-footer-bottom a:hover{color:#fff!important;text-decoration:underline}
