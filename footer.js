@@ -48,9 +48,9 @@
       #gtf-site-footer .gtf-footer-brand p,#gtf-site-footer .gtf-footer-contact p{margin:3px 0 0;color:#d8e7fa;font-size:13px;line-height:1.3}
       #gtf-site-footer .gtf-footer-logo{display:inline-block;color:#fff!important;font-size:22px;font-weight:800;letter-spacing:.5px;text-decoration:none}
       #gtf-site-footer .gtf-footer-col{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
-      #gtf-site-footer nav.gtf-footer-col{gap:0}
+      #gtf-site-footer nav.gtf-footer-col{display:flex!important;flex-direction:column!important;gap:0!important;row-gap:0!important}
       #gtf-site-footer .gtf-footer-col h2{margin:0 0 1px;color:#fff;font-size:14px;font-weight:700;letter-spacing:.7px}
-      #gtf-site-footer .gtf-footer-col a{color:#d8e7fa!important;font-size:13px;line-height:1.0;text-decoration:none;overflow-wrap:anywhere}
+      #gtf-site-footer .gtf-footer-col a{display:block!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important;color:#d8e7fa!important;font-size:13px!important;line-height:1.15!important;text-decoration:none;overflow-wrap:anywhere}
       #gtf-site-footer .gtf-footer-col a:hover,#gtf-site-footer .gtf-footer-bottom a:hover{color:#fff!important;text-decoration:underline}
       #gtf-site-footer .gtf-footer-contact .gtf-footer-cta{display:inline-block;margin-top:3px;padding:7px 14px;border-radius:4px;background:#fff;color:#073778!important;font-weight:700;letter-spacing:.4px;text-decoration:none}
       #gtf-site-footer .gtf-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding-top:7px;border-top:1px solid rgba(216,231,250,.25);font-size:12px;line-height:1.3}
