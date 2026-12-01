@@ -553,6 +553,17 @@ function showVehicleForm() {
   const form = document.getElementById("vehicleForm");
 
   form.reset();
+
+  // Always start a new vehicle with blank SEO fields.
+  // Do not carry SEO values over from the vehicle edited immediately before this one.
+  ["seo_title", "meta_description", "focus_keyword", "related_keywords", "image_alt"].forEach(name => {
+    const field = form.elements.namedItem(name);
+    if (field) {
+      field.value = "";
+      field.defaultValue = "";
+    }
+  });
+
   const videoUrlField = form.elements.namedItem("video_url");
   if (videoUrlField) videoUrlField.value = "";
   setRichEditor("vehicleDescriptionEditor","");
