@@ -216,24 +216,18 @@ th:nth-child(4),td:nth-child(4){width:36%}
 
       <div>
         <label>Drive Type</label>
-        <input name="location" placeholder="e.g. 4x2, 6x4, 8x4">
+        <input name="drive_type" placeholder="e.g. 4x2, 6x4, 8x4">
       </div>
 
     </div>
 
-    <h3>Vehicle Specifications</h3>
+    <h3>Vehicle Overview</h3>
     <div class="form-grid">
-      <div>
-        <label>Engine</label>
-        <input name="engine">
-      </div>
-      <div>
-        <label>Horsepower</label>
-        <input name="horsepower" type="number">
-      </div>
+      <div><label>Engine (Overview)</label><input name="engine" placeholder="e.g. Weichai WP10"></div>
+      <div><label>Horsepower</label><input name="horsepower" type="number" placeholder="e.g. 336"></div>
     </div>
     <div id="craneSpecificationsField" style="display:none;">
-      <h3>Truck Crane Specifications</h3>
+      <h3>Crane Overview</h3>
       <div class="form-grid">
         <div><label>Crane Brand</label><input name="crane_brand"></div>
         <div><label>Crane Capacity</label><input name="crane_capacity"></div>
@@ -241,18 +235,26 @@ th:nth-child(4),td:nth-child(4){width:36%}
       </div>
     </div>
     <div id="aerialBoomLengthField" style="display:none;">
-      <h3>Aerial Work Platform Specifications</h3>
+      <h3>Aerial Work Platform Overview</h3>
       <div class="form-grid">
         <div><label>Boom Length</label><input name="boom_length" placeholder="e.g. 25 m"></div>
       </div>
     </div>
 
-<h3>Vehicle Details</h3>
+    <h3>Vehicle Specification</h3>
+    <div id="vehicleSpecificationEditor" class="spec-editor"></div>
 
-<div>
-  <label id="specificationsFieldLabel">Category-specific Specifications</label>
-  <textarea name="specifications" rows="10" placeholder="Enter relevant professional specifications: tank capacity, working height, loading volume, cleaning width, suction capacity, water tank volume, or other category-specific parameters."></textarea>
-</div>
+    <h3>Engine Specification</h3>
+    <div id="engineSpecificationEditor" class="spec-editor"></div>
+
+    <h3>Gearbox Specification</h3>
+    <div id="gearboxSpecificationEditor" class="spec-editor"></div>
+
+    <h3>Crane Specification</h3>
+    <div id="craneSpecificationEditor" class="spec-editor"></div>
+
+    <h3>Container Dimensions</h3>
+    <div id="containerDimensionsEditor" class="spec-editor"></div>
 
 <div class="wide">
   <label>Description</label><textarea name="description" id="vehicleDescriptionValue" hidden></textarea>
@@ -532,6 +534,106 @@ async function uploadRichImage(input, editorId) {
 function setRichEditor(editorId,value){const editor=document.getElementById(editorId);if(editor)editor.innerHTML=String(value||"");}
 function syncRichEditor(editorId,fieldId){const editor=document.getElementById(editorId),field=document.getElementById(fieldId);if(editor&&field)field.value=editor.innerHTML;}
 
+const SPEC_EDITOR_DEFAULTS = {
+  vehicleSpecificationEditor: ["Overall Length","Overall Width","Overall Height","Wheelbase","Front Track","Rear Track","GVW","Payload Capacity"],
+  engineSpecificationEditor: ["Engine Brand","Engine Model","Horsepower","Displacement","Emission Standard","Fuel Type","Maximum Torque","Engine Cylinders"],
+  gearboxSpecificationEditor: ["Gearbox Brand","Gearbox Model","Forward Gears","Reverse Gears","Transmission Type","Clutch Type"],
+  craneSpecificationEditor: ["Crane Brand","Lifting Capacity","Boom Type","Boom Sections","Maximum Boom Length","Maximum Lifting Height","Working Radius","Outriggers","Control Type","Rotation Angle"],
+  containerDimensionsEditor: ["Length","Width","Height"]
+};
+
+function addSpecEditorRow(root, item = {}) {
+  const row = document.createElement("div");
+  row.dataset.specRow = "1";
+  row.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;margin:8px 0;";
+  const name = document.createElement("input");
+  name.type = "text";
+  name.className = "spec-parameter";
+  name.placeholder = "Parameter";
+  name.value = String(item.name || "");
+  name.setAttribute("aria-label","Parameter name");
+  const value = document.createElement("input");
+  value.type = "text";
+  value.className = "spec-value";
+  value.placeholder = "Value";
+  value.value = String(item.value || "");
+  value.setAttribute("aria-label","Parameter value");
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Remove";
+  remove.style.cssText = "padding:9px 12px;background:#a82424;white-space:nowrap;";
+  remove.addEventListener("click", () => row.remove());
+  row.append(name,value,remove);
+  root.appendChild(row);
+}
+
+function renderSpecEditor(editorId, rows) {
+  const root = document.getElementById(editorId);
+  if (!root) return;
+  root.replaceChildren();
+  const heading = document.createElement("div");
+  heading.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin:0 0 5px;color:#526581;font-size:13px;font-weight:600;";
+  heading.innerHTML = "<span>Parameter</span><span>Value</span><span></span>";
+  root.appendChild(heading);
+  (Array.isArray(rows) && rows.length ? rows : [{name:"",value:""}]).forEach(item => addSpecEditorRow(root,item));
+  const add = document.createElement("button");
+  add.type = "button";
+  add.textContent = "+ Add Parameter";
+  add.style.cssText = "margin-top:6px;background:#1677d2;";
+  add.addEventListener("click", () => addSpecEditorRow(root));
+  root.appendChild(add);
+}
+
+function readSpecRows(value, editorId) {
+  const raw = String(value || "").trim();
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map(item => ({
+          name: String(item?.name || ""),
+          value: String(item?.value || "")
+        }));
+      }
+    } catch (_) {
+      // Preserve legacy free-text specifications as a single editable row.
+    }
+    return [{name:"Additional Specifications",value:raw}];
+  }
+  return (SPEC_EDITOR_DEFAULTS[editorId] || []).map(name => ({name,value:""}));
+}
+
+function getSpecRows(editorId) {
+  const root = document.getElementById(editorId);
+  if (!root) return [];
+  return Array.from(root.querySelectorAll("[data-spec-row]"))
+    .map(row => ({
+      name: row.querySelector(".spec-parameter")?.value.trim() || "",
+      value: row.querySelector(".spec-value")?.value.trim() || ""
+    }))
+    .filter(item => item.name && item.value);
+}
+
+function resetSpecEditors() {
+  Object.entries(SPEC_EDITOR_DEFAULTS).forEach(([editorId,names]) =>
+    renderSpecEditor(editorId,names.map(name => ({name,value:""})))
+  );
+}
+
+function loadSpecEditors(vehicle) {
+  const mapping = {
+    vehicleSpecificationEditor: "specifications",
+    engineSpecificationEditor: "engine_specification",
+    gearboxSpecificationEditor: "gearbox_specification",
+    craneSpecificationEditor: "crane_specification",
+    containerDimensionsEditor: "container_dimensions"
+  };
+  Object.entries(mapping).forEach(([editorId,field]) =>
+    renderSpecEditor(editorId,readSpecRows(vehicle[field],editorId))
+  );
+}
+
+
 function showVehicleForm() {
   const panel = document.getElementById("vehicleFormPanel");
 
@@ -553,6 +655,7 @@ function showVehicleForm() {
   const form = document.getElementById("vehicleForm");
 
   form.reset();
+  resetSpecEditors();
 
   // Always start a new vehicle with blank SEO fields.
   // Do not carry SEO values over from the vehicle edited immediately before this one.
@@ -619,6 +722,9 @@ async function editVehicle(id) {
     });
 
     setRichEditor("vehicleDescriptionEditor", vehicle.description || "");
+    loadSpecEditors(vehicle);
+    const driveTypeField = form.elements.namedItem("drive_type");
+    if (driveTypeField) driveTypeField.value = vehicle.location || "";
     const generalSubtype = document.getElementById("generalSubtype");
     if (generalSubtype) generalSubtype.value = vehicle.sub_category || "";
     toggleCategoryFields();
@@ -1136,6 +1242,13 @@ async function saveVehicle(event) {
     syncRichEditor("vehicleDescriptionEditor","vehicleDescriptionValue");
     const formData = new FormData(form);
     const data = Object.fromEntries(formData.entries());
+    data.specifications = JSON.stringify(getSpecRows("vehicleSpecificationEditor"));
+    data.engine_specification = JSON.stringify(getSpecRows("engineSpecificationEditor"));
+    data.gearbox_specification = JSON.stringify(getSpecRows("gearboxSpecificationEditor"));
+    data.crane_specification = JSON.stringify(getSpecRows("craneSpecificationEditor"));
+    data.container_dimensions = JSON.stringify(getSpecRows("containerDimensionsEditor"));
+    data.location = String(data.drive_type || "").trim();
+    delete data.drive_type;
 
     data.is_published = form.elements.is_published.checked;
     data.is_featured = form.elements.is_featured.checked;
@@ -1249,6 +1362,7 @@ async function saveVehicle(event) {
 
     // Reset form fields and all media previews after a successful save.
     form.reset();
+    resetSpecEditors();
     setRichEditor("vehicleDescriptionEditor","");
     clearVehicleMediaState();
     toggleCategoryFields();
@@ -1679,7 +1793,8 @@ const IMAGE_TYPES = {
 const VEHICLE_FIELDS = [
   "vehicle_code", "title", "category", "brand", "model",
   "year", "mileage", "price", "location", "engine",
-  "horsepower", "crane_brand", "crane_capacity",
+  "horsepower", "engine_specification", "gearbox_specification",
+  "crane_specification", "container_dimensions", "crane_brand", "crane_capacity",
   "boom_type", "boom_length", "specifications",
   "description", "seo_title", "meta_description", "focus_keyword",
   "related_keywords", "image_alt", "sub_category", "video_url",
@@ -1687,6 +1802,22 @@ const VEHICLE_FIELDS = [
 ];
 
 const STATUSES = ["draft", "available", "reserved", "sold"];
+
+async function ensureVehicleColumns(db) {
+  const info = await db.prepare("PRAGMA table_info(vehicles)").all();
+  const existing = new Set((info.results || []).map(column => column.name));
+  const additions = [
+    "engine_specification",
+    "gearbox_specification",
+    "crane_specification",
+    "container_dimensions"
+  ];
+  for (const column of additions) {
+    if (!existing.has(column)) {
+      await db.prepare(`ALTER TABLE vehicles ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`).run();
+    }
+  }
+}
 
 async function ensureFeaturedTable(db) {
   await db.prepare(`
@@ -1976,12 +2107,14 @@ async function handle(request, env) {
       return json({ error: "Database unavailable" }, 503, corsHeaders);
     }
 
+    await ensureVehicleColumns(publicDb);
     await ensureFeaturedTable(publicDb);
     const result = await publicDb.prepare(
       `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url,
               v.brand, v.model, v.year, v.mileage, v.price, v.location, v.engine, v.horsepower,
               v.crane_brand, v.crane_capacity, v.boom_type, v.boom_length,
-              v.specifications, v.description,
+              v.specifications, v.engine_specification, v.gearbox_specification,
+              v.crane_specification, v.container_dimensions, v.description,
               v.seo_title, v.meta_description, v.focus_keyword, v.related_keywords, v.image_alt,
               CASE WHEN f.vehicle_id IS NULL THEN 0 ELSE 1 END AS is_featured,
               COALESCE(f.sort_order, 0) AS featured_order
@@ -2050,6 +2183,10 @@ async function handle(request, env) {
         engine: vehicle.engine,
         horsepower: vehicle.horsepower,
         specifications: vehicle.specifications,
+        engine_specification: vehicle.engine_specification || "",
+        gearbox_specification: vehicle.gearbox_specification || "",
+        crane_specification: vehicle.crane_specification || "",
+        container_dimensions: vehicle.container_dimensions || "",
         description: vehicle.description,
         seoTitle: vehicle.seo_title || "",
         metaDescription: vehicle.meta_description || "",
@@ -2125,6 +2262,7 @@ async function handle(request, env) {
 
   const db = DB;
   const bucket = env.BUCKET;
+  await ensureVehicleColumns(db);
   await ensureFeaturedTable(db);
   await ensureContentTable(db);
 
