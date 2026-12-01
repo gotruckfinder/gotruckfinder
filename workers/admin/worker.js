@@ -353,7 +353,7 @@ th:nth-child(4),td:nth-child(4){width:36%}
           <input type="checkbox" name="is_featured">
           Recommend this vehicle in HOT PRODUCTS
         </label>
-        <p style="font-size:13px;color:#777;margin:6px 0 0;">Only published vehicles with Available status can be recommended. Maximum 8 vehicles on the homepage.</p>
+        <p style="font-size:13px;color:#777;margin:6px 0 0;">Only published vehicles with Available status can be recommended. Maximum 16 vehicles on the homepage.</p>
       </div>
       <div>
         <label>Recommendation Order</label>
@@ -1723,8 +1723,8 @@ async function validateFeaturedSelection(db, id, enabled, sortOrder, status, isP
     ? await db.prepare("SELECT vehicle_id FROM homepage_featured_vehicles WHERE vehicle_id = ?").bind(id).first()
     : null;
   const count = await db.prepare("SELECT COUNT(*) AS total FROM homepage_featured_vehicles").first();
-  if (!existing && Number(count?.total || 0) >= 8) {
-    return "HOT PRODUCTS can include a maximum of 8 vehicles. Remove another recommendation first.";
+  if (!existing && Number(count?.total || 0) >= 16) {
+    return "HOT PRODUCTS can include a maximum of 16 vehicles. Remove another recommendation first.";
   }
   return null;
 }
