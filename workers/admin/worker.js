@@ -83,6 +83,13 @@ th:nth-child(4),td:nth-child(4){width:36%}
   .form-grid {
     grid-template-columns: 1fr;
   }
+  .spec-editor [data-spec-row] {
+    grid-template-columns: 1fr !important;
+    gap: 5px !important;
+  }
+  .spec-editor > div:first-child {
+    display: none !important;
+  }
 }
 </style>
 </head>
@@ -1814,7 +1821,14 @@ async function ensureVehicleColumns(db) {
   ];
   for (const column of additions) {
     if (!existing.has(column)) {
-      await db.prepare(`ALTER TABLE vehicles ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`).run();
+      try {
+        await db.prepare(`ALTER TABLE vehicles ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`).run();
+      } catch (error) {
+        // Another request may have added the same column at the same time.
+        const refreshed = await db.prepare("PRAGMA table_info(vehicles)").all();
+        const wasAdded = (refreshed.results || []).some(item => item.name === column);
+        if (!wasAdded) throw error;
+      }
     }
   }
 }
