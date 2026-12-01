@@ -371,7 +371,7 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
       addTextLine(specs,"Model",vehicle.model);
       addTextLine(specs,"Year",vehicle.year);
       addTextLine(specs,"Capacity",vehicle.capacity||vehicle.ton);
-      addTextLine(specs,"Location",vehicle.location);
+      addTextLine(specs,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
       const detailsHint=document.createElement("span");
       detailsHint.className="sanitation-details-hint";
       detailsHint.textContent="View Details →";
