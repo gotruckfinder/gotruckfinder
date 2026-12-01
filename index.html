@@ -898,11 +898,19 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
     if(vehicle.priceUSD!==null&&vehicle.priceUSD!==""&&Number.isFinite(n)&&n>0)return "$"+n.toLocaleString("en-US");
     return String(vehicle.price||"").trim()||"Price on Request";
   }
+  function sortablePrice(vehicle){
+    const usd=Number(vehicle.priceUSD);
+    if(vehicle.priceUSD!==null&&vehicle.priceUSD!==""&&Number.isFinite(usd)&&usd>0)return usd;
+    const raw=String(vehicle.price||"").trim();
+    if(!raw)return Number.POSITIVE_INFINITY;
+    const matches=raw.replace(/,/g,"").match(/\d+(?:\.\d+)?/g);
+    return matches&&matches.length?Number(matches[0]):Number.POSITIVE_INFINITY;
+  }
   function render(){
     const available=inventory.filter(v=>
       String(v.status||"").toLowerCase()==="available" &&
       (v.isFeatured===true || v.is_featured===true)
-    ).sort((a,b)=>Number(a.featuredOrder||a.featured_order||0)-Number(b.featuredOrder||b.featured_order||0)).slice(0,16);
+    ).sort((a,b)=>sortablePrice(a)-sortablePrice(b)).slice(0,16);
     if(!available.length){grid.innerHTML='<p class="featured-vehicle-empty">Please contact us for currently available vehicles.</p>';return;}
     grid.innerHTML=available.map(function(v){
       const title=v.title||v.id||"Available Vehicle";
