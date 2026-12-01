@@ -1237,76 +1237,111 @@ function clearVehicleMediaState() {
 function previewSelectedImages() {
   const input = document.getElementById("vehicleImageInput");
   const preview = document.getElementById("vehicleImagePreview");
-
   if (!input || !preview) return;
 
-  // Remove previous temporary image URLs
+  // Revoke only the temporary URLs from the previous render.
   selectedPreviewUrls.forEach(url => URL.revokeObjectURL(url));
   selectedPreviewUrls = [];
 
-  // Create the new-image preview area
-  let selectedArea = document.getElementById("selectedImagePreview");
+  const files = Array.from(input.files || []);
+  preview.replaceChildren();
 
-  if (!selectedArea) {
-    const heading = document.createElement("p");
-
-    heading.textContent = "New images selected:";
-    heading.style.cssText =
-      "font-size:13px;font-weight:bold;margin-top:15px;";
-
-    selectedArea = document.createElement("div");
-    selectedArea.id = "selectedImagePreview";
-    selectedArea.style.cssText =
-      "display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;";
-
-    preview.appendChild(heading);
-    preview.appendChild(selectedArea);
+  if (!files.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No images selected yet.";
+    empty.style.color = "#888";
+    preview.appendChild(empty);
+    return;
   }
 
-  selectedArea.replaceChildren();
+  const heading = document.createElement("p");
+  heading.textContent = "Selected images — set the main image and arrange the display order before saving:";
+  heading.style.cssText = "font-size:13px;font-weight:600;margin:8px 0 12px;grid-column:1/-1;";
+  preview.appendChild(heading);
 
-  Array.from(input.files || []).forEach((file, index) => {
+  files.forEach((file, index) => {
     if (!file.type.startsWith("image/")) return;
 
     const url = URL.createObjectURL(file);
     selectedPreviewUrls.push(url);
 
     const item = document.createElement("div");
-    item.style.cssText =
-      "border:1px solid #ddd;border-radius:8px;padding:8px;";
+    item.style.cssText = "border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#fff;min-width:0;";
 
     const img = document.createElement("img");
     img.src = url;
     img.alt = "Selected vehicle image";
-    img.style.cssText =
-      "width:100%;height:110px;object-fit:cover;border-radius:5px;";
+    img.style.cssText = "width:100%;height:110px;object-fit:cover;border-radius:5px;";
+    item.appendChild(img);
 
     const name = document.createElement("div");
     name.textContent = file.name;
-    name.style.cssText =
-      "font-size:12px;color:#555;margin-top:6px;word-break:break-all;";
+    name.style.cssText = "font-size:12px;color:#475569;margin-top:6px;word-break:break-all;";
+    item.appendChild(name);
+
+    if (index === 0) {
+      const main = document.createElement("div");
+      main.textContent = "Main Image";
+      main.style.cssText = "font-size:12px;color:#16803c;font-weight:700;margin-top:8px;";
+      item.appendChild(main);
+    } else {
+      const mainButton = document.createElement("button");
+      mainButton.type = "button";
+      mainButton.textContent = "Set as Main";
+      mainButton.style.cssText = "margin-top:8px;padding:6px 9px;background:#198754;color:#fff;border:0;border-radius:5px;cursor:pointer;";
+      mainButton.addEventListener("click", () => {
+        const reordered = [files[index], ...files.filter((_, i) => i !== index)];
+        const transfer = new DataTransfer();
+        reordered.forEach(selectedFile => transfer.items.add(selectedFile));
+        input.files = transfer.files;
+        previewSelectedImages();
+      });
+      item.appendChild(mainButton);
+    }
+
+    const controls = document.createElement("div");
+    controls.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;";
+
+    const moveButton = (label, targetIndex, disabled) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.disabled = disabled;
+      button.style.cssText = "padding:6px 9px;background:#0d6efd;color:#fff;border:0;border-radius:5px;cursor:pointer;";
+      if (disabled) button.style.cssText += "opacity:.4;cursor:not-allowed;";
+      button.addEventListener("click", () => {
+        if (targetIndex < 0 || targetIndex >= files.length) return;
+        const reordered = [...files];
+        [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+        const transfer = new DataTransfer();
+        reordered.forEach(selectedFile => transfer.items.add(selectedFile));
+        input.files = transfer.files;
+        previewSelectedImages();
+      });
+      controls.appendChild(button);
+    };
+
+    moveButton("↑ Move Up", index - 1, index === 0);
+    moveButton("↓ Move Down", index + 1, index === files.length - 1);
 
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.textContent = "Remove";
-    removeButton.style.cssText =
-      "margin-top:8px;padding:5px 10px;border:1px solid #d33;border-radius:5px;background:#fff;color:#c22;cursor:pointer;";
+    removeButton.style.cssText = "padding:6px 9px;border:1px solid #d33;border-radius:5px;background:#fff;color:#c22;cursor:pointer;";
     removeButton.addEventListener("click", () => {
       const transfer = new DataTransfer();
-      Array.from(input.files || []).forEach((selectedFile, fileIndex) => {
+      files.forEach((selectedFile, fileIndex) => {
         if (fileIndex !== index) transfer.items.add(selectedFile);
       });
       input.files = transfer.files;
       previewSelectedImages();
     });
+    controls.appendChild(removeButton);
 
-    item.appendChild(img);
-    item.appendChild(name);
-    item.appendChild(removeButton);
-    selectedArea.appendChild(item);
+    item.appendChild(controls);
+    preview.appendChild(item);
   });
 }
-
 // Listen for newly selected images
 const vehicleImageInput =
   document.getElementById("vehicleImageInput");
