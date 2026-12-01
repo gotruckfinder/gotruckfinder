@@ -898,9 +898,9 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
       const image=v.image||(Array.isArray(v.images)?v.images[0]:"");
       const year=String(v.year||"").trim();
       const brand=String(v.brand||v.chassis||"").trim();
-      const crane=[v.crane,v.ton].filter(Boolean).join(" · ");
-      const reach=v.boomLength?("Boom reach: "+v.boomLength):"";
-      const specs=[year,brand,crane,reach].filter(Boolean).map(esc).join(" &nbsp;|&nbsp; ");
+      const craneBrand=String(v.crane||"").trim();
+      const craneCapacity=String(v.ton||"").trim();
+      const specs=[year,brand,craneBrand,craneCapacity].filter(Boolean).map(esc).join(" &nbsp;|&nbsp; ");
       return '<article class="featured-vehicle-card"><a href="vehicle-details.html?id='+encodeURIComponent(v.id||"")+'">'+
         (image?'<img class="featured-vehicle-image" src="'+esc(image)+'" alt="'+esc(title)+'" loading="lazy">':'<div class="featured-vehicle-image-placeholder">Vehicle image unavailable</div>')+
         '<div class="featured-vehicle-body"><p class="featured-vehicle-category">'+esc(v.category||"Commercial Vehicle")+'</p><h3>'+esc(title)+'</h3><p class="featured-vehicle-specs">'+(specs||"Specifications available on request")+'</p><p class="featured-vehicle-price">'+esc(priceOf(v))+'</p><div class="featured-vehicle-details"><span>VIEW DETAILS</span><span aria-hidden="true">→</span></div></div></a></article>';
