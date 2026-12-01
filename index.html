@@ -922,7 +922,7 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
       const capacity=String(v.ton||v.lifting_capacity||"").trim();
       const craneBrand=String(v.crane||v.crane_brand||"").trim();
       const boomLength=String(v.boom_length||v.boomLength||"").trim();
-      const volume=String(v.tanker_volume||v.tankerVolume||v.volume||v.capacity||"").trim();
+      const volume=String(v.tanker_volume||v.tankerVolume||v.volume||v.capacity||(category==="tank trucks"?v.mileage:"")||"").trim();
       const sanitationType=String(v.subCategory||v.subcategory||v.sub_category||v.vehicleType||v.vehicle_type||"").trim();
       let factItems=[];
       if(category==="truck cranes"){
