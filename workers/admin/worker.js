@@ -269,7 +269,6 @@ th:nth-child(4),td:nth-child(4){width:36%}
     <button type="button" onmousedown="event.preventDefault()" onclick="formatRichText('vehicleDescriptionEditor','bold')"><b>B</b></button>
     <button type="button" onmousedown="event.preventDefault()" onclick="formatRichText('vehicleDescriptionEditor','italic')"><i>I</i></button>
     <button type="button" onmousedown="event.preventDefault()" onclick="formatRichText('vehicleDescriptionEditor','insertUnorderedList')">• List</button>
-    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTable('vehicleDescriptionEditor')">Insert Table</button>
     <button type="button" onclick="document.getElementById('vehicleDescriptionImage').click()">Insert Image</button>
     <button type="button" onmousedown="event.preventDefault()" onclick="removeSelectedRichImage('vehicleDescriptionEditor')">Remove Image</button>
     <input id="vehicleDescriptionImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onchange="uploadRichImage(this,'vehicleDescriptionEditor')">
@@ -1696,7 +1695,7 @@ const CONTENT_ADMIN_HTML = `<!DOCTYPE html>
 .rich-editor-wrap{border:1px solid #aeb9c8;border-radius:8px;overflow:hidden;background:#fff;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,35,60,.08)}
 .rich-editor-toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#f3f5f8;border-bottom:1px solid #cbd2dc}
 .rich-editor-toolbar button{padding:7px 11px;font-size:13px;background:#fff;color:#253247;border:1px solid #cbd2dc;border-radius:5px}
-.rich-editor{display:block;box-sizing:border-box;width:100%;min-height:180px;padding:12px;outline:none;line-height:1.65;overflow-wrap:anywhere;border:0;background:#fff}
+.rich-editor{display:block;box-sizing:border-box;width:100%;min-height:280px;padding:14px;outline:none;line-height:1.65;overflow-wrap:anywhere;border:0;background:#fff;cursor:text}
 .rich-editor:empty:before{content:attr(data-placeholder);color:#9299a4}
 .rich-editor{min-width:0;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere}.rich-editor img{display:block;max-width:100% !important;width:auto !important;height:auto !important;object-fit:contain;border-radius:5px}
 .rich-editor p{margin:0 0 10px}
