@@ -74,6 +74,44 @@ th:nth-child(4),td:nth-child(4){width:36%}
 #vehicleFormPanel textarea[name="description"] { min-height: 280px; }
 #vehicleFormPanel textarea[name="meta_description"] { min-height: 150px; }
 
+/* Description rich-text editor: make the writing area visibly distinct. */
+#vehicleFormPanel .rich-editor-wrap {
+  display: block;
+  width: 100%;
+  min-height: 330px;
+  border: 2px solid #9aaec5;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15,35,60,.10);
+}
+#vehicleFormPanel .rich-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: #f3f6fa;
+  border-bottom: 1px solid #cbd5e1;
+}
+#vehicleFormPanel .rich-editor {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  background: #fff;
+  color: #253247;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+#vehicleFormPanel .rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #9299a4;
+}
+
 #vehicleFormPanel input[type="checkbox"] {
   width: auto;
   margin-right: 6px;
