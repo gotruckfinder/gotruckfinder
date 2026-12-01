@@ -891,7 +891,7 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
     const available=inventory.filter(v=>
       String(v.status||"").toLowerCase()==="available" &&
       (v.isFeatured===true || v.is_featured===true)
-    ).sort((a,b)=>Number(a.featuredOrder||a.featured_order||0)-Number(b.featuredOrder||b.featured_order||0)).slice(0,8);
+    ).sort((a,b)=>Number(a.featuredOrder||a.featured_order||0)-Number(b.featuredOrder||b.featured_order||0)).slice(0,16);
     if(!available.length){grid.innerHTML='<p class="featured-vehicle-empty">Please contact us for currently available vehicles.</p>';return;}
     grid.innerHTML=available.map(function(v){
       const title=v.title||v.id||"Available Vehicle";
