@@ -514,15 +514,64 @@ function handleRichImageDelete(event, editorId) {
 function insertRichTable(editorId) {
   const editor = document.getElementById(editorId);
   if (!editor) return;
+
+  const table = document.createElement("table");
+  table.setAttribute("border", "1");
+  table.style.cssText = "width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;";
+  const cellStyle = "border:1px solid #9aa7b8;padding:8px;min-width:0;text-align:left;overflow-wrap:anywhere;";
+  const headerStyle = cellStyle + "background:#eef2f7;font-weight:600;color:#31577f;";
+  const tbody = document.createElement("tbody");
+
+  const headerRow = document.createElement("tr");
+  ["Header 1","Header 2","Header 3"].forEach(label => {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    cell.style.cssText = headerStyle;
+    headerRow.appendChild(cell);
+  });
+  tbody.appendChild(headerRow);
+
+  for (let rowIndex = 0; rowIndex < 2; rowIndex++) {
+    const row = document.createElement("tr");
+    for (let colIndex = 0; colIndex < 3; colIndex++) {
+      const cell = document.createElement("td");
+      cell.innerHTML = "<br>";
+      cell.style.cssText = cellStyle;
+      row.appendChild(cell);
+    }
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+
+  const spacer = document.createElement("p");
+  spacer.innerHTML = "<br>";
+  const selection = window.getSelection();
+  let inserted = false;
+
+  if (selection && selection.rangeCount) {
+    const range = selection.getRangeAt(0);
+    if (editor.contains(range.commonAncestorContainer)) {
+      range.deleteContents();
+      range.insertNode(table);
+      table.after(spacer);
+      const nextRange = document.createRange();
+      nextRange.setStart(spacer, 0);
+      nextRange.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(nextRange);
+      inserted = true;
+    }
+  }
+
+  if (!inserted) {
+    editor.appendChild(table);
+    editor.appendChild(spacer);
+  }
+
   editor.focus();
-  const cellStyle = "border:1px solid #9aa7b8;padding:8px;min-width:90px;text-align:left;";
-  const headerStyle = cellStyle + "background:#eef2f7;font-weight:600;";
-  const html = '<table style="width:100%;border-collapse:collapse;margin:12px 0;" border="1"><tbody>' +
-    '<tr><th style="' + headerStyle + '">Header 1</th><th style="' + headerStyle + '">Header 2</th><th style="' + headerStyle + '">Header 3</th></tr>' +
-    '<tr><td style="' + cellStyle + '"> </td><td style="' + cellStyle + '"> </td><td style="' + cellStyle + '"> </td></tr>' +
-    '<tr><td style="' + cellStyle + '"> </td><td style="' + cellStyle + '"> </td><td style="' + cellStyle + '"> </td></tr>' +
-    '</tbody></table><p><br></p>';
-  document.execCommand("insertHTML", false, html);
+  if (typeof syncRichEditor === "function") {
+    syncRichEditor(editorId, "vehicleDescriptionValue");
+  }
 }
 function formatRichText(editorId, command) {
   const editor=document.getElementById(editorId);if(!editor)return;editor.focus();document.execCommand(command,false,null);
