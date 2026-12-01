@@ -895,7 +895,7 @@ function renderVehicles(){
       ["Lifting Capacity",v.ton],
       ["Year",v.year],
       ["Crane Brand",v.crane],
-      ["Location",v.location]
+      ["Drive Type",v.drive_type || v.driveType || v.location]
     ].forEach(([label,value])=>{
 
       if(!value) return;
