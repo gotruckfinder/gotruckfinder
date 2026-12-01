@@ -454,16 +454,16 @@ nav a:nth-child(6){
 .featured-vehicle-image-placeholder{height:190px;display:grid;place-items:center;background:#edf2f8;color:#71829b;font-size:13px}
 .featured-vehicle-body{display:flex;flex:1;flex-direction:column;padding:18px}
 .featured-vehicle-category{display:none}
-.featured-vehicle-card h3{margin:0 0 13px;color:#063b91;font-size:19px;line-height:1.45;font-weight:700}
-.featured-vehicle-facts{display:grid;gap:0;margin:0;color:#526581;font-size:14px;line-height:2}
-.featured-vehicle-facts p{margin:0}
+.featured-vehicle-card h3{margin:0 0 13px;color:#063b91;font-size:19px;line-height:1.45;font-weight:700;height:2.9em;min-height:2.9em;max-height:2.9em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.featured-vehicle-facts{display:grid;grid-template-rows:repeat(4,28px);gap:0;margin:0;color:#526581;font-size:14px;line-height:28px;min-height:112px}
+.featured-vehicle-facts p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .featured-vehicle-facts strong{color:#163c78;font-weight:700}
-.featured-vehicle-price-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid #edf1f7}
+.featured-vehicle-price-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:13px;border-top:1px solid #edf1f7}
 .featured-vehicle-price-label{font-size:13px;color:#71809a}
 .featured-vehicle-price{margin:0;color:#0646ad;font-size:16px;font-weight:700;text-align:right}
-.featured-vehicle-details{display:block;margin-top:13px;padding:12px;background:#edf4ff;color:#0646ad;text-align:center;border-radius:7px;font-size:14px;font-weight:700}
+.featured-vehicle-details{display:block;margin-top:13px;padding:12px;background:#edf4ff;color:#0646ad;text-align:center;border-radius:7px;font-size:14px;font-weight:700;min-height:44px;box-sizing:border-box}
 .featured-vehicle-details span:last-child{display:none}
-.featured-vehicle-actions{padding:0 18px 18px}
+.featured-vehicle-actions{padding:0 18px 18px;margin-top:14px;flex:0 0 auto}
 .featured-vehicle-inquiry{display:block;width:100%;padding:12px 8px;border:0;border-radius:7px;background:#20b84c;color:#fff;text-align:center;text-decoration:none;font-size:13px;font-weight:700}
 .featured-vehicle-inquiry:hover{background:#159b3c}
 .featured-vehicle-main{display:flex;flex:1;flex-direction:column;color:inherit;text-decoration:none}
@@ -907,16 +907,55 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
     grid.innerHTML=available.map(function(v){
       const title=v.title||v.id||"Available Vehicle";
       const image=v.image||(Array.isArray(v.images)?v.images[0]:"");
+      const category=String(v.category||"").trim().toLowerCase();
       const brand=String(v.brand||v.chassis||"").trim();
-      const capacity=String(v.ton||"").trim();
+      const model=String(v.model||"").trim();
       const year=String(v.year||"").trim();
-      const craneBrand=String(v.crane||"").trim();
-      const facts=[
-        brand?'<p><strong>Brand:</strong> '+esc(brand)+'</p>':'',
-        capacity?'<p><strong>Lifting Capacity:</strong> '+esc(capacity)+( /ton/i.test(capacity) ? '' : ' Ton')+'</p>':'',
-        year?'<p><strong>Year:</strong> '+esc(year)+'</p>':'',
-        craneBrand?'<p><strong>Crane Brand:</strong> '+esc(craneBrand)+'</p>':''
-      ].filter(Boolean).join("");
+      const capacity=String(v.ton||v.lifting_capacity||"").trim();
+      const craneBrand=String(v.crane||v.crane_brand||"").trim();
+      const boomLength=String(v.boom_length||v.boomLength||"").trim();
+      const volume=String(v.tanker_volume||v.tankerVolume||v.volume||v.capacity||"").trim();
+      const sanitationType=String(v.subCategory||v.subcategory||v.sub_category||v.vehicleType||v.vehicle_type||"").trim();
+      let factItems=[];
+      if(category==="truck cranes"){
+        factItems=[
+          ["Brand",brand],
+          ["Lifting Capacity",capacity?( /ton/i.test(capacity)?capacity:capacity+" Ton"):"—"],
+          ["Year",year],
+          ["Crane Brand",craneBrand]
+        ];
+      }else if(category==="aerial work platforms"){
+        factItems=[
+          ["Brand",brand],
+          ["Model",model],
+          ["Year",year],
+          ["Boom Length",boomLength]
+        ];
+      }else if(category==="sanitation trucks"){
+        factItems=[
+          ["Type",sanitationType],
+          ["Brand",brand],
+          ["Year",year],
+          ["Capacity",volume]
+        ];
+      }else if(category==="tank trucks"){
+        factItems=[
+          ["Brand",brand],
+          ["Model",model],
+          ["Year",year],
+          ["Tanker Volume",volume]
+        ];
+      }else{
+        factItems=[
+          ["Brand",brand],
+          ["Model",model],
+          ["Year",year],
+          ["Capacity",volume||capacity]
+        ];
+      }
+      const facts=factItems.map(function(item){
+        return '<p><strong>'+esc(item[0])+':</strong> '+esc(String(item[1]||"—"))+'</p>';
+      }).join("");
       const detailsUrl='vehicle-details.html?id='+encodeURIComponent(v.id||"");
       return '<article class="featured-vehicle-card">'+
         '<a class="featured-vehicle-main" href="'+detailsUrl+'">'+
