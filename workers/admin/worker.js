@@ -1244,20 +1244,23 @@ function previewSelectedImages() {
   selectedPreviewUrls = [];
 
   const files = Array.from(input.files || []);
-  preview.replaceChildren();
+  let selectedArea = document.getElementById("selectedImagePreview");
+  const oldHeading = document.getElementById("selectedImageHeading");
+  if (selectedArea) selectedArea.remove();
+  if (oldHeading) oldHeading.remove();
 
-  if (!files.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "No images selected yet.";
-    empty.style.color = "#888";
-    preview.appendChild(empty);
-    return;
-  }
+  if (!files.length) return;
 
   const heading = document.createElement("p");
+  heading.id = "selectedImageHeading";
   heading.textContent = "Selected images — set the main image and arrange the display order before saving:";
   heading.style.cssText = "font-size:13px;font-weight:600;margin:8px 0 12px;grid-column:1/-1;";
   preview.appendChild(heading);
+
+  selectedArea = document.createElement("div");
+  selectedArea.id = "selectedImagePreview";
+  selectedArea.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:12px 0;";
+  preview.appendChild(selectedArea);
 
   files.forEach((file, index) => {
     if (!file.type.startsWith("image/")) return;
@@ -1339,7 +1342,7 @@ function previewSelectedImages() {
     controls.appendChild(removeButton);
 
     item.appendChild(controls);
-    preview.appendChild(item);
+    selectedArea.appendChild(item);
   });
 }
 // Listen for newly selected images
