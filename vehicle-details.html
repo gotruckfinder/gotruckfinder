@@ -778,14 +778,17 @@ if(!vehicle){
   layout.append(left,right);
   container.append(title,subtitle,layout);
 
-  // Related vehicles: show up to four available vehicles from the same category.
-  const relatedVehicles = allVehicles
-    .filter(item => String(item.id) !== String(vehicle.id) &&
-      String(item.category || "").trim() === String(vehicle.category || "").trim() &&
-      String(item.status || "").toLowerCase() === "available")
-    .slice(0, 4);
+  // Related vehicles: render from the latest inventory, including D1 records.
+  function renderRelatedVehicles(inventory) {
+    const previousSection = container.querySelector(".related-vehicles");
+    if (previousSection) previousSection.remove();
+    const relatedVehicles = (Array.isArray(inventory) ? inventory : [])
+      .filter(item => String(item.id) !== String(vehicle.id) &&
+        String(item.category || "").trim() === String(vehicle.category || "").trim() &&
+        String(item.status || "").toLowerCase() === "available")
+      .slice(0, 4);
+    if (!relatedVehicles.length) return;
 
-  if (relatedVehicles.length) {
     const relatedSection = document.createElement("section");
     relatedSection.className = "related-vehicles";
     const relatedHeading = document.createElement("h2");
@@ -817,6 +820,11 @@ if(!vehicle){
     container.appendChild(relatedSection);
   }
 
+  renderRelatedVehicles(window.TRUCK_FINDER_VEHICLES || allVehicles);
+  if (window.TRUCK_FINDER_VEHICLES_READY &&
+      typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function") {
+    window.TRUCK_FINDER_VEHICLES_READY.then(renderRelatedVehicles);
+  }
 }
 
 
