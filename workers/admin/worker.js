@@ -285,6 +285,12 @@ th:nth-child(4),td:nth-child(4){width:36%}
         <div><label>Boom Length</label><input name="boom_length" placeholder="e.g. 25 m"></div>
       </div>
     </div>
+    <div id="sanitationCapacityField" style="display:none;">
+      <h3>Sanitation Truck Overview</h3>
+      <div class="form-grid">
+        <div><label>Capacity</label><input name="capacity" placeholder="e.g. 8 CBM, 10 tons"></div>
+      </div>
+    </div>
 
     <h3>Vehicle Specification</h3>
     <div id="vehicleSpecificationEditor" class="spec-editor"></div>
@@ -295,7 +301,7 @@ th:nth-child(4),td:nth-child(4){width:36%}
     <h3>Gearbox Specification</h3>
     <div id="gearboxSpecificationEditor" class="spec-editor"></div>
 
-    <h3>Crane Specification</h3>
+    <h3>Upper Specification</h3>
     <div id="craneSpecificationEditor" class="spec-editor"></div>
 
     <h3>Container Dimensions</h3>
@@ -456,6 +462,7 @@ function toggleCategoryFields() {
   const videoField = document.getElementById("vehicleVideoField");
   const craneField = document.getElementById("craneSpecificationsField");
   const aerialBoomLengthField = document.getElementById("aerialBoomLengthField");
+  const sanitationCapacityField = document.getElementById("sanitationCapacityField");
   const specificationsField = form.elements.specifications;
   const mileageFieldLabel = document.getElementById("mileageFieldLabel");
   const mileageField = form.elements.mileage;
@@ -487,6 +494,7 @@ function toggleCategoryFields() {
   if (videoField) videoField.style.display = "block";
   if (craneField) craneField.style.display = isTruckCrane ? "block" : "none";
   if (aerialBoomLengthField) aerialBoomLengthField.style.display = category === "Aerial Work Platforms" ? "block" : "none";
+  if (sanitationCapacityField) sanitationCapacityField.style.display = isSanitation ? "block" : "none";
   if (sanitationSubtype) {
     sanitationSubtype.disabled = !isSanitation;
     sanitationSubtype.required = isSanitation;
@@ -1924,7 +1932,7 @@ const IMAGE_TYPES = {
 const VEHICLE_FIELDS = [
   "vehicle_code", "title", "category", "brand", "model",
   "year", "mileage", "price", "location", "engine",
-  "horsepower", "engine_specification", "gearbox_specification",
+  "horsepower", "capacity", "engine_specification", "gearbox_specification",
   "crane_specification", "container_dimensions", "crane_brand", "crane_capacity",
   "boom_type", "boom_length", "specifications",
   "description", "seo_title", "meta_description", "focus_keyword",
@@ -1941,7 +1949,8 @@ async function ensureVehicleColumns(db) {
     "engine_specification",
     "gearbox_specification",
     "crane_specification",
-    "container_dimensions"
+    "container_dimensions",
+    "capacity"
   ];
   for (const column of additions) {
     if (!existing.has(column)) {
@@ -2250,7 +2259,7 @@ async function handle(request, env) {
     const result = await publicDb.prepare(
       `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url,
               v.brand, v.model, v.year, v.mileage, v.price, v.location, v.engine, v.horsepower,
-              v.crane_brand, v.crane_capacity, v.boom_type, v.boom_length,
+              v.crane_brand, v.crane_capacity, v.boom_type, v.boom_length, v.capacity,
               v.specifications, v.engine_specification, v.gearbox_specification,
               v.crane_specification, v.container_dimensions, v.description,
               v.seo_title, v.meta_description, v.focus_keyword, v.related_keywords, v.image_alt,
@@ -2321,6 +2330,7 @@ async function handle(request, env) {
         drive_type: vehicle.location,
         engine: vehicle.engine,
         horsepower: vehicle.horsepower,
+        capacity: vehicle.capacity || "",
         specifications: vehicle.specifications,
         engine_specification: vehicle.engine_specification || "",
         gearbox_specification: vehicle.gearbox_specification || "",
