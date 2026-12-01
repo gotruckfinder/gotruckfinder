@@ -162,11 +162,13 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
 </style>
 <style>
 .related-category-links{margin:34px 0 0;padding:22px 0 0;border-top:1px solid #dce9ff}
-.related-category-links h2{margin:0 0 14px;color:#063b91;font-size:21px}
-.related-category-links div{display:flex;flex-wrap:wrap;gap:10px}
-.related-category-links a{display:inline-block;padding:10px 14px;border:1px solid #cbdaf0;border-radius:7px;background:#f4f8ff;color:#0646ad;font-size:14px;font-weight:700;text-decoration:none}
-.related-category-links a:hover{border-color:#0646ad;background:#eaf1fa}
-</style>
+.related-category-links h2{margin:0 0 16px;color:#063b91;font-size:21px}
+.related-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.related-category-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #dce9ff;border-radius:9px;background:#fff;text-decoration:none;color:#0646ad;transition:border-color .2s,transform .2s}
+.related-category-card:hover{border-color:#0646ad;transform:translateY(-2px)}
+.related-category-card img{display:block;width:100%;height:150px;object-fit:cover;background:#eaf1fa}
+.related-category-card span{display:block;padding:12px 10px;text-align:center;font-size:15px;font-weight:700;line-height:1.35;color:#0646ad}
+@media(max-width:640px){.related-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.related-category-card img{height:120px}.related-category-card span{font-size:13px;padding:10px 7px}}</style>
 </head>
 
 <body>
@@ -235,9 +237,11 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
 
   <nav class="related-category-links" aria-label="Explore other vehicle categories">
     <h2>Explore More Vehicle Categories</h2>
-    <div><a href="truck-cranes.html">Used Truck Cranes</a>
-      <a href="aerial-work-platforms.html">Used Aerial Work Platforms</a>
-      <a href="tank-trucks.html">Used Tank Trucks</a></div>
+    <div class="related-category-grid">
+      <a class="related-category-card" href="truck-cranes.html"><img src="https://images.gotruckfinder.com/categories/truckcrane-image.jpg" alt="Used Truck Cranes" loading="lazy"><span>Used Truck Cranes</span></a>
+      <a class="related-category-card" href="aerial-work-platforms.html"><img src="https://images.gotruckfinder.com/categories/aerial%20work%20platform-image.jpg" alt="Used Aerial Work Platforms" loading="lazy"><span>Used Aerial Work Platforms</span></a>
+      <a class="related-category-card" href="tank-trucks.html"><img src="https://images.gotruckfinder.com/categories/tanker%20truck.png" alt="Used Tank Trucks" loading="lazy"><span>Used Tank Trucks</span></a>
+    </div>
   </nav>
 </main>
 
