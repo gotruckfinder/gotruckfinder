@@ -698,7 +698,7 @@ if(!vehicle){
   addSpec(right,"Crane Brand",vehicle.crane);
   addSpec(right,"Lifting Capacity",vehicle.ton);
   addSpec(right,"Boom Length",vehicle.boomLength);
-  addSpec(right,"Drive Type",vehicle.location);
+  addSpec(right,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
   addSpec(right,"Price",vehicle.price || "Contact for Price");
   addSpecTable(right,"Vehicle Specification",vehicle.specifications);
   addSpecTable(right,"Engine Specification",vehicle.engine_specification);
