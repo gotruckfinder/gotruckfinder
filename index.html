@@ -445,9 +445,11 @@ nav a:nth-child(6){
 .home-section-link{flex:0 0 auto;color:#0646ad;font-size:13px;font-weight:800;letter-spacing:.35px;padding-bottom:5px;border-bottom:2px solid #8bbcff}
 .home-section-link span{padding-left:7px;font-size:17px}
 .featured-vehicle-grid{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.featured-vehicle-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #dfe8f4;border-radius:10px;box-shadow:0 3px 12px rgba(9,43,120,.07);transition:transform .18s ease,box-shadow .18s ease}
+.featured-vehicle-card{min-width:0;min-height:100%;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #dfe8f4;border-radius:10px;box-shadow:0 3px 12px rgba(9,43,120,.07);transition:transform .18s ease,box-shadow .18s ease}
 .featured-vehicle-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(9,43,120,.12)}
-.featured-vehicle-card>a{display:flex;height:100%;flex-direction:column;color:inherit;text-decoration:none}
+.featured-vehicle-card>a{display:flex;flex-direction:column;color:inherit;text-decoration:none}
+.featured-vehicle-card>a.featured-vehicle-main{height:auto;min-height:0;flex:1 0 auto}
+.featured-vehicle-card>.featured-vehicle-actions{position:relative;z-index:1;flex:0 0 auto;display:block;visibility:visible}
 .featured-vehicle-image{display:block;width:100%;height:190px;object-fit:cover;background:#edf2f8}
 .featured-vehicle-image-placeholder{height:190px;display:grid;place-items:center;background:#edf2f8;color:#71829b;font-size:13px}
 .featured-vehicle-body{display:flex;flex:1;flex-direction:column;padding:18px}
