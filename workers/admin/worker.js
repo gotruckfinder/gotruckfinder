@@ -2280,6 +2280,7 @@ async function handle(request, env) {
           return Number.isFinite(value) ? value : null;
         })(),
         location: vehicle.location,
+        drive_type: vehicle.location,
         engine: vehicle.engine,
         horsepower: vehicle.horsepower,
         specifications: vehicle.specifications,
