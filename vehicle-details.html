@@ -124,6 +124,12 @@ h1{
 }
 .spec-row span:first-child{flex:0 0 18%;color:#71809a;font-size:16px}
 .spec-row strong{flex:1;min-width:0;text-align:left;color:#526f91;font-size:18px;font-weight:400;white-space:pre-line;overflow-wrap:anywhere}
+.spec-table-section{margin-top:22px;padding-top:16px;border-top:1px solid #e5ebf4}
+.spec-table-section h3{margin:0 0 10px;color:#0646ad;font-size:19px}
+.spec-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.spec-table td{padding:10px 8px;border-bottom:1px solid #edf1f7;vertical-align:top;font-size:16px;overflow-wrap:anywhere}
+.spec-table td:first-child{width:38%;color:#71809a}
+.spec-table td:last-child{color:#526f91;font-weight:400;white-space:pre-line}
 .description{
   margin-top:28px;
   line-height:1.8;
@@ -492,6 +498,47 @@ function addSpec(parent,label,value){
   parent.appendChild(row);
 }
 
+function addSpecTable(parent,title,value){
+  if(value === undefined || value === null || value === "") return;
+  let rows=[];
+  const raw=String(value).trim();
+  if(!raw)return;
+  try{
+    const parsed=JSON.parse(raw);
+    if(Array.isArray(parsed)){
+      rows=parsed.map(item=>({
+        name:String(item&&item.name||"").trim(),
+        value:String(item&&item.value||"").trim()
+      })).filter(item=>item.name&&item.value);
+    }else{
+      rows=[{name:"Additional Specifications",value:raw}];
+    }
+  }catch(_){
+    rows=[{name:"Additional Specifications",value:raw}];
+  }
+  if(!rows.length)return;
+
+  const section=document.createElement("section");
+  section.className="spec-table-section";
+  const heading=document.createElement("h3");
+  heading.textContent=title;
+  const table=document.createElement("table");
+  table.className="spec-table";
+  const body=document.createElement("tbody");
+  rows.forEach(item=>{
+    const tr=document.createElement("tr");
+    const name=document.createElement("td");
+    name.textContent=item.name;
+    const content=document.createElement("td");
+    content.textContent=item.value;
+    tr.append(name,content);
+    body.appendChild(tr);
+  });
+  table.appendChild(body);
+  section.append(heading,table);
+  parent.appendChild(section);
+}
+
 function renderVehicle(){
 if(!vehicle){
 
@@ -644,7 +691,8 @@ if(!vehicle){
   addSpec(right,"Brand",vehicle.brand);
   addSpec(right,"Model",vehicle.model);
   addSpec(right,"Year",vehicle.year);
-  addSpec(right,"Specifications",vehicle.specifications);
+  addSpec(right,"Engine",vehicle.engine);
+  addSpec(right,"Horsepower",vehicle.horsepower ? vehicle.horsepower + " HP" : "");
   addSpec(right,"Mileage",vehicle.mileage);
   addSpec(right,"Chassis",vehicle.chassis);
   addSpec(right,"Crane Brand",vehicle.crane);
@@ -652,6 +700,11 @@ if(!vehicle){
   addSpec(right,"Boom Length",vehicle.boomLength);
   addSpec(right,"Drive Type",vehicle.location);
   addSpec(right,"Price",vehicle.price || "Contact for Price");
+  addSpecTable(right,"Vehicle Specification",vehicle.specifications);
+  addSpecTable(right,"Engine Specification",vehicle.engine_specification);
+  addSpecTable(right,"Gearbox Specification",vehicle.gearbox_specification);
+  addSpecTable(right,"Crane Specification",vehicle.crane_specification);
+  addSpecTable(right,"Container Dimensions",vehicle.container_dimensions);
   addSpec(right,"Status",vehicle.status);
 
   const description = document.createElement("div");
