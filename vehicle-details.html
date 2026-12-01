@@ -339,6 +339,16 @@ footer{
 }
 
 </style>
+<style>
+.related-vehicles{margin-top:38px;padding-top:24px;border-top:1px solid #e0e8f5}
+.related-vehicles h2{margin:0 0 18px;color:#063b91;font-size:24px}
+.related-vehicle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.related-vehicle-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid #e0e8f5;border-radius:10px;background:#fff;color:#092b78;text-decoration:none}
+.related-vehicle-card img{display:block;width:100%;height:145px;object-fit:cover;border-radius:7px;background:#edf3fb}
+.related-vehicle-card h3{margin:0;font-size:15px;line-height:1.45;color:#0646ad}
+.related-vehicle-card span{margin-top:auto;color:#0646ad;font-size:13px;font-weight:700}
+.related-vehicle-card:hover{border-color:#8baedb}
+</style>
 </head>
 
 <body>
@@ -366,7 +376,7 @@ footer{
 
 <div class="crumb" id="vehicleBreadcrumb">
   <a href="index.html">Home</a> &rsaquo;
-  <a id="vehicleCategoryBreadcrumb" href="truck-cranes.html">Vehicles</a> &rsaquo; Details
+  <a id="vehicleCategoryBreadcrumb" href="truck-cranes.html">Vehicles</a> &rsaquo; <span id="vehicleNameBreadcrumb">Details</span>
 </div>
 
 <div id="vehicleContent"></div>
@@ -456,7 +466,9 @@ function renderRichContent(value){
   clean(doc.body);return doc.body.innerHTML;
 }
 
-function updateVehicleBreadcrumb(category) {
+function updateVehicleBreadcrumb(category, title) {
+  const name = document.getElementById("vehicleNameBreadcrumb");
+  if (name) name.textContent = title || "Vehicle Details";
   const link = document.getElementById("vehicleCategoryBreadcrumb");
   if (!link) return;
   const page = categoryListingPages[String(category || "").trim()];
@@ -564,7 +576,7 @@ if(!vehicle){
 
 }else{
 
-  updateVehicleBreadcrumb(vehicle.category);
+  updateVehicleBreadcrumb(vehicle.category, vehicle.title);
   document.title = vehicle.title + " | TRUCK FINDER";
   const serverSeoTitle = document.querySelector('meta[name="tf:seo-title"]')?.content || "";
   const serverSeoDescription = document.querySelector('meta[name="tf:seo-description"]')?.content || "";
@@ -765,6 +777,45 @@ if(!vehicle){
 
   layout.append(left,right);
   container.append(title,subtitle,layout);
+
+  // Related vehicles: show up to four available vehicles from the same category.
+  const relatedVehicles = allVehicles
+    .filter(item => String(item.id) !== String(vehicle.id) &&
+      String(item.category || "").trim() === String(vehicle.category || "").trim() &&
+      String(item.status || "").toLowerCase() === "available")
+    .slice(0, 4);
+
+  if (relatedVehicles.length) {
+    const relatedSection = document.createElement("section");
+    relatedSection.className = "related-vehicles";
+    const relatedHeading = document.createElement("h2");
+    relatedHeading.textContent = "Related " + (vehicle.category || "Vehicles");
+    relatedSection.appendChild(relatedHeading);
+    const relatedGrid = document.createElement("div");
+    relatedGrid.className = "related-vehicle-grid";
+    relatedVehicles.forEach(item => {
+      const card = document.createElement("a");
+      card.className = "related-vehicle-card";
+      card.href = "vehicle-details.html?id=" + encodeURIComponent(item.id);
+      if (item.image) {
+        const image = document.createElement("img");
+        image.src = item.image;
+        image.alt = item.imageAlt || item.title || "Related vehicle";
+        image.loading = "lazy";
+        image.onerror = function () { this.style.display = "none"; };
+        card.appendChild(image);
+      }
+      const name = document.createElement("h3");
+      name.textContent = item.title || "View Vehicle";
+      card.appendChild(name);
+      const linkText = document.createElement("span");
+      linkText.textContent = "View Details →";
+      card.appendChild(linkText);
+      relatedGrid.appendChild(card);
+    });
+    relatedSection.appendChild(relatedGrid);
+    container.appendChild(relatedSection);
+  }
 
 }
 
