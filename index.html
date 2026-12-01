@@ -457,6 +457,14 @@ nav a:nth-child(6){
 .featured-vehicle-price{margin:auto 0 12px;padding-top:14px;color:#0646ad;font-size:17px;font-weight:900}
 .featured-vehicle-details{display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid #e6edf6;color:#0646ad;font-size:12px;font-weight:800;letter-spacing:.35px}
 .featured-vehicle-details span:last-child{font-size:17px}
+.featured-vehicle-facts{display:grid;gap:7px;margin:2px 0 14px;color:#61718a;font-size:13px;line-height:1.5}
+.featured-vehicle-facts p{margin:0}
+.featured-vehicle-facts strong{color:#12356d;font-weight:700}
+.featured-vehicle-actions{padding:0 15px 15px}
+.featured-vehicle-inquiry{display:block;width:100%;padding:12px 14px;border:0;border-radius:8px;background:#20b44b;color:#fff;text-align:center;text-decoration:none;font-size:14px;font-weight:800}
+.featured-vehicle-inquiry:hover{background:#159b3b}
+.featured-vehicle-main{display:flex;flex:1;flex-direction:column;color:inherit;text-decoration:none}
+.featured-vehicle-main .featured-vehicle-body{flex:1}
 .featured-vehicle-loading,.featured-vehicle-empty{grid-column:1/-1;margin:0;padding:24px;text-align:center;background:#f5f8fd;border-radius:9px;color:#61718a;font-size:14px}
 .how-it-works{background:#f4f8ff;padding-top:50px;padding-bottom:56px}
 .how-heading{margin-bottom:30px}
@@ -896,14 +904,22 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
     grid.innerHTML=available.map(function(v){
       const title=v.title||v.id||"Available Vehicle";
       const image=v.image||(Array.isArray(v.images)?v.images[0]:"");
-      const year=String(v.year||"").trim();
       const brand=String(v.brand||v.chassis||"").trim();
+      const capacity=String(v.ton||"").trim();
+      const year=String(v.year||"").trim();
       const craneBrand=String(v.crane||"").trim();
-      const craneCapacity=String(v.ton||"").trim();
-      const specs=[year,brand,craneBrand,craneCapacity].filter(Boolean).map(esc).join(" &nbsp;|&nbsp; ");
-      return '<article class="featured-vehicle-card"><a href="vehicle-details.html?id='+encodeURIComponent(v.id||"")+'">'+
+      const facts=[
+        brand?'<p><strong>Brand:</strong> '+esc(brand)+'</p>':'',
+        capacity?'<p><strong>Lifting Capacity:</strong> '+esc(capacity)+( /ton/i.test(capacity) ? '' : ' Ton')+'</p>':'',
+        year?'<p><strong>Year:</strong> '+esc(year)+'</p>':'',
+        craneBrand?'<p><strong>Crane Brand:</strong> '+esc(craneBrand)+'</p>':''
+      ].filter(Boolean).join("");
+      const detailsUrl='vehicle-details.html?id='+encodeURIComponent(v.id||"");
+      return '<article class="featured-vehicle-card">'+
+        '<a class="featured-vehicle-main" href="'+detailsUrl+'">'+
         (image?'<img class="featured-vehicle-image" src="'+esc(image)+'" alt="'+esc(title)+'" loading="lazy">':'<div class="featured-vehicle-image-placeholder">Vehicle image unavailable</div>')+
-        '<div class="featured-vehicle-body"><p class="featured-vehicle-category">'+esc(v.category||"Commercial Vehicle")+'</p><h3>'+esc(title)+'</h3><p class="featured-vehicle-specs">'+(specs||"Specifications available on request")+'</p><p class="featured-vehicle-price">'+esc(priceOf(v))+'</p><div class="featured-vehicle-details"><span>VIEW DETAILS</span><span aria-hidden="true">→</span></div></div></a></article>';
+        '<div class="featured-vehicle-body"><p class="featured-vehicle-category">'+esc(v.category||"Commercial Vehicle")+'</p><h3>'+esc(title)+'</h3><div class="featured-vehicle-facts">'+(facts||'<p>Specifications available on request</p>')+'</div><p class="featured-vehicle-price">'+esc(priceOf(v))+'</p><div class="featured-vehicle-details"><span>View Details</span><span aria-hidden="true">→</span></div></div></a>'+
+        '<div class="featured-vehicle-actions"><a class="featured-vehicle-inquiry" href="#contact">Inquire Now</a></div></article>';
     }).join("");
   }
   render();
