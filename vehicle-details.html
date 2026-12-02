@@ -780,11 +780,27 @@ if(!vehicle){
     document.getElementById("inquiryName").focus();
   });
 
-  // Back to listings
+  // Return to the exact category listing the visitor came from.
+  // Browser history preserves its page number, filters and scroll position.
   const back = document.createElement("a");
   back.className = "back";
   back.href = categoryListingPages[String(vehicle.category || "").trim()] || "index.html";
   back.textContent = "Back to Listings";
+  back.addEventListener("click", (event) => {
+    if (!document.referrer || window.history.length <= 1) return;
+    try {
+      const previousPage = new URL(document.referrer);
+      const listingPaths = Object.values(categoryListingPages)
+        .map(path => new URL(path, window.location.origin).pathname);
+      if (previousPage.origin === window.location.origin &&
+          listingPaths.includes(previousPage.pathname)) {
+        event.preventDefault();
+        window.history.back();
+      }
+    } catch (_) {
+      // Keep the category link as a safe fallback for an invalid referrer.
+    }
+  });
 
   buttons.append(inquiry, email, back);
 
