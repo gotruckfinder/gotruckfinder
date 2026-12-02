@@ -66,6 +66,12 @@ main{
   margin-bottom:25px;
 }
 .crumb a{color:var(--blue)}
+.vehicle-title-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 12px;flex-wrap:wrap}
+.vehicle-title-row h1{flex:1 1 420px;min-width:0;margin:0}
+.vehicle-price-highlight{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;padding:8px 15px;border:2px solid #d71920;border-radius:12px;background:linear-gradient(135deg,#fff7f7,#ffe5e5);color:#c8101e;box-shadow:0 3px 10px rgba(200,16,30,.13);white-space:nowrap}
+.vehicle-price-highlight strong{font-size:clamp(20px,2.4vw,29px);font-weight:900;letter-spacing:.2px;color:#c8101e}
+.price-crane-doodle{width:76px;height:43px;color:#d71920;flex:0 0 auto}
+@media(max-width:640px){.vehicle-title-row{align-items:flex-start;gap:10px}.vehicle-title-row h1{flex-basis:100%}.vehicle-price-highlight{margin-bottom:4px}.price-crane-doodle{width:64px;height:37px}}
 h1{
   font-size:clamp(27px,4vw,40px);
   margin:0 0 12px;
@@ -603,8 +609,47 @@ if(!vehicle){
   if (typeof window.applyTruckFinderSEO === "function") {
     window.applyTruckFinderSEO({ title: seoTitle, description: seoDescription, image: seoImage, imageAlt: seoImageAlt });
   }
+  const titleRow = document.createElement("div");
+  titleRow.className = "vehicle-title-row";
+
   const title = document.createElement("h1");
   title.textContent = vehicle.title;
+  titleRow.appendChild(title);
+
+  function getDetailPrice(v) {
+    const rawMin = v.priceUSD ?? v.price_usd ?? v.priceMinUSD ?? v.price_min_usd;
+    const rawMax = v.priceMaxUSD ?? v.price_max_usd;
+    const format = value => {
+      const amount = Number(value);
+      return Number.isFinite(amount) && amount > 0
+        ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount)
+        : "";
+    };
+    const min = format(rawMin);
+    const max = format(rawMax);
+    if (min && max && Number(rawMax) > Number(rawMin)) return min + " – " + max;
+    if (min) return min;
+    const fallback = String(v.price || "").trim();
+    return fallback && !/^(contact for price|price on request|request price)$/i.test(fallback) ? fallback : "";
+  }
+
+  const detailPrice = getDetailPrice(vehicle);
+  if (detailPrice) {
+    const priceBadge = document.createElement("div");
+    priceBadge.className = "vehicle-price-highlight";
+    priceBadge.setAttribute("aria-label", "Vehicle price " + detailPrice);
+
+    const truckIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    truckIcon.setAttribute("viewBox", "0 0 120 64");
+    truckIcon.setAttribute("class", "price-crane-doodle");
+    truckIcon.setAttribute("role", "img");
+    truckIcon.setAttribute("aria-label", "Line drawing of a truck crane");
+    truckIcon.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 43h70V29H45l-8-10H17v24"/><path d="M17 19h20l8 10H17z"/><path d="M45 29 69 8l4 3-18 21"/><path d="m69 8 9-4 3 3-8 4"/><path d="M77 29h17l13 10v4H77"/><path d="M88 29v10h17"/><path d="M8 43h104"/><circle cx="27" cy="45" r="7"/><circle cx="91" cy="45" r="7"/></g>';
+    const priceText = document.createElement("strong");
+    priceText.textContent = detailPrice;
+    priceBadge.append(truckIcon, priceText);
+    titleRow.appendChild(priceBadge);
+  }
 
   const subtitle = document.createElement("p");
   subtitle.className = "subtitle";
@@ -723,7 +768,6 @@ if(!vehicle){
   addSpec(right,"Lifting Capacity",vehicle.ton);
   addSpec(right,"Boom Length",vehicle.boomLength);
   addSpec(right,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
-  addSpec(right,"Price",vehicle.price || "Contact for Price");
   const isTruckCrane = vehicle.category === "Truck Cranes";
   addSpecTable(right,isTruckCrane ? "TRUCK SPEC" : "CHASSIS SPEC",vehicle.specifications || vehicle.vehicle_specification || vehicle.vehicleSpecification);
   addSpecTable(right,isTruckCrane ? "ENGINE SPEC" : "Engine Specification",vehicle.engine_specification || vehicle.engineSpecification);
