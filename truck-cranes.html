@@ -873,13 +873,44 @@ inquiryForm.addEventListener("submit",async(event)=>{
 });
 
 // Render vehicle listings
+  function sortByPriceThenUploadTime(items){
+    function priceOf(v){
+      const fields=[v.priceUSD,v.price_usd,v.priceMinUSD,v.price_min_usd,v.price];
+      for(const raw of fields){
+        if(raw===null||raw===undefined||String(raw).trim()==="") continue;
+        if(typeof raw==="number"&&Number.isFinite(raw)&&raw>0) return raw;
+        const text=String(raw).trim();
+        if(/contact|request|negotiable|n\/a|not set|free/i.test(text)) continue;
+        const match=text.replace(/,/g,"").match(/(?:USD|US\\$|\\$)?\\s*(\\d+(?:\\.\\d+)?)/i);
+        if(match){const n=Number(match[1]);if(Number.isFinite(n)&&n>0)return n;}
+      }
+      return null;
+    }
+    function uploaded(v){
+      const raw=v.created_at||v.createdAt||v.uploaded_at||v.uploadedAt||v.created||v.createdAtTimestamp||0;
+      if(typeof raw==="number") return raw<1e12?raw*1000:raw;
+      const parsed=Date.parse(raw);
+      return Number.isFinite(parsed)?parsed:0;
+    }
+    return items.map((item,index)=>({item,index,price:priceOf(item),time:uploaded(item)}))
+      .sort((a,b)=>{
+        if(a.price!==null&&b.price!==null) return a.price-b.price||a.index-b.index;
+        if(a.price!==null) return -1;
+        if(b.price!==null) return 1;
+        if(a.time&&b.time) return a.time-b.time||a.index-b.index;
+        if(a.time) return -1;
+        if(b.time) return 1;
+        return a.index-b.index;
+      }).map(entry=>entry.item);
+  }
+
 function renderVehicles(){
 
-  const filtered = vehicles.filter(v=>
+  const filtered = sortByPriceThenUploadTime(vehicles.filter(v=>
     matchesPrice(v,priceFilter.value) &&
     (!chassisBrandFilter.value || getChassisBrand(v)===chassisBrandFilter.value) &&
     (!tonFilter.value || v.ton===tonFilter.value)
-  );
+  ));
 
   const totalPages = Math.ceil(filtered.length / pageSize);
   currentPage = Math.min(Math.max(currentPage,1),Math.max(totalPages,1));
