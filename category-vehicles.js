@@ -35,11 +35,41 @@
         searchableFields = [vehicle.title, vehicle.brand, vehicle.model, vehicle.year];
       }
       return searchableFields.some(value => String(value || "").toLowerCase().includes(searchTerm));
+    }).map((vehicle, index) => ({ vehicle, index }));
+
+    function numericPrice(vehicle) {
+      const explicit = Number(vehicle.priceUSD ?? vehicle.price_usd ?? vehicle.priceMinUSD ?? vehicle.price_min_usd);
+      if (Number.isFinite(explicit) && explicit > 0) return explicit;
+      const raw = String(vehicle.price || "").trim();
+      if (!raw || /contact|negotiable|price on request|n\\/a/i.test(raw)) return null;
+      const match = raw.replace(/,/g, "").match(/\\d+(?:\\.\\d+)?/);
+      return match ? Number(match[0]) : null;
+    }
+
+    function uploadTime(vehicle) {
+      const raw = vehicle.created_at || vehicle.createdAt || vehicle.uploaded_at || vehicle.uploadedAt || vehicle.created || "";
+      const time = raw ? Date.parse(raw) : NaN;
+      return Number.isFinite(time) ? time : null;
+    }
+
+    vehicles.sort((a, b) => {
+      const priceA = numericPrice(a.vehicle);
+      const priceB = numericPrice(b.vehicle);
+      if (priceA !== null && priceB !== null) return priceA - priceB || a.index - b.index;
+      if (priceA !== null) return -1;
+      if (priceB !== null) return 1;
+      const timeA = uploadTime(a.vehicle);
+      const timeB = uploadTime(b.vehicle);
+      if (timeA !== null && timeB !== null) return timeA - timeB || a.index - b.index;
+      if (timeA !== null) return -1;
+      if (timeB !== null) return 1;
+      return a.index - b.index;
     });
+    const sortedVehicles = vehicles.map(item => item.vehicle);
     grid.replaceChildren();
     count.textContent = vehicles.length + " matching vehicle(s)";
     empty.hidden = vehicles.length > 0;
-    vehicles.forEach(vehicle => {
+    sortedVehicles.forEach(vehicle => {
       const card = document.createElement("article");
       card.className = "category-vehicle-card";
       const link = document.createElement("a");
