@@ -467,6 +467,27 @@ function toggleCategoryFields() {
   const mileageFieldLabel = document.getElementById("mileageFieldLabel");
   const mileageField = form.elements.mileage;
   const isTankTruck = category === "Tank Trucks";
+  const truckCraneSectionLabels = {
+    vehicleSpecificationEditor: "TRUCK SPEC",
+    engineSpecificationEditor: "ENGINE SPEC",
+    gearboxSpecificationEditor: "GEARBOX SPEC",
+    craneSpecificationEditor: "CHASSIS SPEC",
+    containerDimensionsEditor: "CONTAINER"
+  };
+  const defaultSectionLabels = {
+    vehicleSpecificationEditor: "Vehicle Specification",
+    engineSpecificationEditor: "Engine Specification",
+    gearboxSpecificationEditor: "Gearbox Specification",
+    craneSpecificationEditor: "Upper Specification",
+    containerDimensionsEditor: "Container Dimensions"
+  };
+  Object.entries(defaultSectionLabels).forEach(([editorId, defaultLabel]) => {
+    const editor = document.getElementById(editorId);
+    const heading = editor && editor.previousElementSibling;
+    if (heading && heading.tagName === "H3") {
+      heading.textContent = isTruckCrane ? truckCraneSectionLabels[editorId] : defaultLabel;
+    }
+  });
   if (mileageFieldLabel) mileageFieldLabel.textContent = isTankTruck ? "Tanker Volume (CBM)" : "Mileage";
   if (mileageField) mileageField.placeholder = isTankTruck ? "Enter tank volume, e.g. 28.5" : "Enter mileage in km";
   const subtypeValue = isSanitation
