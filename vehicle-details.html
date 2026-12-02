@@ -916,11 +916,18 @@ if(!vehicle){
   function renderRelatedVehicles(inventory) {
     const previousSection = container.querySelector(".related-vehicles");
     if (previousSection) previousSection.remove();
-    const relatedVehicles = (Array.isArray(inventory) ? inventory : [])
+    // Pick up to four different available vehicles at random on each detail-page load.
+    const candidates = (Array.isArray(inventory) ? inventory : [])
       .filter(item => String(item.id) !== String(vehicle.id) &&
         String(item.category || "").trim() === String(vehicle.category || "").trim() &&
-        String(item.status || "").toLowerCase() === "available")
-      .slice(0, 4);
+        String(item.status || "").trim().toLowerCase() === "available");
+    // Fisher-Yates shuffle a copy so the source inventory order is never mutated.
+    const shuffledCandidates = candidates.slice();
+    for (let i = shuffledCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledCandidates[i], shuffledCandidates[j]] = [shuffledCandidates[j], shuffledCandidates[i]];
+    }
+    const relatedVehicles = shuffledCandidates.slice(0, 4);
     if (!relatedVehicles.length) return;
 
     const relatedSection = document.createElement("section");
