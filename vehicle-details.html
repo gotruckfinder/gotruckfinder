@@ -98,6 +98,12 @@ h1{
   border-radius:12px;
   background:#edf3fb;
 }
+.vehicle-image-stage{position:relative;width:100%;min-width:0}
+.vehicle-image-stage .main-image{display:block}
+.vehicle-price-art{position:absolute;top:12px;right:12px;width:36%;max-width:340px;min-width:170px;aspect-ratio:360/210;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(20,40,70,.12))}
+.vehicle-price-art svg{display:block;width:100%;height:100%;overflow:visible}
+.vehicle-price-art-amount{position:absolute;left:75%;top:65%;width:28%;transform:translate(-50%,-50%);color:#d92323;font-size:clamp(11px,1.45vw,19px);font-weight:900;line-height:1.05;text-align:center;white-space:nowrap;letter-spacing:-.4px}
+@media(max-width:640px){.vehicle-price-art{top:7px;right:7px;width:42%;min-width:128px}.vehicle-price-art-amount{font-size:clamp(10px,2.5vw,14px)}}
 .gallery{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -634,22 +640,6 @@ if(!vehicle){
   }
 
   const detailPrice = getDetailPrice(vehicle);
-  if (detailPrice) {
-    const priceBadge = document.createElement("div");
-    priceBadge.className = "vehicle-price-highlight";
-    priceBadge.setAttribute("aria-label", "Vehicle price " + detailPrice);
-
-    const truckIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    truckIcon.setAttribute("viewBox", "0 0 120 64");
-    truckIcon.setAttribute("class", "price-crane-doodle");
-    truckIcon.setAttribute("role", "img");
-    truckIcon.setAttribute("aria-label", "Line drawing of a truck crane");
-    truckIcon.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 43h70V29H45l-8-10H17v24"/><path d="M17 19h20l8 10H17z"/><path d="M45 29 69 8l4 3-18 21"/><path d="m69 8 9-4 3 3-8 4"/><path d="M77 29h17l13 10v4H77"/><path d="M88 29v10h17"/><path d="M8 43h104"/><circle cx="27" cy="45" r="7"/><circle cx="91" cy="45" r="7"/></g>';
-    const priceText = document.createElement("strong");
-    priceText.textContent = detailPrice;
-    priceBadge.append(truckIcon, priceText);
-    titleRow.appendChild(priceBadge);
-  }
 
   const subtitle = document.createElement("p");
   subtitle.className = "subtitle";
@@ -673,7 +663,19 @@ if(!vehicle){
     mainImage.style.display = "none";
   }
 
-  left.appendChild(mainImage);
+  const imageStage = document.createElement("div");
+  imageStage.className = "vehicle-image-stage";
+  imageStage.appendChild(mainImage);
+
+  if (detailPrice) {
+    const priceArt = document.createElement("div");
+    priceArt.className = "vehicle-price-art";
+    priceArt.setAttribute("aria-label", "Vehicle price " + detailPrice);
+    priceArt.innerHTML = '<svg viewBox="0 0 360 210" role="img" aria-label="Four-section truck-mounted crane lifting a price tag" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#24364b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 174h144"/><path d="M28 171v-32q0-8 9-8h30l17 16v24H28z"/><path d="M39 137h24l12 12H39z"/><path d="M84 160h69v11H84z"/><circle cx="48" cy="173" r="11" fill="#fff"/><circle cx="126" cy="173" r="11" fill="#fff"/><path d="M84 139 104 118 117 124 103 148"/><path d="M101 121 142 92 151 99 116 128"/><path d="M145 94 188 65 197 72 154 102"/><path d="M191 68 235 38 244 45 200 75"/><path d="M239 41 278 17 287 25 248 48"/></g><g fill="#f7c928" stroke="#24364b" stroke-width="3" stroke-linejoin="round"><path d="m91 133 12-15 14 8-12 17z"/><path d="m139 91 13-9 10 10-13 10z"/><path d="m185 61 13-9 10 10-13 9z"/><path d="m232 33 13-9 10 10-13 9z"/><path d="m274 13 14-8 11 12-14 9z"/></g><path d="M286 24v47" stroke="#24364b" stroke-width="3"/><path d="M278 70q8 10 16 0" fill="none" stroke="#24364b" stroke-width="3"/><path d="M294 73v10" stroke="#24364b" stroke-width="3"/><path d="M294 83q0 9 9 9" fill="none" stroke="#24364b" stroke-width="3"/><path d="M290 93 278 108" stroke="#24364b" stroke-width="2.5"/><path d="M298 93 313 108" stroke="#24364b" stroke-width="2.5"/><path d="M274 106h43q7 0 7 7v39q0 7-7 7h-43q-7 0-7-7v-39q0-7 7-7z" fill="#fff" stroke="#d92323" stroke-width="4"/><path d="M281 115h29" stroke="#f0b7b7" stroke-width="2"/></svg><strong class="vehicle-price-art-amount"></strong>';
+    priceArt.querySelector(".vehicle-price-art-amount").textContent = detailPrice;
+    imageStage.appendChild(priceArt);
+  }
+  left.appendChild(imageStage);
 
   const gallery = document.createElement("div");
   gallery.className = "gallery";
