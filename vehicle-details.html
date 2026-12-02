@@ -863,6 +863,55 @@ if(!vehicle){
   layout.append(left,right);
   container.append(titleRow,subtitle,layout);
 
+  // Keep the complete vehicle title visible in at most two lines.
+  function fitVehicleTitle() {
+    if (!title.isConnected) return;
+    const available = title.clientWidth;
+    if (!available) return;
+    const style = getComputedStyle(title);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const words = String(vehicle.title || "").trim().split(/\\s+/).filter(Boolean);
+    const baseSize = window.innerWidth <= 640 ? 38 : 48;
+    const minSize = window.innerWidth <= 640 ? 22 : 24;
+    const family = style.fontFamily || "Arial, sans-serif";
+    const weight = style.fontWeight || "700";
+    const fits = size => {
+      ctx.font = weight + " " + size + "px " + family;
+      let lines = 1;
+      let line = "";
+      for (const word of words) {
+        const candidate = line ? line + " " + word : word;
+        if (ctx.measureText(candidate).width <= available) {
+          line = candidate;
+        } else {
+          lines++;
+          line = word;
+          if (lines > 2 || ctx.measureText(word).width > available) return false;
+        }
+      }
+      return lines <= 2;
+    };
+    let low = minSize, high = baseSize, best = minSize;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      if (fits(mid)) { best = mid; low = mid + 1; }
+      else high = mid - 1;
+    }
+    title.style.fontSize = best + "px";
+    title.style.webkitLineClamp = "2";
+    title.style.maxHeight = "2.6em";
+    title.style.overflow = "hidden";
+  }
+  requestAnimationFrame(fitVehicleTitle);
+  if (typeof ResizeObserver !== "undefined") {
+    const titleResizeObserver = new ResizeObserver(fitVehicleTitle);
+    titleResizeObserver.observe(titleRow);
+  } else {
+    window.addEventListener("resize", fitVehicleTitle);
+  }
+
   // Related vehicles: render from the latest inventory, including D1 records.
   function renderRelatedVehicles(inventory) {
     const previousSection = container.querySelector(".related-vehicles");
