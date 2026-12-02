@@ -126,6 +126,11 @@ h1{
 .spec-row strong{flex:1;min-width:0;text-align:left;color:#526f91;font-size:18px;font-weight:400;white-space:pre-line;overflow-wrap:anywhere}
 .spec-table-section{margin-top:22px;padding-top:16px;border-top:1px solid #e5ebf4}
 .spec-table-section h3{margin:0 0 10px;color:#0646ad;font-size:19px}
+.spec-vertical-list{display:flex;flex-direction:column;width:100%}
+.spec-vertical-item{display:block;padding:12px 8px;border-bottom:1px solid #edf1f7;overflow-wrap:anywhere}
+.spec-vertical-item strong{display:block;margin:0 0 5px;color:#71809a;font-size:15px;font-weight:600}
+.spec-vertical-item>div{color:#526f91;font-size:17px;line-height:1.6;white-space:pre-line}
+
 .spec-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .spec-table td{padding:10px 8px;border-bottom:1px solid #edf1f7;vertical-align:top;font-size:16px;overflow-wrap:anywhere}
 .spec-table td:first-child{width:38%;color:#71809a}
@@ -512,42 +517,48 @@ function addSpec(parent,label,value){
 
 function addSpecTable(parent,title,value){
   if(value === undefined || value === null || value === "") return;
-  let rows=[];
   const raw=String(value).trim();
   if(!raw)return;
+  let rows=[];
   try{
     const parsed=JSON.parse(raw);
     if(Array.isArray(parsed)){
       rows=parsed.map(item=>({
-        name:String(item&&item.name||"").trim(),
-        value:String(item&&item.value||"").trim()
-      })).filter(item=>item.name&&item.value);
-    }else{
-      rows=[{name:"Additional Specifications",value:raw}];
+        name:String(item && (item.name ?? item.label ?? item.parameter ?? item.key) || "").trim(),
+        value:String(item && (item.value ?? item.content ?? item.text) || "").trim()
+      })).filter(item=>item.name && item.value);
+    }else if(parsed && typeof parsed==="object"){
+      rows=Object.entries(parsed).map(([name,item])=>({
+        name:String(name).trim(),
+        value:String(item && typeof item==="object" ? (item.value ?? item.content ?? JSON.stringify(item)) : item ?? "").trim()
+      })).filter(item=>item.name && item.value);
+    }else if(typeof parsed==="string"){
+      rows=[{name:"Specification",value:parsed}];
     }
   }catch(_){
-    rows=[{name:"Additional Specifications",value:raw}];
+    rows=raw.split(/\r?\n/).map(line=>{
+      const split=line.match(/^\s*([^:：]+)\s*[:：]\s*(.+)\s*$/);
+      return split?{name:split[1].trim(),value:split[2].trim()}:{name:"Specification",value:line.trim()};
+    }).filter(item=>item.value);
   }
   if(!rows.length)return;
-
   const section=document.createElement("section");
   section.className="spec-table-section";
   const heading=document.createElement("h3");
   heading.textContent=title;
-  const table=document.createElement("table");
-  table.className="spec-table";
-  const body=document.createElement("tbody");
+  const list=document.createElement("div");
+  list.className="spec-vertical-list";
   rows.forEach(item=>{
-    const tr=document.createElement("tr");
-    const name=document.createElement("td");
+    const row=document.createElement("div");
+    row.className="spec-vertical-item";
+    const name=document.createElement("strong");
     name.textContent=item.name;
-    const content=document.createElement("td");
+    const content=document.createElement("div");
     content.textContent=item.value;
-    tr.append(name,content);
-    body.appendChild(tr);
+    row.append(name,content);
+    list.appendChild(row);
   });
-  table.appendChild(body);
-  section.append(heading,table);
+  section.append(heading,list);
   parent.appendChild(section);
 }
 
@@ -716,7 +727,9 @@ if(!vehicle){
   addSpecTable(right,"Engine Specification",vehicle.engine_specification);
   addSpecTable(right,"Gearbox Specification",vehicle.gearbox_specification);
   addSpecTable(right,"Crane Specification",vehicle.crane_specification);
-  addSpecTable(right,"Container Dimensions",vehicle.container_dimensions);
+  addSpecTable(right,"Container Dimensions",
+    vehicle.container_dimensions || vehicle.containerDimensions ||
+    vehicle.upper_specification || vehicle.upperSpecification);
   addSpec(right,"Status",vehicle.status);
 
   const description = document.createElement("div");
