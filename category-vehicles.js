@@ -19,10 +19,15 @@
     parent.appendChild(line);
   }
 
+  function normalizeCategory(value) {
+    return String(value || "").trim().toLowerCase().replace(/\\s+/g, " ").replace(/s$/, "");
+  }
+
   function render(allVehicles) {
+    const targetCategory = normalizeCategory(category);
     const vehicles = (Array.isArray(allVehicles) ? allVehicles : []).filter(vehicle => {
-      if (String(vehicle.category || "").trim() !== category ||
-          String(vehicle.status || "").toLowerCase() !== "available") return false;
+      if (normalizeCategory(vehicle.category) !== targetCategory ||
+          String(vehicle.status || "").trim().toLowerCase() !== "available") return false;
       if (!searchTerm) return true;
       let searchableFields = [];
       if (category === "Aerial Work Platforms") {
@@ -30,7 +35,7 @@
       } else if (category === "Sanitation Trucks") {
         searchableFields = [vehicle.title, vehicle.specifications, vehicle.mileage];
       } else if (category === "Tank Trucks") {
-        searchableFields = [vehicle.mileage];
+        searchableFields = [vehicle.mileage, vehicle.capacity, vehicle.title];
       } else {
         searchableFields = [vehicle.title, vehicle.brand, vehicle.model, vehicle.year];
       }
@@ -38,8 +43,13 @@
     }).map((vehicle, index) => ({ vehicle, index }));
 
     function numericPrice(vehicle) {
-      const explicit = Number(vehicle.priceUSD ?? vehicle.price_usd ?? vehicle.priceMinUSD ?? vehicle.price_min_usd);
-      if (Number.isFinite(explicit) && explicit > 0) return explicit;
+      const candidates = [vehicle.priceUSD, vehicle.price_usd, vehicle.priceMinUSD, vehicle.price_min_usd];
+      for (const candidate of candidates) {
+        if (candidate !== null && candidate !== undefined && candidate !== "") {
+          const number = Number(candidate);
+          if (Number.isFinite(number) && number > 0) return number;
+        }
+      }
       const raw = String(vehicle.price || "").trim();
       if (!raw || /contact|negotiable|price on request|n\\/a/i.test(raw)) return null;
       const match = raw.replace(/,/g, "").match(/\\d+(?:\\.\\d+)?/);
@@ -48,6 +58,7 @@
 
     function uploadTime(vehicle) {
       const raw = vehicle.created_at || vehicle.createdAt || vehicle.uploaded_at || vehicle.uploadedAt || vehicle.created || "";
+      if (typeof raw === "number") return raw < 1e12 ? raw * 1000 : raw;
       const time = raw ? Date.parse(raw) : NaN;
       return Number.isFinite(time) ? time : null;
     }
@@ -65,11 +76,11 @@
       if (timeB !== null) return 1;
       return a.index - b.index;
     });
-    const sortedVehicles = vehicles.map(item => item.vehicle);
+
     grid.replaceChildren();
     count.textContent = vehicles.length + " matching vehicle(s)";
     empty.hidden = vehicles.length > 0;
-    sortedVehicles.forEach(vehicle => {
+    vehicles.forEach(({vehicle}) => {
       const card = document.createElement("article");
       card.className = "category-vehicle-card";
       const link = document.createElement("a");
@@ -97,7 +108,7 @@
         addLine(body, "Model", vehicle.model);
         addLine(body, "Year", vehicle.year);
         if (category === "Tank Trucks") {
-          addLine(body, "Tanker Volume", vehicle.mileage ? String(vehicle.mileage) + " CBM" : "");
+          addLine(body, "Tanker Volume", vehicle.mileage ? String(vehicle.mileage) + " CBM" : (vehicle.capacity ? String(vehicle.capacity) + " CBM" : ""));
         } else {
           addLine(body, "Type", vehicle.sub_category || vehicle.subCategory);
           addLine(body, "Specifications", vehicle.specifications);
