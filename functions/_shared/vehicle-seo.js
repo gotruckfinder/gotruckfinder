@@ -30,7 +30,11 @@ function parseMileage(value) {
  */
 function parseExactUsdOffer(value, canonicalUrl) {
   const raw = String(value ?? "").trim();
-  if (!raw || !/(?:\bUSD\b|\$)/i.test(raw)) return null;
+  // The admin form's Price field stores USD amounts as plain numbers
+  // (for example, 26700), so an explicit "$" or "USD" marker is optional.
+  // This field is the site's USD price field; do not infer currency from
+  // unrelated vehicle attributes.
+  if (!raw) return null;
   const match = raw.match(/^(?:USD\s*)?\$?\s*([\d,]+(?:\.\d+)?)\s*(?:USD)?$/i);
   if (!match) return null;
   const price = Number(match[1].replace(/,/g, ""));
