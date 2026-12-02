@@ -98,6 +98,9 @@
       body.className = "category-vehicle-body";
       const heading = document.createElement("h3");
       heading.textContent = vehicle.title || "Used " + category;
+      const titleLength = heading.textContent.trim().length;
+      heading.style.fontSize = titleLength > 58 ? "14px" : titleLength > 46 ? "15px" : titleLength > 34 ? "16px" : "18px";
+      heading.title = heading.textContent;
       body.appendChild(heading);
       if (category === "Aerial Work Platforms") {
         addLine(body, "Brand", vehicle.brand);
