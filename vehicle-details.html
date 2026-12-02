@@ -724,11 +724,12 @@ if(!vehicle){
   addSpec(right,"Boom Length",vehicle.boomLength);
   addSpec(right,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
   addSpec(right,"Price",vehicle.price || "Contact for Price");
-  addSpecTable(right,"CHASSIS SPEC",vehicle.specifications || vehicle.vehicle_specification || vehicle.vehicleSpecification);
-  addSpecTable(right,"Engine Specification",vehicle.engine_specification || vehicle.engineSpecification);
-  addSpecTable(right,"Gearbox Specification",vehicle.gearbox_specification || vehicle.gearboxSpecification);
-  addSpecTable(right,"Crane Specification",vehicle.crane_specification || vehicle.craneSpecification);
-  addSpecTable(right,"Container Dimensions",
+  const isTruckCrane = vehicle.category === "Truck Cranes";
+  addSpecTable(right,isTruckCrane ? "TRUCK SPEC" : "CHASSIS SPEC",vehicle.specifications || vehicle.vehicle_specification || vehicle.vehicleSpecification);
+  addSpecTable(right,isTruckCrane ? "ENGINE SPEC" : "Engine Specification",vehicle.engine_specification || vehicle.engineSpecification);
+  addSpecTable(right,isTruckCrane ? "GEARBOX SPEC" : "Gearbox Specification",vehicle.gearbox_specification || vehicle.gearboxSpecification);
+  addSpecTable(right,isTruckCrane ? "CHASSIS SPEC" : "Crane Specification",vehicle.crane_specification || vehicle.craneSpecification);
+  addSpecTable(right,isTruckCrane ? "CONTAINER" : "Container Dimensions",
     vehicle.container_dimensions || vehicle.containerDimensions ||
     vehicle.upper_specification || vehicle.upperSpecification);
   addSpec(right,"Status",vehicle.status);
