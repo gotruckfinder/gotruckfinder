@@ -458,6 +458,33 @@ footer{
 .vehicle-buttons{flex:0 0 auto!important;padding:0 18px 18px!important}
 .vehicle-buttons button{display:flex!important;align-items:center;justify-content:center;width:100%;height:42px!important;min-height:42px!important;box-sizing:border-box;padding:8px!important}
 </style>
+<style id="truck-crane-title-fix">
+/* Truck Cranes uses its own inline renderer, so align its title geometry explicitly. */
+#vehicleGrid .vehicle-card .vehicle-info h3,
+#vehicleGrid .vehicle-info h3{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:50.4px!important;
+  min-height:50.4px!important;
+  max-height:50.4px!important;
+  margin:0 0 12px!important;
+  overflow:hidden!important;
+  line-height:1.4!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#vehicleGrid .vehicle-info h3 span{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  width:100%!important;
+  max-height:2.8em!important;
+  overflow:hidden!important;
+}
+</style>
 </head>
 
 <body>
@@ -928,7 +955,12 @@ function renderVehicles(){
     info.className="vehicle-info";
 
     const title=document.createElement("h3");
-    title.textContent=v.title;
+    const titleText=document.createElement("span");
+    titleText.textContent=v.title || "";
+    const titleLength=titleText.textContent.trim().length;
+    title.style.fontSize=titleLength>58?"14px":titleLength>46?"15px":titleLength>34?"16px":"18px";
+    title.title=titleText.textContent;
+    title.appendChild(titleText);
 
     const specs=document.createElement("div");
     specs.className="vehicle-specs";
