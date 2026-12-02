@@ -66,12 +66,12 @@ main{
   margin-bottom:25px;
 }
 .crumb a{color:var(--blue)}
-.vehicle-title-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 12px;flex-wrap:wrap}
+.vehicle-title-row{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 12px;flex-wrap:wrap}
 .vehicle-title-row h1{flex:1 1 420px;min-width:0;margin:0}
-.vehicle-price-highlight{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;padding:8px 15px;border:2px solid #d71920;border-radius:12px;background:linear-gradient(135deg,#fff7f7,#ffe5e5);color:#c8101e;box-shadow:0 3px 10px rgba(200,16,30,.13);white-space:nowrap}
-.vehicle-price-highlight strong{font-size:clamp(20px,2.4vw,29px);font-weight:900;letter-spacing:.2px;color:#c8101e}
-.price-crane-doodle{width:76px;height:43px;color:#d71920;flex:0 0 auto}
-@media(max-width:640px){.vehicle-title-row{align-items:flex-start;gap:10px}.vehicle-title-row h1{flex-basis:100%}.vehicle-price-highlight{margin-bottom:4px}.price-crane-doodle{width:64px;height:37px}}
+.vehicle-title-row .vehicle-price-art{position:relative;inset:auto;flex:0 1 360px;width:36%;max-width:360px;min-width:230px;aspect-ratio:360/210;margin:-26px 0 -18px auto;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(20,40,70,.12))}
+.vehicle-title-row .vehicle-price-art svg{display:block;width:100%;height:100%;overflow:visible}
+.vehicle-price-art-amount{position:absolute;left:81%;top:65%;width:31%;transform:translate(-50%,-50%);color:#d92323;font-size:clamp(16px,2vw,26px);font-weight:900;line-height:1.05;text-align:center;white-space:nowrap;letter-spacing:-.4px}
+@media(max-width:640px){.vehicle-title-row{align-items:flex-start;gap:4px;flex-direction:column}.vehicle-title-row h1{flex-basis:auto;width:100%}.vehicle-title-row .vehicle-price-art{align-self:flex-end;width:68%;min-width:220px;max-width:300px;margin:-4px 0 -10px auto}.vehicle-price-art-amount{font-size:clamp(15px,4vw,21px)}}
 h1{
   font-size:clamp(27px,4vw,40px);
   margin:0 0 12px;
@@ -100,10 +100,8 @@ h1{
 }
 .vehicle-image-stage{position:relative;width:100%;min-width:0}
 .vehicle-image-stage .main-image{display:block}
-.vehicle-price-art{position:absolute;top:-12px;right:-10px;width:36%;max-width:340px;min-width:170px;aspect-ratio:360/210;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(20,40,70,.12))}
-.vehicle-price-art svg{display:block;width:100%;height:100%;overflow:visible}
-.vehicle-price-art-amount{position:absolute;left:75%;top:65%;width:28%;transform:translate(-50%,-50%);color:#d92323;font-size:clamp(11px,1.45vw,19px);font-weight:900;line-height:1.05;text-align:center;white-space:nowrap;letter-spacing:-.4px}
-@media(max-width:640px){.vehicle-price-art{top:-8px;right:-6px;width:42%;min-width:128px}.vehicle-price-art-amount{font-size:clamp(10px,2.5vw,14px)}}
+.vehicle-image-stage{position:relative;width:100%;min-width:0}
+.vehicle-image-stage .main-image{display:block}
 .gallery{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -641,6 +639,15 @@ if(!vehicle){
 
   const detailPrice = getDetailPrice(vehicle);
 
+  if (detailPrice) {
+    const priceArt = document.createElement("div");
+    priceArt.className = "vehicle-price-art";
+    priceArt.setAttribute("aria-label", "Vehicle price " + detailPrice);
+    priceArt.innerHTML = '<svg viewBox="0 0 360 210" role="img" aria-label="Four-section truck-mounted crane lifting a price tag" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#24364b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 174h144"/><path d="M28 171v-32q0-8 9-8h30l17 16v24H28z"/><path d="M39 137h24l12 12H39z"/><path d="M84 160h69v11H84z"/><circle cx="48" cy="173" r="11" fill="#fff"/><circle cx="126" cy="173" r="11" fill="#fff"/><path d="M84 139 104 118 117 124 103 148"/><path d="M101 121 142 92 151 99 116 128"/><path d="M145 94 188 65 197 72 154 102"/><path d="M191 68 235 38 244 45 200 75"/><path d="M239 41 278 17 287 25 248 48"/></g><g fill="#f7c928" stroke="#24364b" stroke-width="3" stroke-linejoin="round"><path d="m91 133 12-15 14 8-12 17z"/><path d="m139 91 13-9 10 10-13 10z"/><path d="m185 61 13-9 10 10-13 9z"/><path d="m232 33 13-9 10 10-13 9z"/><path d="m274 13 14-8 11 12-14 9z"/></g><path d="M286 24v47" stroke="#24364b" stroke-width="3"/><path d="M278 70q8 10 16 0" fill="none" stroke="#24364b" stroke-width="3"/><path d="M294 73v10" stroke="#24364b" stroke-width="3"/><path d="M294 83q0 9 9 9" fill="none" stroke="#24364b" stroke-width="3"/><path d="M290 93 278 108" stroke="#24364b" stroke-width="2.5"/><path d="M298 93 313 108" stroke="#24364b" stroke-width="2.5"/><path d="M274 106h43q7 0 7 7v39q0 7-7 7h-43q-7 0-7-7v-39q0-7 7-7z" fill="#fff" stroke="#d92323" stroke-width="4"/><path d="M281 115h29" stroke="#f0b7b7" stroke-width="2"/></svg><strong class="vehicle-price-art-amount"></strong>';
+    priceArt.querySelector(".vehicle-price-art-amount").textContent = detailPrice;
+    titleRow.appendChild(priceArt);
+  }
+
   const subtitle = document.createElement("p");
   subtitle.className = "subtitle";
   subtitle.textContent = "Vehicle ID: " + vehicle.id;
@@ -666,15 +673,6 @@ if(!vehicle){
   const imageStage = document.createElement("div");
   imageStage.className = "vehicle-image-stage";
   imageStage.appendChild(mainImage);
-
-  if (detailPrice) {
-    const priceArt = document.createElement("div");
-    priceArt.className = "vehicle-price-art";
-    priceArt.setAttribute("aria-label", "Vehicle price " + detailPrice);
-    priceArt.innerHTML = '<svg viewBox="0 0 360 210" role="img" aria-label="Four-section truck-mounted crane lifting a price tag" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#24364b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 174h144"/><path d="M28 171v-32q0-8 9-8h30l17 16v24H28z"/><path d="M39 137h24l12 12H39z"/><path d="M84 160h69v11H84z"/><circle cx="48" cy="173" r="11" fill="#fff"/><circle cx="126" cy="173" r="11" fill="#fff"/><path d="M84 139 104 118 117 124 103 148"/><path d="M101 121 142 92 151 99 116 128"/><path d="M145 94 188 65 197 72 154 102"/><path d="M191 68 235 38 244 45 200 75"/><path d="M239 41 278 17 287 25 248 48"/></g><g fill="#f7c928" stroke="#24364b" stroke-width="3" stroke-linejoin="round"><path d="m91 133 12-15 14 8-12 17z"/><path d="m139 91 13-9 10 10-13 10z"/><path d="m185 61 13-9 10 10-13 9z"/><path d="m232 33 13-9 10 10-13 9z"/><path d="m274 13 14-8 11 12-14 9z"/></g><path d="M286 24v47" stroke="#24364b" stroke-width="3"/><path d="M278 70q8 10 16 0" fill="none" stroke="#24364b" stroke-width="3"/><path d="M294 73v10" stroke="#24364b" stroke-width="3"/><path d="M294 83q0 9 9 9" fill="none" stroke="#24364b" stroke-width="3"/><path d="M290 93 278 108" stroke="#24364b" stroke-width="2.5"/><path d="M298 93 313 108" stroke="#24364b" stroke-width="2.5"/><path d="M274 106h43q7 0 7 7v39q0 7-7 7h-43q-7 0-7-7v-39q0-7 7-7z" fill="#fff" stroke="#d92323" stroke-width="4"/><path d="M281 115h29" stroke="#f0b7b7" stroke-width="2"/></svg><strong class="vehicle-price-art-amount"></strong>';
-    priceArt.querySelector(".vehicle-price-art-amount").textContent = detailPrice;
-    imageStage.appendChild(priceArt);
-  }
   left.appendChild(imageStage);
 
   const gallery = document.createElement("div");
