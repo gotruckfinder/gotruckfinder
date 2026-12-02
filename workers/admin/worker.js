@@ -2257,7 +2257,7 @@ async function handle(request, env) {
     await ensureVehicleColumns(publicDb);
     await ensureFeaturedTable(publicDb);
     const result = await publicDb.prepare(
-      `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url,
+      `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url, v.created_at,
               v.brand, v.model, v.year, v.mileage, v.price, v.location, v.engine, v.horsepower,
               v.crane_brand, v.crane_capacity, v.boom_type, v.boom_length, v.capacity,
               v.specifications, v.engine_specification, v.gearbox_specification,
@@ -2301,6 +2301,7 @@ async function handle(request, env) {
         id: vehicle.vehicle_code,
         dbId: vehicle.id,
         category: vehicle.category,
+        created_at: vehicle.created_at || "",
         sub_category: vehicle.sub_category || "",
         subCategory: vehicle.sub_category || "",
         video_url: vehicle.video_url || "",
