@@ -444,6 +444,20 @@ footer{
 .related-category-card img{display:block;width:100%;height:150px;object-fit:contain;background:#eaf1fa}
 .related-category-card span{display:block;padding:12px 10px;text-align:center;font-size:15px;font-weight:700;line-height:1.35;color:#0646ad}
 @media(max-width:640px){.related-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.related-category-card img{height:120px;object-fit:contain}.related-category-card span{font-size:13px;padding:10px 7px}}</style>
+<style id="category-card-layout-fix">
+/* Final category-card overrides: identical title and action geometry on every category page */
+.category-vehicle-grid{align-items:stretch!important}
+.category-vehicle-card{display:flex!important;flex-direction:column!important;height:100%!important;min-width:0}
+.category-vehicle-link{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-width:0;height:auto!important}
+.category-vehicle-link img{display:block;flex:0 0 205px!important;width:100%;height:205px!important;object-fit:cover}
+.category-vehicle-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0;padding:17px 17px 10px!important}
+.category-vehicle-body h3{display:flex!important;align-items:center!important;flex:0 0 50.4px!important;width:100%;height:50.4px!important;min-height:50.4px!important;max-height:50.4px!important;overflow:hidden!important;line-height:1.4!important;margin:0 0 12px!important;text-align:center;overflow-wrap:anywhere}
+.category-vehicle-body h3 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;max-height:2.8em}
+.category-vehicle-body .category-vehicle-price{margin-top:auto!important;padding-top:13px}
+.details-hint{display:flex!important;align-items:center;justify-content:center;height:42px!important;min-height:42px!important;max-height:42px!important;box-sizing:border-box;margin-top:12px!important;padding:8px 10px!important;line-height:1.2}
+.vehicle-buttons{flex:0 0 auto!important;padding:0 18px 18px!important}
+.vehicle-buttons button{display:flex!important;align-items:center;justify-content:center;width:100%;height:42px!important;min-height:42px!important;box-sizing:border-box;padding:8px!important}
+</style>
 </head>
 
 <body>
