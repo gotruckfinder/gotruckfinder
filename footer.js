@@ -1,4 +1,44 @@
 (() => {
+  const installSocialDock = () => {
+    if (document.getElementById("gtf-social-dock")) return;
+    const dock = document.createElement("nav");
+    dock.id = "gtf-social-dock";
+    dock.setAttribute("aria-label", "Follow Go Truck Finder");
+    dock.innerHTML = `
+      <a class="gtf-social-link gtf-facebook" href="https://www.facebook.com/gotruckfinder/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z"/></svg><span>Facebook</span>
+      </a>
+      <a class="gtf-social-link gtf-youtube" href="https://www.youtube.com/@gotruckfinder" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span>YouTube</span>
+      </a>
+      <a class="gtf-social-link gtf-tiktok" href="https://www.tiktok.com/@findtruck" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.4v8.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.2 2 1.8 3.6 4.2 3.8v.8z"/></svg><span>TikTok</span>
+      </a>
+      <a class="gtf-social-link gtf-whatsapp" href="https://wa.me/8617362687151" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5zM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21zm5.4-7.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2s-.8.9-.9 1.1-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6s-.7-1.6-1-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.4z"/></svg><span>WhatsApp</span>
+      </a>`;
+    document.body.appendChild(dock);
+    const style = document.createElement("style");
+    style.id = "gtf-social-dock-styles";
+    style.textContent = `
+      #gtf-social-dock{position:fixed;right:18px;top:42%;transform:translateY(-50%);z-index:850;display:flex;flex-direction:column;gap:0;padding:7px;background:#fff;border:1px solid #e3eaf3;border-radius:12px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
+      #gtf-social-dock *{box-sizing:border-box}
+      #gtf-social-dock .gtf-social-link{width:116px;min-height:43px;display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;color:#26364b;text-decoration:none;font:600 12px/1.2 Arial,sans-serif;transition:background .18s ease,transform .18s ease}
+      #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:translateX(-3px)}
+      #gtf-social-dock svg{width:21px;height:21px;flex:0 0 21px;fill:currentColor}
+      #gtf-social-dock .gtf-facebook svg{color:#1877f2}
+      #gtf-social-dock .gtf-youtube svg{color:#ff0033}
+      #gtf-social-dock .gtf-tiktok svg{color:#111}
+      #gtf-social-dock .gtf-whatsapp svg{color:#25d366}
+      @media(max-width:1100px){#gtf-social-dock{right:8px}#gtf-social-dock .gtf-social-link{width:43px;justify-content:center;padding:8px}#gtf-social-dock .gtf-social-link span{display:none}}
+      @media(max-width:640px){#gtf-social-dock{top:auto;right:12px;bottom:14px;transform:none;flex-direction:row;gap:3px;padding:6px;border-radius:999px;box-shadow:0 3px 16px rgba(9,35,75,.2)}#gtf-social-dock .gtf-social-link{width:39px;min-height:39px;padding:7px;border-radius:50%}#gtf-social-dock .gtf-social-link:hover{transform:translateY(-2px)}}
+    `;
+    document.head.appendChild(style);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installSocialDock);
+  else installSocialDock();
+})();
+(() => {
   const install = () => {
     const footer = document.querySelector("footer");
     if (!footer || footer.dataset.gtfFooter === "true") return;
