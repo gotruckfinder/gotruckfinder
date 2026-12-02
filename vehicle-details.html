@@ -971,7 +971,21 @@ if(!vehicle){
 
 }
 
-renderVehicle();
+// Render immediately when the static inventory contains this vehicle.
+// For D1-only vehicles, wait for the inventory request before deciding that
+// the vehicle does not exist. This prevents a false "Vehicle Not Found" flash.
+const inventoryReady = window.TRUCK_FINDER_VEHICLES_READY;
+if (vehicle) {
+  renderVehicle();
+} else if (inventoryReady && typeof inventoryReady.then === "function") {
+  const loading = document.createElement("div");
+  loading.className = "not-found vehicle-loading";
+  loading.setAttribute("role", "status");
+  loading.textContent = "Loading vehicle details...";
+  container.replaceChildren(loading);
+} else {
+  renderVehicle();
+}
 
 // Inquiry form controls
 const inquiryModal = document.getElementById("inquiryModal");
@@ -1051,20 +1065,15 @@ inquiryForm.addEventListener("submit", async (event) => {
   }
 });
 
-// Refresh the displayed record when the background inventory request completes.
+// Resolve D1-only vehicles after the public inventory request completes.
+// Only show "Vehicle Not Found" after this lookup has finished.
 if(window.TRUCK_FINDER_VEHICLES_READY &&
    typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function"){
   window.TRUCK_FINDER_VEHICLES_READY.then(function(updatedInventory){
     if(!Array.isArray(updatedInventory)) return;
-    const refreshedVehicle = updatedInventory.find(v =>
-      String(v.id) === String(vehicleId) &&
-      String(v.status || "").toLowerCase() === "available"
-    );
-    if(refreshedVehicle){
-      vehicle = refreshedVehicle;
-      container.innerHTML = "";
-      renderVehicle();
-    }
+    vehicle = updatedInventory.find(v => String(v.id) === String(vehicleId)) || null;
+    container.innerHTML = "";
+    renderVehicle();
   });
 }
 })();
