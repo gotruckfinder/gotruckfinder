@@ -20,7 +20,7 @@
   }
 
   function normalizeCategory(value) {
-    return String(value || "").trim().toLowerCase().replace(/\\s+/g, " ").replace(/s$/, "");
+    return String(value || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/s$/, "");
   }
 
   function render(allVehicles) {
@@ -51,8 +51,8 @@
         }
       }
       const raw = String(vehicle.price || "").trim();
-      if (!raw || /contact|negotiable|price on request|n\\/a/i.test(raw)) return null;
-      const match = raw.replace(/,/g, "").match(/\\d+(?:\\.\\d+)?/);
+      if (!raw || /contact|negotiable|price on request|n\/a/i.test(raw)) return null;
+      const match = raw.replace(/,/g, "").match(/\d+(?:\.\d+)?/);
       return match ? Number(match[0]) : null;
     }
 
