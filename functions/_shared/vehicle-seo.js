@@ -47,46 +47,35 @@ function parseExactUsdOffer(value, canonicalUrl) {
 function buildVehicleSchema(vehicle, canonicalUrl, mainImage) {
   const name = cleanText(vehicle.title, 180);
   if (!name) return null;
+  // Vehicle is a Schema.org subtype of Product. Google therefore evaluates
+  // this node against Product snippet requirements, including offers/review/
+  // aggregateRating. Do not emit Vehicle markup when there is no genuine
+  // exact USD offer; never invent a price or review to satisfy the report.
+  const offer = parseExactUsdOffer(vehicle.price, canonicalUrl);
+  if (!offer) return null;
+
   const description = cleanText(vehicle.meta_description || vehicle.description, 1000);
   const vehicleNode = {
     "@type": "Vehicle",
     "@id": canonicalUrl + "#vehicle",
     name,
     url: canonicalUrl,
-    itemCondition: "https://schema.org/UsedCondition"
+    itemCondition: "https://schema.org/UsedCondition",
+    offers: offer
   };
   if (description) vehicleNode.description = description;
   if (mainImage) vehicleNode.image = [mainImage];
   if (vehicle.brand) vehicleNode.brand = { "@type": "Brand", name: cleanText(vehicle.brand, 120) };
   if (vehicle.model) vehicleNode.model = cleanText(vehicle.model, 120);
   if (vehicle.category) vehicleNode.vehicleConfiguration = cleanText(vehicle.category, 120);
-  if (vehicle.year && /^\d{4}$/.test(String(vehicle.year))) vehicleNode.vehicleModelDate = String(vehicle.year);
+  if (vehicle.year && /^\\d{4}$/.test(String(vehicle.year))) vehicleNode.vehicleModelDate = String(vehicle.year);
   const mileage = parseMileage(vehicle.mileage);
   if (mileage) vehicleNode.mileageFromOdometer = mileage;
-  const graph = [vehicleNode];
-  const offer = parseExactUsdOffer(vehicle.price, canonicalUrl);
-  // Never invent reviews/ratings or misrepresent one vehicle's price range as
-  // an aggregation of multiple sellers' offers.
-  if (offer) {
-    const productNode = {
-      "@type": "Product",
-      "@id": canonicalUrl + "#product",
-      name,
-      url: canonicalUrl,
-      itemCondition: "https://schema.org/UsedCondition",
-      offers: offer,
-      isRelatedTo: { "@id": canonicalUrl + "#vehicle" }
-    };
-    if (description) productNode.description = description;
-    if (mainImage) productNode.image = [mainImage];
-    if (vehicle.vehicle_code) productNode.sku = cleanText(vehicle.vehicle_code, 100);
-    if (vehicle.brand) productNode.brand = { "@type": "Brand", name: cleanText(vehicle.brand, 120) };
-    if (vehicle.model) productNode.model = cleanText(vehicle.model, 120);
-    if (vehicle.category) productNode.category = cleanText(vehicle.category, 120);
-    if (mileage) productNode.mileageFromOdometer = mileage;
-    graph.push(productNode);
-  }
-  return { "@context": "https://schema.org", "@graph": graph };
+  if (vehicle.vehicle_code) vehicleNode.sku = cleanText(vehicle.vehicle_code, 100);
+
+  // One Vehicle node with a real Offer; avoid a second overlapping Product
+  // node and avoid invalid Product-derived markup for vehicles without price.
+  return { "@context": "https://schema.org", "@graph": [vehicleNode] };
 }
 function renderSeoTags(html, seo) {
   const escapedTitle = escapeHtml(seo.title);
