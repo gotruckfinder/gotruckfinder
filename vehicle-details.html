@@ -122,7 +122,7 @@ h1{
   border-bottom:1px solid #edf1f7;
   font-size:18px;
 }
-.spec-row span:first-child{flex:0 0 18%;color:#71809a;font-size:16px}
+.spec-row span:first-child{flex:0 0 34%;width:34%;max-width:34%;box-sizing:border-box;padding-right:14px;color:#71809a;font-size:16px}
 .spec-row strong{flex:1;min-width:0;text-align:left;color:#526f91;font-size:18px;font-weight:400;white-space:pre-line;overflow-wrap:anywhere}
 .spec-table-section{margin-top:22px;padding-top:16px;border-top:1px solid #e5ebf4}
 .spec-table-section h3{margin:0 0 10px;color:#0646ad;font-size:19px}
@@ -707,7 +707,7 @@ if(!vehicle){
   right.className = "info";
 
   const heading = document.createElement("h2");
-  heading.textContent = "Vehicle Specifications";
+  heading.textContent = "TRUCK SPEC";
   right.appendChild(heading);
 
   addSpec(right,"Category",vehicle.category);
@@ -724,7 +724,7 @@ if(!vehicle){
   addSpec(right,"Boom Length",vehicle.boomLength);
   addSpec(right,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
   addSpec(right,"Price",vehicle.price || "Contact for Price");
-  addSpecTable(right,"Vehicle Specification",vehicle.specifications || vehicle.vehicle_specification || vehicle.vehicleSpecification);
+  addSpecTable(right,"CHASSIS SPEC",vehicle.specifications || vehicle.vehicle_specification || vehicle.vehicleSpecification);
   addSpecTable(right,"Engine Specification",vehicle.engine_specification || vehicle.engineSpecification);
   addSpecTable(right,"Gearbox Specification",vehicle.gearbox_specification || vehicle.gearboxSpecification);
   addSpecTable(right,"Crane Specification",vehicle.crane_specification || vehicle.craneSpecification);
