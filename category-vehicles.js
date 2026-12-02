@@ -97,10 +97,12 @@
       const body = document.createElement("div");
       body.className = "category-vehicle-body";
       const heading = document.createElement("h3");
-      heading.textContent = vehicle.title || "Used " + category;
-      const titleLength = heading.textContent.trim().length;
+      const titleText = document.createElement("span");
+      titleText.textContent = vehicle.title || "Used " + category;
+      const titleLength = titleText.textContent.trim().length;
       heading.style.fontSize = titleLength > 58 ? "14px" : titleLength > 46 ? "15px" : titleLength > 34 ? "16px" : "18px";
-      heading.title = heading.textContent;
+      heading.title = titleText.textContent;
+      heading.appendChild(titleText);
       body.appendChild(heading);
       if (category === "Aerial Work Platforms") {
         addLine(body, "Brand", vehicle.brand);
