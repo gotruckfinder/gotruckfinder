@@ -21,7 +21,7 @@
     const style = document.createElement("style");
     style.id = "gtf-social-dock-styles";
     style.textContent = `
-      #gtf-social-dock{position:fixed;right:18px;top:42%;transform:translateY(-50%);z-index:850;display:flex;flex-direction:column;gap:0;padding:7px;background:#fff;border:1px solid #e3eaf3;border-radius:12px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
+      #gtf-social-dock{position:fixed;right:18px;top:auto;bottom:22px;transform:none;z-index:850;display:flex;flex-direction:column;gap:0;padding:6px;background:#fff;border:1px solid #e3eaf3;border-radius:12px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
       #gtf-social-dock *{box-sizing:border-box}
       #gtf-social-dock .gtf-social-link{width:92px;min-height:41px;display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:8px;color:#26364b;text-decoration:none;font:600 11px/1.2 Arial,sans-serif;transition:background .18s ease,transform .18s ease}
       #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:translateX(-3px)}
