@@ -17,6 +17,14 @@ h1{font-size:26px}
 button{background:#182536;color:white;border:0;padding:11px 18px;border-radius:6px;cursor:pointer}
 input{padding:11px;border:1px solid #ddd;border-radius:6px;width:260px;max-width:100%}
 table{width:100%;border-collapse:collapse;margin-top:18px;table-layout:fixed}
+table th:nth-child(1),table td:nth-child(1){width:15%}
+table th:nth-child(2),table td:nth-child(2){width:29%}
+table th:nth-child(3),table td:nth-child(3){width:14%}
+table th:nth-child(4),table td:nth-child(4){width:14%}
+table th:nth-child(5),table td:nth-child(5){width:28%}
+.action-cell{overflow:visible}
+.action-controls{justify-content:flex-start;gap:5px}
+.action-controls button{padding:8px 9px;font-size:12px}
 th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle}
 th{color:#777}
 th:nth-child(1),td:nth-child(1){width:16%}
