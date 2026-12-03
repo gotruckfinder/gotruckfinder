@@ -168,6 +168,22 @@ function renderSeoTags(html, seo) {
   head = head.replace(/<\/head>/i, tags.join("\n") + "\n</head>");
   return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head);
 }
+async function ensureVehicleSeoColumns(db) {
+  // The admin Worker adds this optional column lazily. Pages Functions must
+  // perform the same narrow compatibility check before selecting it.
+  const info = await db.prepare("PRAGMA table_info(vehicles)").all();
+  const exists = (info.results || []).some(column => column.name === "description_html_enabled");
+  if (!exists) {
+    try {
+      await db.prepare("ALTER TABLE vehicles ADD COLUMN description_html_enabled TEXT NOT NULL DEFAULT ''").run();
+    } catch (error) {
+      const refreshed = await db.prepare("PRAGMA table_info(vehicles)").all();
+      const wasAdded = (refreshed.results || []).some(column => column.name === "description_html_enabled");
+      if (!wasAdded) throw error;
+    }
+  }
+}
+
 export async function handleVehicleDetailsRequest(context) {
   const requestUrl = new URL(context.request.url);
   const supportedPaths = new Set(["/vehicle-details", "/vehicle-details.html"]);
@@ -179,6 +195,7 @@ export async function handleVehicleDetailsRequest(context) {
   let vehicle;
   let mainImage = "";
   try {
+    await ensureVehicleSeoColumns(context.env.DB);
     vehicle = await context.env.DB.prepare(
       `SELECT vehicle_code, title, description, description_html_enabled, seo_title, meta_description,
               image_alt, brand, model, category, mileage, price, year
