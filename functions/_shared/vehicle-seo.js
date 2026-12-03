@@ -173,7 +173,9 @@ export async function handleVehicleDetailsRequest(context) {
   const supportedPaths = new Set(["/vehicle-details", "/vehicle-details.html"]);
   if (!supportedPaths.has(requestUrl.pathname) || context.request.method !== "GET") return context.next();
   const vehicleCode = cleanText(requestUrl.searchParams.get("id"), 100);
-  if (!vehicleCode || !/^[A-Za-z0-9._-]+$/.test(vehicleCode)) return context.next();
+  if (!vehicleCode || !/^[A-Za-z0-9._-]+$/.test(vehicleCode)) {
+    return new Response("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  }
   let vehicle;
   let mainImage = "";
   try {
@@ -198,9 +200,16 @@ export async function handleVehicleDetailsRequest(context) {
     }
   } catch (error) {
     console.error("Vehicle SEO lookup failed:", error);
-    return context.next();
+    return new Response("Service Unavailable", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
-  if (!vehicle) return context.next();
+  if (!vehicle) {
+    return new Response("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  }
+  if (requestUrl.pathname === "/vehicle-details.html") {
+    const legacyUrl = new URL("/vehicle-details", requestUrl.origin);
+    legacyUrl.searchParams.set("id", vehicleCode);
+    return Response.redirect(legacyUrl.toString(), 301);
+  }
   const title = cleanText(vehicle.seo_title, 70) || (cleanText(vehicle.title, 180) + " | TRUCK FINDER");
   const description = cleanText(vehicle.meta_description, 160) ||
     cleanText(vehicle.description, 160) ||
