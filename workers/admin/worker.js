@@ -182,6 +182,12 @@ th:nth-child(4),td:nth-child(4){width:36%}
     <option value="sold">Sold</option>
   </select>
 
+  <select id="priceSort" style="min-width:170px;">
+    <option value="">Default Order</option>
+    <option value="price_asc">Price: Low to High</option>
+    <option value="price_desc">Price: High to Low</option>
+  </select>
+
   <button type="button" onclick="loadVehicles()">Search</button>
   <button type="button" onclick="resetFilters()">Reset</button>
   <button type="button" onclick="loadVehicles()">Refresh</button>
@@ -1555,7 +1561,8 @@ function getCurrentFilters() {
   return {
     search: document.getElementById("search").value.trim(),
     category: document.getElementById("categoryFilter").value,
-    status: document.getElementById("statusFilter").value
+    status: document.getElementById("statusFilter").value,
+    sort: document.getElementById("priceSort").value
   };
 }
 
@@ -1568,6 +1575,7 @@ function resetFilters() {
   document.getElementById("search").value = "";
   document.getElementById("categoryFilter").value = "";
   document.getElementById("statusFilter").value = "";
+  document.getElementById("priceSort").value = "";
 
   currentPage = 1;
   lastFilters = JSON.stringify(getCurrentFilters());
@@ -1615,6 +1623,9 @@ async function loadVehicles() {
     if (filters.status) {
       params += "&status=" + encodeURIComponent(filters.status);
     }
+    if (filters.sort) {
+      params += "&sort=" + encodeURIComponent(filters.sort);
+    }
 
     const data = await getList(params, currentPage);
 
@@ -1633,15 +1644,6 @@ document.getElementById("vehicles").innerHTML =
     "</td><td class='vehicle-title-cell' title='" + escapeHtml(v.title) + "'>" + escapeHtml(v.title) +
     "</td><td>" + escapeHtml(v.category) +
     "</td><td class='action-cell'><div class='action-controls'>" +
-
-    "<select id='status-" + Number(v.id) + "'>" +
-    "<option value='draft' " + (v.status === "draft" ? "selected" : "") + ">Draft</option>" +
-    "<option value='available' " + (v.status === "available" ? "selected" : "") + ">Available</option>" +
-    "<option value='reserved' " + (v.status === "reserved" ? "selected" : "") + ">Reserved</option>" +
-    "<option value='sold' " + (v.status === "sold" ? "selected" : "") + ">Sold</option>" +
-    "</select>" +
-
-    "<button type=\\\"button\\\" onclick=\\\"updateVehicleStatus(" + Number(v.id) + ")\\\">Update</button>" +
     "<button type=\\\"button\\\" onclick=\\\"editVehicle(" + Number(v.id) + ")\\\">Edit</button>" +
 
     "<button type=\\\"button\\\" " +
@@ -2590,6 +2592,7 @@ async function handle(request, env) {
     const search = (url.searchParams.get("search") || "").trim();
     const category = url.searchParams.get("category");
     const status = url.searchParams.get("status");
+    const sort = url.searchParams.get("sort") || "";
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 30));
     const offset = (page - 1) * limit;
@@ -2622,7 +2625,1180 @@ async function handle(request, env) {
       "CASE WHEN f.vehicle_id IS NULL THEN 0 ELSE 1 END AS is_featured " +
       "FROM vehicles LEFT JOIN homepage_featured_vehicles f ON f.vehicle_id = vehicles.id" +
       where +
-      " ORDER BY vehicles.updated_at DESC LIMIT ? OFFSET ?"
+      (sort === "price_asc"
+        ? " ORDER BY CAST(REPLACE(REPLACE(REPLACE(REPLACE(vehicles.price, 'USD', ''), '
+
+    return json({
+      vehicles: result.results || [],
+      total: count?.total || 0,
+      page,
+      limit
+    });
+  }
+
+  // Create vehicle
+  if (path === "/api/vehicles" && method === "POST") {
+    const data = await readJson(request);
+
+    if (typeof data.vehicle_code !== "string" ||
+        !data.vehicle_code.trim() ||
+        typeof data.title !== "string" ||
+        !data.title.trim() ||
+        typeof data.category !== "string" ||
+        !data.category.trim()) {
+      return json({
+        error: "Vehicle code, title and category are required"
+      }, 400);
+    }
+
+    const status = data.status || "draft";
+    if (!STATUSES.includes(status)) {
+      return json({ error: "Invalid vehicle status" }, 400);
+    }
+
+    const isFeatured = data.is_featured === true;
+    const isPublished = Boolean(data.is_published);
+    const featuredOrder = data.featured_order === undefined ? 1 : data.featured_order;
+    const featuredError = await validateFeaturedSelection(
+      db, null, isFeatured, featuredOrder, status, isPublished
+    );
+    if (featuredError) return json({ error: featuredError }, 400);
+
+    const fields = VEHICLE_FIELDS.filter(
+      field => data[field] !== undefined
+    );
+
+    if (!fields.includes("status")) fields.push("status");
+    if (!fields.includes("is_published")) fields.push("is_published");
+
+    const values = fields.map(field => {
+      if (field === "status") return status;
+      if (field === "is_published") return data[field] ? 1 : 0;
+      return data[field];
+    });
+
+    const result = await db.prepare(
+      `INSERT INTO vehicles (${fields.join(", ")})
+       VALUES (${fields.map(() => "?").join(", ")})`
+    ).bind(...values).run();
+
+    const newId = result.meta.last_row_id;
+    await saveFeaturedSelection(db, newId, isFeatured, featuredOrder);
+
+    return json({
+      success: true,
+      id: newId,
+      vehicle_code: data.vehicle_code
+    }, 201);
+  }
+
+  // Vehicle-specific routes
+  const vehicleMatch = path.match(/^\/api\/vehicles\/(\d+)(?:\/(images|video)(?:\/(\d+))?)?$/);
+
+  if (vehicleMatch) {
+    const id = validId(vehicleMatch[1]);
+    if (!id) return json({ error: "Invalid vehicle ID" }, 400);
+    const imageId = vehicleMatch[3]
+  ? Number(vehicleMatch[3])
+  : null;
+
+if (imageId !== null &&
+    (!Number.isSafeInteger(imageId) || imageId <= 0)) {
+  return json({ error: "Invalid image ID" }, 400);
+}
+
+    const isImagesRoute = vehicleMatch[2] === "images";
+    const isVideoRoute = vehicleMatch[2] === "video";
+
+    const vehicle = await db.prepare(
+      "SELECT * FROM vehicles WHERE id = ?"
+    ).bind(id).first();
+
+    if (!vehicle) return json({ error: "Vehicle not found" }, 404);
+    const featuredRecord = await db.prepare(
+      "SELECT sort_order FROM homepage_featured_vehicles WHERE vehicle_id = ?"
+    ).bind(id).first();
+    vehicle.is_featured = Boolean(featuredRecord);
+    vehicle.featured_order = Number(featuredRecord?.sort_order || 1);
+
+    // Upload or replace a vehicle video in R2.
+    if (isVideoRoute && method === "POST") {
+      const form = await request.formData();
+      const file = form.get("video");
+      if (!file || typeof file.arrayBuffer !== "function" ||
+          !VIDEO_TYPES[file.type] || file.size <= 0 ||
+          file.size > MAX_VIDEO_SIZE) {
+        return json({ error: "Upload one MP4, WebM or MOV video up to 100 MB" }, 400);
+      }
+
+      const extension = VIDEO_TYPES[file.type];
+      const key = `${IMAGE_PREFIX}${vehicle.vehicle_code}/videos/${crypto.randomUUID()}.${extension}`;
+      await bucket.put(key, await file.arrayBuffer(), {
+        httpMetadata: { contentType: file.type }
+      });
+
+      const videoUrl = makeImageUrl(key, IMAGE_BASE);
+      await db.prepare(
+        "UPDATE vehicles SET video_url = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+      ).bind(videoUrl, id).run();
+
+      const previousKey = imageKeyFromUrl(vehicle.video_url || "", IMAGE_BASE, IMAGE_PREFIX);
+      if (previousKey && previousKey !== key) {
+        await bucket.delete(previousKey);
+      }
+
+      return json({ success: true, video_url: videoUrl }, 201);
+    }
+
+    if (isVideoRoute && method === "DELETE") {
+      const currentVideoUrl = String(vehicle.video_url || "").trim();
+      if (!currentVideoUrl) {
+        return json({ success: true, deleted: false, message: "No vehicle video was set" });
+      }
+
+      // Delete only an R2 object inside this vehicle's own video directory.
+      // External URLs are left untouched; only the database reference is cleared.
+      const videoKey = imageKeyFromUrl(currentVideoUrl, IMAGE_BASE, IMAGE_PREFIX);
+      if (videoKey) {
+        const expectedPrefix = `${IMAGE_PREFIX}${vehicle.vehicle_code}/videos/`;
+        if (!videoKey.startsWith(expectedPrefix)) {
+          return json({ error: "Video is outside the expected vehicle folder" }, 400);
+        }
+        await bucket.delete(videoKey);
+      }
+
+      await db.prepare(
+        "UPDATE vehicles SET video_url = '', updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+      ).bind(id).run();
+
+      return json({ success: true, deleted: true });
+    }
+
+    if (isVideoRoute) {
+      return json({ error: "Method not allowed" }, 405);
+    }
+
+    // Delete a single vehicle image
+    // Reorder vehicle images
+if (isImagesRoute && imageId === null && method === "PATCH") {
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const imageIds = body.image_ids;
+
+  if (
+    !Array.isArray(imageIds) ||
+    imageIds.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+    new Set(imageIds).size !== imageIds.length
+  ) {
+    return json({ error: "Invalid image ID list" }, 400);
+  }
+
+  const existing = await db.prepare(
+    "SELECT id FROM vehicle_images WHERE vehicle_id = ? ORDER BY sort_order, id"
+  ).bind(id).all();
+
+  const existingIds = existing.results.map(image => image.id);
+
+  if (
+    imageIds.length !== existingIds.length ||
+    existingIds.some(id => !imageIds.includes(id))
+  ) {
+    return json({ error: "Image list does not match vehicle images" }, 400);
+  }
+
+  const statements = imageIds.map((imageId, index) =>
+    db.prepare(
+      "UPDATE vehicle_images SET sort_order = ? WHERE id = ? AND vehicle_id = ?"
+    ).bind(index, imageId, id)
+  );
+
+  if (statements.length > 0) {
+    await db.batch(statements);
+  }
+
+  return json({
+    success: true,
+    image_ids: imageIds
+  });
+}
+// Set a vehicle image as the main image
+if (isImagesRoute && imageId !== null && method === "PATCH") {
+  const image = await db.prepare(
+    "SELECT id FROM vehicle_images WHERE id = ? AND vehicle_id = ?"
+  ).bind(imageId, id).first();
+
+  if (!image) {
+    return json({ error: "Image not found" }, 404);
+  }
+
+  await db.batch([
+    db.prepare(
+      "UPDATE vehicle_images SET is_main = 0 WHERE vehicle_id = ?"
+    ).bind(id),
+
+    db.prepare(
+      "UPDATE vehicle_images SET is_main = 1 WHERE id = ? AND vehicle_id = ?"
+    ).bind(imageId, id)
+  ]);
+
+  return json({
+    success: true,
+    main_image_id: imageId
+  });
+}
+    if (isImagesRoute && imageId !== null && method === "DELETE") {
+      const image = await db.prepare(
+        "SELECT * FROM vehicle_images WHERE id = ? AND vehicle_id = ?"
+      ).bind(imageId, id).first();
+
+      if (!image) {
+        return json({ error: "Image not found" }, 404);
+      }
+
+      let imageKey;
+
+      try {
+        const imageUrl = new URL(image.image_url);
+
+        if (imageUrl.origin !== new URL(IMAGE_BASE).origin) {
+          return json({ error: "Invalid image location" }, 400);
+        }
+
+        imageKey = decodeURIComponent(
+          imageUrl.pathname.replace(/^\/+/, "")
+        );
+      } catch {
+        return json({ error: "Invalid image URL" }, 400);
+      }
+
+      const expectedPrefix =
+        `${IMAGE_PREFIX}${vehicle.vehicle_code}/`;
+
+      if (!imageKey.startsWith(expectedPrefix)) {
+        return json({ error: "Image is outside the expected vehicle folder" }, 400);
+      }
+
+      // Delete the R2 object first
+      await bucket.delete(imageKey);
+
+      // Delete the D1 image record
+      await db.prepare(
+        "DELETE FROM vehicle_images WHERE id = ? AND vehicle_id = ?"
+      ).bind(imageId, id).run();
+
+      // Reset main image status
+      await db.prepare(
+        "UPDATE vehicle_images SET is_main = 0 WHERE vehicle_id = ?"
+      ).bind(id).run();
+
+      const nextMain = await db.prepare(
+        "SELECT id FROM vehicle_images WHERE vehicle_id = ? ORDER BY sort_order, id LIMIT 1"
+      ).bind(id).first();
+
+      if (nextMain) {
+        await db.prepare(
+          "UPDATE vehicle_images SET is_main = 1 WHERE id = ? AND vehicle_id = ?"
+        ).bind(nextMain.id, id).run();
+      }
+
+      return json({
+        success: true,
+        deleted_image_id: imageId,
+        new_main_image_id: nextMain ? nextMain.id : null
+      });
+    }
+
+
+    // Upload multiple images
+    if (isImagesRoute && method === "POST") {
+      const form = await request.formData();
+      const files = form.getAll("files").filter(
+        file => file && typeof file.arrayBuffer === "function"
+      );
+
+      if (!files.length || files.length > MAX_FILES) {
+        return json({ error: "Upload between 1 and 20 images" }, 400);
+      }
+
+      for (const file of files) {
+        if (!IMAGE_TYPES[file.type] ||
+            file.size <= 0 ||
+            file.size > MAX_IMAGE_SIZE) {
+          return json({
+            error: "Only JPEG, PNG, WebP and AVIF images up to 12 MB are accepted"
+          }, 400);
+        }
+      }
+
+      const existing = await db.prepare(
+        "SELECT COUNT(*) AS total FROM vehicle_images WHERE vehicle_id = ?"
+      ).bind(id).first();
+
+      let order = Number(existing?.total || 0);
+      const uploadedKeys = [];
+      const uploadedRows = [];
+
+      try {
+        for (const file of files) {
+          const extension = IMAGE_TYPES[file.type];
+          const key =
+            `${IMAGE_PREFIX}${vehicle.vehicle_code}/${crypto.randomUUID()}.${extension}`;
+
+
+
+          await bucket.put(key, await file.arrayBuffer(), {
+  httpMetadata: { contentType: file.type }
+});
+
+uploadedKeys.push(key);
+
+const result = await db.prepare(
+  `INSERT INTO vehicle_images
+   (vehicle_id, image_url, is_main, sort_order)
+   VALUES (?, ?, ?, ?)`
+).bind(
+  id,
+  makeImageUrl(key, IMAGE_BASE),
+  order === 0 ? 1 : 0,
+  order
+).run();
+
+uploadedRows.push({
+  id: result.meta.last_row_id,
+  image_url: makeImageUrl(key, IMAGE_BASE),
+  file_name: file.name,
+  is_main: order === 0,
+  sort_order: order
+});
+
+order++;
+
+        }
+      } catch (error) {
+        for (const row of uploadedRows) {
+          await db.prepare(
+            "DELETE FROM vehicle_images WHERE id = ?"
+          ).bind(row.id).run();
+        }
+
+        for (const key of uploadedKeys) {
+          await bucket.delete(key);
+        }
+
+        throw error;
+      }
+
+      return json({ success: true, images: uploadedRows }, 201);
+    }
+
+    if (isImagesRoute) {
+      return json({ error: "Method not allowed" }, 405);
+    }
+
+    // Vehicle details and images
+    if (method === "GET") {
+      const images = await db.prepare(
+        "SELECT * FROM vehicle_images WHERE vehicle_id = ? ORDER BY sort_order, id"
+      ).bind(id).all();
+
+      return json({
+        vehicle,
+        images: images.results || []
+      });
+    }
+
+    // Update vehicle
+    if (method === "PATCH") {
+      const data = await readJson(request);
+
+      if (data.status !== undefined && !STATUSES.includes(data.status)) {
+        return json({ error: "Invalid vehicle status" }, 400);
+      }
+
+      const fields = VEHICLE_FIELDS.filter(
+        field => data[field] !== undefined
+      );
+
+      const finalStatus = data.status !== undefined ? data.status : vehicle.status;
+      const finalPublished = data.is_published !== undefined
+        ? Boolean(data.is_published)
+        : Boolean(vehicle.is_published);
+      const currentFeatured = Boolean(vehicle.is_featured);
+      const isFeatured = finalStatus === "available" && finalPublished &&
+        (data.is_featured !== undefined
+          ? data.is_featured === true
+          : currentFeatured);
+      let featuredOrder = data.featured_order !== undefined
+        ? data.featured_order
+        : vehicle.featured_order;
+      if (isFeatured && !currentFeatured && data.featured_order === undefined) {
+        const nextOrder = await db.prepare(
+          "SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM homepage_featured_vehicles"
+        ).first();
+        featuredOrder = Number(nextOrder?.next_order || 1);
+      }
+
+      const featuredError = await validateFeaturedSelection(
+        db, id, isFeatured, featuredOrder, finalStatus, finalPublished
+      );
+      if (featuredError) return json({ error: featuredError }, 400);
+
+      if (fields.length) {
+        const assignments = fields.map(field => `${field} = ?`).join(", ");
+        const values = fields.map(field => {
+          if (field === "is_published") return data[field] ? 1 : 0;
+          return data[field];
+        });
+
+        await db.prepare(
+          `UPDATE vehicles SET ${assignments},
+           updated_at = CURRENT_TIMESTAMP WHERE id = ?`
+        ).bind(...values, id).run();
+      }
+
+      if (data.is_featured !== undefined ||
+          finalStatus !== "available" || !finalPublished) {
+        await saveFeaturedSelection(db, id, isFeatured, featuredOrder);
+      } else if (currentFeatured && data.featured_order !== undefined) {
+        await saveFeaturedSelection(db, id, true, featuredOrder);
+      }
+
+      if (!fields.length && data.is_featured === undefined &&
+          data.featured_order === undefined) {
+        return json({ error: "No editable fields supplied" }, 400);
+      }
+
+      return json({ success: true, id });
+    }
+
+    // Delete vehicle and its images
+    if (method === "DELETE") {
+      const images = await db.prepare(
+        "SELECT image_url FROM vehicle_images WHERE vehicle_id = ?"
+      ).bind(id).all();
+
+      await db.batch([
+        db.prepare("DELETE FROM vehicle_images WHERE vehicle_id = ?").bind(id),
+        db.prepare("DELETE FROM homepage_featured_vehicles WHERE vehicle_id = ?").bind(id),
+        db.prepare("DELETE FROM vehicles WHERE id = ?").bind(id)
+      ]);
+
+      for (const image of images.results || []) {
+        const key = imageKeyFromUrl(image.image_url, IMAGE_BASE, IMAGE_PREFIX);
+        const expectedVehiclePrefix =
+          `${IMAGE_PREFIX}${vehicle.vehicle_code}/`;
+
+        if (key && key.startsWith(expectedVehiclePrefix)) {
+          await bucket.delete(key);
+        }
+      }
+
+      return json({ success: true, deleted_id: id });
+    }
+  }
+
+  // Individual image operations
+  const imageMatch = path.match(/^\/api\/images\/(\d+)$/);
+
+  if (imageMatch) {
+    const imageId = validId(imageMatch[1]);
+    if (!imageId) return json({ error: "Invalid image ID" }, 400);
+
+    const image = await db.prepare(
+      "SELECT * FROM vehicle_images WHERE id = ?"
+    ).bind(imageId).first();
+
+    if (!image) return json({ error: "Image not found" }, 404);
+
+    if (method === "PATCH") {
+      const data = await readJson(request);
+      const statements = [];
+
+      if (data.is_main === true) {
+        statements.push(
+          db.prepare(
+            "UPDATE vehicle_images SET is_main = 0 WHERE vehicle_id = ?"
+          ).bind(image.vehicle_id)
+        );
+
+        statements.push(
+          db.prepare(
+            "UPDATE vehicle_images SET is_main = 1 WHERE id = ?"
+          ).bind(imageId)
+        );
+      }
+
+      if (data.sort_order !== undefined) {
+        const sortOrder = Number(data.sort_order);
+
+        if (!Number.isInteger(sortOrder) || sortOrder < 0) {
+          return json({ error: "Invalid sort_order" }, 400);
+        }
+
+        statements.push(
+          db.prepare(
+            "UPDATE vehicle_images SET sort_order = ? WHERE id = ?"
+          ).bind(sortOrder, imageId)
+        );
+      }
+
+      if (!statements.length) {
+        return json({ error: "No image changes supplied" }, 400);
+      }
+
+      await db.batch(statements);
+      return json({ success: true });
+    }
+
+    if (method === "DELETE") {
+      await db.prepare(
+        "DELETE FROM vehicle_images WHERE id = ?"
+      ).bind(imageId).run();
+
+      const key = imageKeyFromUrl(image.image_url, IMAGE_BASE, IMAGE_PREFIX);
+      if (key) await bucket.delete(key);
+
+      if (image.is_main) {
+        const next = await db.prepare(
+          `SELECT id FROM vehicle_images
+           WHERE vehicle_id = ?
+           ORDER BY sort_order, id LIMIT 1`
+        ).bind(image.vehicle_id).first();
+
+        if (next) {
+          await db.prepare(
+            "UPDATE vehicle_images SET is_main = 1 WHERE id = ?"
+          ).bind(next.id).run();
+        }
+      }
+
+      return json({ success: true, deleted_image_id: imageId });
+    }
+  }
+
+  return json({ error: "Not found" }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (error) {
+      console.error("Truck Finder API error:", error);
+
+      const message = String(error?.message || "");
+
+      if (message.includes("UNIQUE constraint failed")) {
+        const contentSlugConflict = message.includes("site_content.content_type") || message.includes("site_content.slug");
+        return json({ error: contentSlugConflict ? "This content URL slug is already in use" : "Vehicle code already exists" }, 409);
+      }
+
+      if (message.includes("Request body too large")) {
+        return json({ error: message }, 413);
+      }
+
+      return json({ error: "Internal server error" }, 500);
+    }
+  }
+};
+
+// Rich-text description editor: authenticated image upload endpoint.
+// GitHub-to-Cloudflare auto-deploy verification: 2026-11-18.
+, ''), ',', ''), ' ', '') AS REAL) ASC, vehicles.updated_at DESC"
+        : sort === "price_desc"
+          ? " ORDER BY CAST(REPLACE(REPLACE(REPLACE(REPLACE(vehicles.price, 'USD', ''), '
+
+    return json({
+      vehicles: result.results || [],
+      total: count?.total || 0,
+      page,
+      limit
+    });
+  }
+
+  // Create vehicle
+  if (path === "/api/vehicles" && method === "POST") {
+    const data = await readJson(request);
+
+    if (typeof data.vehicle_code !== "string" ||
+        !data.vehicle_code.trim() ||
+        typeof data.title !== "string" ||
+        !data.title.trim() ||
+        typeof data.category !== "string" ||
+        !data.category.trim()) {
+      return json({
+        error: "Vehicle code, title and category are required"
+      }, 400);
+    }
+
+    const status = data.status || "draft";
+    if (!STATUSES.includes(status)) {
+      return json({ error: "Invalid vehicle status" }, 400);
+    }
+
+    const isFeatured = data.is_featured === true;
+    const isPublished = Boolean(data.is_published);
+    const featuredOrder = data.featured_order === undefined ? 1 : data.featured_order;
+    const featuredError = await validateFeaturedSelection(
+      db, null, isFeatured, featuredOrder, status, isPublished
+    );
+    if (featuredError) return json({ error: featuredError }, 400);
+
+    const fields = VEHICLE_FIELDS.filter(
+      field => data[field] !== undefined
+    );
+
+    if (!fields.includes("status")) fields.push("status");
+    if (!fields.includes("is_published")) fields.push("is_published");
+
+    const values = fields.map(field => {
+      if (field === "status") return status;
+      if (field === "is_published") return data[field] ? 1 : 0;
+      return data[field];
+    });
+
+    const result = await db.prepare(
+      `INSERT INTO vehicles (${fields.join(", ")})
+       VALUES (${fields.map(() => "?").join(", ")})`
+    ).bind(...values).run();
+
+    const newId = result.meta.last_row_id;
+    await saveFeaturedSelection(db, newId, isFeatured, featuredOrder);
+
+    return json({
+      success: true,
+      id: newId,
+      vehicle_code: data.vehicle_code
+    }, 201);
+  }
+
+  // Vehicle-specific routes
+  const vehicleMatch = path.match(/^\/api\/vehicles\/(\d+)(?:\/(images|video)(?:\/(\d+))?)?$/);
+
+  if (vehicleMatch) {
+    const id = validId(vehicleMatch[1]);
+    if (!id) return json({ error: "Invalid vehicle ID" }, 400);
+    const imageId = vehicleMatch[3]
+  ? Number(vehicleMatch[3])
+  : null;
+
+if (imageId !== null &&
+    (!Number.isSafeInteger(imageId) || imageId <= 0)) {
+  return json({ error: "Invalid image ID" }, 400);
+}
+
+    const isImagesRoute = vehicleMatch[2] === "images";
+    const isVideoRoute = vehicleMatch[2] === "video";
+
+    const vehicle = await db.prepare(
+      "SELECT * FROM vehicles WHERE id = ?"
+    ).bind(id).first();
+
+    if (!vehicle) return json({ error: "Vehicle not found" }, 404);
+    const featuredRecord = await db.prepare(
+      "SELECT sort_order FROM homepage_featured_vehicles WHERE vehicle_id = ?"
+    ).bind(id).first();
+    vehicle.is_featured = Boolean(featuredRecord);
+    vehicle.featured_order = Number(featuredRecord?.sort_order || 1);
+
+    // Upload or replace a vehicle video in R2.
+    if (isVideoRoute && method === "POST") {
+      const form = await request.formData();
+      const file = form.get("video");
+      if (!file || typeof file.arrayBuffer !== "function" ||
+          !VIDEO_TYPES[file.type] || file.size <= 0 ||
+          file.size > MAX_VIDEO_SIZE) {
+        return json({ error: "Upload one MP4, WebM or MOV video up to 100 MB" }, 400);
+      }
+
+      const extension = VIDEO_TYPES[file.type];
+      const key = `${IMAGE_PREFIX}${vehicle.vehicle_code}/videos/${crypto.randomUUID()}.${extension}`;
+      await bucket.put(key, await file.arrayBuffer(), {
+        httpMetadata: { contentType: file.type }
+      });
+
+      const videoUrl = makeImageUrl(key, IMAGE_BASE);
+      await db.prepare(
+        "UPDATE vehicles SET video_url = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+      ).bind(videoUrl, id).run();
+
+      const previousKey = imageKeyFromUrl(vehicle.video_url || "", IMAGE_BASE, IMAGE_PREFIX);
+      if (previousKey && previousKey !== key) {
+        await bucket.delete(previousKey);
+      }
+
+      return json({ success: true, video_url: videoUrl }, 201);
+    }
+
+    if (isVideoRoute && method === "DELETE") {
+      const currentVideoUrl = String(vehicle.video_url || "").trim();
+      if (!currentVideoUrl) {
+        return json({ success: true, deleted: false, message: "No vehicle video was set" });
+      }
+
+      // Delete only an R2 object inside this vehicle's own video directory.
+      // External URLs are left untouched; only the database reference is cleared.
+      const videoKey = imageKeyFromUrl(currentVideoUrl, IMAGE_BASE, IMAGE_PREFIX);
+      if (videoKey) {
+        const expectedPrefix = `${IMAGE_PREFIX}${vehicle.vehicle_code}/videos/`;
+        if (!videoKey.startsWith(expectedPrefix)) {
+          return json({ error: "Video is outside the expected vehicle folder" }, 400);
+        }
+        await bucket.delete(videoKey);
+      }
+
+      await db.prepare(
+        "UPDATE vehicles SET video_url = '', updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+      ).bind(id).run();
+
+      return json({ success: true, deleted: true });
+    }
+
+    if (isVideoRoute) {
+      return json({ error: "Method not allowed" }, 405);
+    }
+
+    // Delete a single vehicle image
+    // Reorder vehicle images
+if (isImagesRoute && imageId === null && method === "PATCH") {
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const imageIds = body.image_ids;
+
+  if (
+    !Array.isArray(imageIds) ||
+    imageIds.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+    new Set(imageIds).size !== imageIds.length
+  ) {
+    return json({ error: "Invalid image ID list" }, 400);
+  }
+
+  const existing = await db.prepare(
+    "SELECT id FROM vehicle_images WHERE vehicle_id = ? ORDER BY sort_order, id"
+  ).bind(id).all();
+
+  const existingIds = existing.results.map(image => image.id);
+
+  if (
+    imageIds.length !== existingIds.length ||
+    existingIds.some(id => !imageIds.includes(id))
+  ) {
+    return json({ error: "Image list does not match vehicle images" }, 400);
+  }
+
+  const statements = imageIds.map((imageId, index) =>
+    db.prepare(
+      "UPDATE vehicle_images SET sort_order = ? WHERE id = ? AND vehicle_id = ?"
+    ).bind(index, imageId, id)
+  );
+
+  if (statements.length > 0) {
+    await db.batch(statements);
+  }
+
+  return json({
+    success: true,
+    image_ids: imageIds
+  });
+}
+// Set a vehicle image as the main image
+if (isImagesRoute && imageId !== null && method === "PATCH") {
+  const image = await db.prepare(
+    "SELECT id FROM vehicle_images WHERE id = ? AND vehicle_id = ?"
+  ).bind(imageId, id).first();
+
+  if (!image) {
+    return json({ error: "Image not found" }, 404);
+  }
+
+  await db.batch([
+    db.prepare(
+      "UPDATE vehicle_images SET is_main = 0 WHERE vehicle_id = ?"
+    ).bind(id),
+
+    db.prepare(
+      "UPDATE vehicle_images SET is_main = 1 WHERE id = ? AND vehicle_id = ?"
+    ).bind(imageId, id)
+  ]);
+
+  return json({
+    success: true,
+    main_image_id: imageId
+  });
+}
+    if (isImagesRoute && imageId !== null && method === "DELETE") {
+      const image = await db.prepare(
+        "SELECT * FROM vehicle_images WHERE id = ? AND vehicle_id = ?"
+      ).bind(imageId, id).first();
+
+      if (!image) {
+        return json({ error: "Image not found" }, 404);
+      }
+
+      let imageKey;
+
+      try {
+        const imageUrl = new URL(image.image_url);
+
+        if (imageUrl.origin !== new URL(IMAGE_BASE).origin) {
+          return json({ error: "Invalid image location" }, 400);
+        }
+
+        imageKey = decodeURIComponent(
+          imageUrl.pathname.replace(/^\/+/, "")
+        );
+      } catch {
+        return json({ error: "Invalid image URL" }, 400);
+      }
+
+      const expectedPrefix =
+        `${IMAGE_PREFIX}${vehicle.vehicle_code}/`;
+
+      if (!imageKey.startsWith(expectedPrefix)) {
+        return json({ error: "Image is outside the expected vehicle folder" }, 400);
+      }
+
+      // Delete the R2 object first
+      await bucket.delete(imageKey);
+
+      // Delete the D1 image record
+      await db.prepare(
+        "DELETE FROM vehicle_images WHERE id = ? AND vehicle_id = ?"
+      ).bind(imageId, id).run();
+
+      // Reset main image status
+      await db.prepare(
+        "UPDATE vehicle_images SET is_main = 0 WHERE vehicle_id = ?"
+      ).bind(id).run();
+
+      const nextMain = await db.prepare(
+        "SELECT id FROM vehicle_images WHERE vehicle_id = ? ORDER BY sort_order, id LIMIT 1"
+      ).bind(id).first();
+
+      if (nextMain) {
+        await db.prepare(
+          "UPDATE vehicle_images SET is_main = 1 WHERE id = ? AND vehicle_id = ?"
+        ).bind(nextMain.id, id).run();
+      }
+
+      return json({
+        success: true,
+        deleted_image_id: imageId,
+        new_main_image_id: nextMain ? nextMain.id : null
+      });
+    }
+
+
+    // Upload multiple images
+    if (isImagesRoute && method === "POST") {
+      const form = await request.formData();
+      const files = form.getAll("files").filter(
+        file => file && typeof file.arrayBuffer === "function"
+      );
+
+      if (!files.length || files.length > MAX_FILES) {
+        return json({ error: "Upload between 1 and 20 images" }, 400);
+      }
+
+      for (const file of files) {
+        if (!IMAGE_TYPES[file.type] ||
+            file.size <= 0 ||
+            file.size > MAX_IMAGE_SIZE) {
+          return json({
+            error: "Only JPEG, PNG, WebP and AVIF images up to 12 MB are accepted"
+          }, 400);
+        }
+      }
+
+      const existing = await db.prepare(
+        "SELECT COUNT(*) AS total FROM vehicle_images WHERE vehicle_id = ?"
+      ).bind(id).first();
+
+      let order = Number(existing?.total || 0);
+      const uploadedKeys = [];
+      const uploadedRows = [];
+
+      try {
+        for (const file of files) {
+          const extension = IMAGE_TYPES[file.type];
+          const key =
+            `${IMAGE_PREFIX}${vehicle.vehicle_code}/${crypto.randomUUID()}.${extension}`;
+
+
+
+          await bucket.put(key, await file.arrayBuffer(), {
+  httpMetadata: { contentType: file.type }
+});
+
+uploadedKeys.push(key);
+
+const result = await db.prepare(
+  `INSERT INTO vehicle_images
+   (vehicle_id, image_url, is_main, sort_order)
+   VALUES (?, ?, ?, ?)`
+).bind(
+  id,
+  makeImageUrl(key, IMAGE_BASE),
+  order === 0 ? 1 : 0,
+  order
+).run();
+
+uploadedRows.push({
+  id: result.meta.last_row_id,
+  image_url: makeImageUrl(key, IMAGE_BASE),
+  file_name: file.name,
+  is_main: order === 0,
+  sort_order: order
+});
+
+order++;
+
+        }
+      } catch (error) {
+        for (const row of uploadedRows) {
+          await db.prepare(
+            "DELETE FROM vehicle_images WHERE id = ?"
+          ).bind(row.id).run();
+        }
+
+        for (const key of uploadedKeys) {
+          await bucket.delete(key);
+        }
+
+        throw error;
+      }
+
+      return json({ success: true, images: uploadedRows }, 201);
+    }
+
+    if (isImagesRoute) {
+      return json({ error: "Method not allowed" }, 405);
+    }
+
+    // Vehicle details and images
+    if (method === "GET") {
+      const images = await db.prepare(
+        "SELECT * FROM vehicle_images WHERE vehicle_id = ? ORDER BY sort_order, id"
+      ).bind(id).all();
+
+      return json({
+        vehicle,
+        images: images.results || []
+      });
+    }
+
+    // Update vehicle
+    if (method === "PATCH") {
+      const data = await readJson(request);
+
+      if (data.status !== undefined && !STATUSES.includes(data.status)) {
+        return json({ error: "Invalid vehicle status" }, 400);
+      }
+
+      const fields = VEHICLE_FIELDS.filter(
+        field => data[field] !== undefined
+      );
+
+      const finalStatus = data.status !== undefined ? data.status : vehicle.status;
+      const finalPublished = data.is_published !== undefined
+        ? Boolean(data.is_published)
+        : Boolean(vehicle.is_published);
+      const currentFeatured = Boolean(vehicle.is_featured);
+      const isFeatured = finalStatus === "available" && finalPublished &&
+        (data.is_featured !== undefined
+          ? data.is_featured === true
+          : currentFeatured);
+      let featuredOrder = data.featured_order !== undefined
+        ? data.featured_order
+        : vehicle.featured_order;
+      if (isFeatured && !currentFeatured && data.featured_order === undefined) {
+        const nextOrder = await db.prepare(
+          "SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM homepage_featured_vehicles"
+        ).first();
+        featuredOrder = Number(nextOrder?.next_order || 1);
+      }
+
+      const featuredError = await validateFeaturedSelection(
+        db, id, isFeatured, featuredOrder, finalStatus, finalPublished
+      );
+      if (featuredError) return json({ error: featuredError }, 400);
+
+      if (fields.length) {
+        const assignments = fields.map(field => `${field} = ?`).join(", ");
+        const values = fields.map(field => {
+          if (field === "is_published") return data[field] ? 1 : 0;
+          return data[field];
+        });
+
+        await db.prepare(
+          `UPDATE vehicles SET ${assignments},
+           updated_at = CURRENT_TIMESTAMP WHERE id = ?`
+        ).bind(...values, id).run();
+      }
+
+      if (data.is_featured !== undefined ||
+          finalStatus !== "available" || !finalPublished) {
+        await saveFeaturedSelection(db, id, isFeatured, featuredOrder);
+      } else if (currentFeatured && data.featured_order !== undefined) {
+        await saveFeaturedSelection(db, id, true, featuredOrder);
+      }
+
+      if (!fields.length && data.is_featured === undefined &&
+          data.featured_order === undefined) {
+        return json({ error: "No editable fields supplied" }, 400);
+      }
+
+      return json({ success: true, id });
+    }
+
+    // Delete vehicle and its images
+    if (method === "DELETE") {
+      const images = await db.prepare(
+        "SELECT image_url FROM vehicle_images WHERE vehicle_id = ?"
+      ).bind(id).all();
+
+      await db.batch([
+        db.prepare("DELETE FROM vehicle_images WHERE vehicle_id = ?").bind(id),
+        db.prepare("DELETE FROM homepage_featured_vehicles WHERE vehicle_id = ?").bind(id),
+        db.prepare("DELETE FROM vehicles WHERE id = ?").bind(id)
+      ]);
+
+      for (const image of images.results || []) {
+        const key = imageKeyFromUrl(image.image_url, IMAGE_BASE, IMAGE_PREFIX);
+        const expectedVehiclePrefix =
+          `${IMAGE_PREFIX}${vehicle.vehicle_code}/`;
+
+        if (key && key.startsWith(expectedVehiclePrefix)) {
+          await bucket.delete(key);
+        }
+      }
+
+      return json({ success: true, deleted_id: id });
+    }
+  }
+
+  // Individual image operations
+  const imageMatch = path.match(/^\/api\/images\/(\d+)$/);
+
+  if (imageMatch) {
+    const imageId = validId(imageMatch[1]);
+    if (!imageId) return json({ error: "Invalid image ID" }, 400);
+
+    const image = await db.prepare(
+      "SELECT * FROM vehicle_images WHERE id = ?"
+    ).bind(imageId).first();
+
+    if (!image) return json({ error: "Image not found" }, 404);
+
+    if (method === "PATCH") {
+      const data = await readJson(request);
+      const statements = [];
+
+      if (data.is_main === true) {
+        statements.push(
+          db.prepare(
+            "UPDATE vehicle_images SET is_main = 0 WHERE vehicle_id = ?"
+          ).bind(image.vehicle_id)
+        );
+
+        statements.push(
+          db.prepare(
+            "UPDATE vehicle_images SET is_main = 1 WHERE id = ?"
+          ).bind(imageId)
+        );
+      }
+
+      if (data.sort_order !== undefined) {
+        const sortOrder = Number(data.sort_order);
+
+        if (!Number.isInteger(sortOrder) || sortOrder < 0) {
+          return json({ error: "Invalid sort_order" }, 400);
+        }
+
+        statements.push(
+          db.prepare(
+            "UPDATE vehicle_images SET sort_order = ? WHERE id = ?"
+          ).bind(sortOrder, imageId)
+        );
+      }
+
+      if (!statements.length) {
+        return json({ error: "No image changes supplied" }, 400);
+      }
+
+      await db.batch(statements);
+      return json({ success: true });
+    }
+
+    if (method === "DELETE") {
+      await db.prepare(
+        "DELETE FROM vehicle_images WHERE id = ?"
+      ).bind(imageId).run();
+
+      const key = imageKeyFromUrl(image.image_url, IMAGE_BASE, IMAGE_PREFIX);
+      if (key) await bucket.delete(key);
+
+      if (image.is_main) {
+        const next = await db.prepare(
+          `SELECT id FROM vehicle_images
+           WHERE vehicle_id = ?
+           ORDER BY sort_order, id LIMIT 1`
+        ).bind(image.vehicle_id).first();
+
+        if (next) {
+          await db.prepare(
+            "UPDATE vehicle_images SET is_main = 1 WHERE id = ?"
+          ).bind(next.id).run();
+        }
+      }
+
+      return json({ success: true, deleted_image_id: imageId });
+    }
+  }
+
+  return json({ error: "Not found" }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (error) {
+      console.error("Truck Finder API error:", error);
+
+      const message = String(error?.message || "");
+
+      if (message.includes("UNIQUE constraint failed")) {
+        const contentSlugConflict = message.includes("site_content.content_type") || message.includes("site_content.slug");
+        return json({ error: contentSlugConflict ? "This content URL slug is already in use" : "Vehicle code already exists" }, 409);
+      }
+
+      if (message.includes("Request body too large")) {
+        return json({ error: message }, 413);
+      }
+
+      return json({ error: "Internal server error" }, 500);
+    }
+  }
+};
+
+// Rich-text description editor: authenticated image upload endpoint.
+// GitHub-to-Cloudflare auto-deploy verification: 2026-11-18.
+, ''), ',', ''), ' ', '') AS REAL) DESC, vehicles.updated_at DESC"
+          : " ORDER BY vehicles.updated_at DESC") +
+      " LIMIT ? OFFSET ?"
     ).bind(...params, limit, offset).all();
 
     return json({
