@@ -1,4 +1,4 @@
-const VIDEO_API = "https://gotruckfinder.cscvehicle.workers.dev/api/public/videos";
+const VIDEO_API = "https://gotruckfinder.com/api/public/videos";
 
 function plainResponse(message, status) {
   return new Response(message, {
