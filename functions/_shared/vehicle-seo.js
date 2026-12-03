@@ -11,17 +11,17 @@ function escapeHtml(value) {
   })[character]);
 }
 function sanitizeDescriptionHtml(value) {
-  let html = String(value ?? "").replace(/<!--[\\s\\S]*?-->/g, "");
-  html = html.replace(/<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|video|audio)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "");
-  html = html.replace(/<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|video|audio)\\b[^>]*\\/?\\s*>/gi, "");
+  let html = String(value ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  html = html.replace(/<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|video|audio)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+  html = html.replace(/<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|video|audio)\b[^>]*\/?\s*>/gi, "");
   const allowed = new Set(["p","br","strong","b","em","i","u","ul","ol","li","h2","h3","blockquote","div","span","img","a","table","thead","tbody","tfoot","tr","th","td"]);
-  return html.replace(/<(\\/?)([a-z][a-z0-9]*)\\b([^>]*)>/gi, (whole, closing, rawName, rawAttrs) => {
+  return html.replace(/<(\/?)([a-z][a-z0-9]*)\b([^>]*)>/gi, (whole, closing, rawName, rawAttrs) => {
     const name = rawName.toLowerCase();
     if (!allowed.has(name)) return "";
     if (closing) return ["br","img"].includes(name) ? "" : `</${name}>`;
     if (name === "br") return "<br>";
     const attrs = {};
-    for (const match of rawAttrs.matchAll(/([a-zA-Z_:][a-zA-Z0-9_:.-]*)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/g)) attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
+    for (const match of rawAttrs.matchAll(/([a-zA-Z_:][a-zA-Z0-9_:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
     if (name === "img") {
       const src = attrs.src || "";
       if (!isHttpUrl(src) || !/^https:/i.test(src)) return "";
@@ -42,7 +42,7 @@ function renderServerDescription(html, vehicle) {
   const title = escapeHtml(cleanText(vehicle.title, 180));
   const content = sanitizeDescriptionHtml(vehicle.description);
   const section = `<section class="description server-rendered-description"><h1>${title}</h1><h3>Vehicle Description</h3><div>${content || "Please contact us for more vehicle information."}</div></section>`;
-  return html.replace(/<div\\s+id=["']vehicleContent["']\\s*>\\s*<\\/div>/i, `<div id="vehicleContent">${section}</div>`);
+  return html.replace(/<div\s+id=["']vehicleContent["']\s*>\s*<\/div>/i, `<div id="vehicleContent">${section}</div>`);
 }
 function isHttpUrl(value) {
   try {
