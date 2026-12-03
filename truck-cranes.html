@@ -676,6 +676,12 @@ function getChassisBrand(vehicle){
   return chassis ? chassis.split(/\s+/)[0] : "";
 }
 
+// Normalize lifting capacity to its numeric tonnage value.
+function getLiftingCapacityNumber(value){
+  const match = String(value || "").match(/\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : null;
+}
+
 // Rebuild dynamic filter options while preserving the visitor's selection.
 function addOptions(select, values){
   const previousValue = select.value;
@@ -685,12 +691,12 @@ function addOptions(select, values){
   }
 
   [...new Set(values)]
-    .filter(Boolean)
-    .sort()
+    .filter(value => value !== null && Number.isFinite(value))
+    .sort((a,b) => a-b)
     .forEach(value=>{
       const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
+      option.value = String(value);
+      option.textContent = `${value} Ton`;
       select.appendChild(option);
     });
 
@@ -909,7 +915,7 @@ function renderVehicles(){
   const filtered = sortByPriceThenUploadTime(vehicles.filter(v=>
     matchesPrice(v,priceFilter.value) &&
     (!chassisBrandFilter.value || getChassisBrand(v)===chassisBrandFilter.value) &&
-    (!tonFilter.value || v.ton===tonFilter.value)
+    (!tonFilter.value || getLiftingCapacityNumber(v.ton)===Number(tonFilter.value))
   ));
 
   const totalPages = Math.ceil(filtered.length / pageSize);
@@ -1087,7 +1093,7 @@ function setInventory(allVehicles){
   );
 
   addOptions(chassisBrandFilter, vehicles.map(getChassisBrand));
-  addOptions(tonFilter, vehicles.map(v => v.ton));
+  addOptions(tonFilter, vehicles.map(v => getLiftingCapacityNumber(v.ton)));
 
   currentPage = 1;
   renderVehicles();
