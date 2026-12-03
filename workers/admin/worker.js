@@ -1968,7 +1968,7 @@ const VEHICLE_FIELDS = [
   "horsepower", "capacity", "engine_specification", "gearbox_specification",
   "crane_specification", "container_dimensions", "crane_brand", "crane_capacity",
   "boom_type", "boom_length", "specifications",
-  "description", "seo_title", "meta_description", "focus_keyword",
+  "description", "description_html_enabled", "seo_title", "meta_description", "focus_keyword",
   "related_keywords", "image_alt", "sub_category", "video_url",
   "status", "is_published"
 ];
@@ -1983,7 +1983,8 @@ async function ensureVehicleColumns(db) {
     "gearbox_specification",
     "crane_specification",
     "container_dimensions",
-    "capacity"
+    "capacity",
+    "description_html_enabled"
   ];
   for (const column of additions) {
     if (!existing.has(column)) {
@@ -2653,7 +2654,10 @@ async function handle(request, env) {
 
   // Create vehicle
   if (path === "/api/vehicles" && method === "POST") {
+    await ensureVehicleColumns(db);
     const data = await readJson(request);
+    // Only newly created products opt into server-rendered HTML descriptions.
+    data.description_html_enabled = 1;
 
     if (typeof data.vehicle_code !== "string" ||
         !data.vehicle_code.trim() ||
