@@ -1,5 +1,3 @@
-const VIDEO_API = "https://gotruckfinder.com/api/public/videos";
-
 function plainResponse(message, status) {
   return new Response(message, {
     status,
@@ -23,34 +21,21 @@ export async function onRequest(context) {
     return plainResponse("Not Found", 404);
   }
 
-  let response;
+  const db = context.env.DB;
+  if (!db) {
+    console.error("Public video lookup failed: D1 binding DB is unavailable");
+    return plainResponse("Service Unavailable", 503);
+  }
+
+  let item;
   try {
-    response = await fetch(VIDEO_API, {
-      method: "GET",
-      headers: { "accept": "application/json" },
-      cf: { cacheTtl: 0, cacheEverything: false }
-    });
+    item = await db.prepare(
+      "SELECT slug FROM site_content WHERE content_type = 'video' AND status = 'published' AND slug = ? LIMIT 1"
+    ).bind(slug).first();
   } catch (error) {
-    console.error("Public video lookup failed:", error);
+    console.error("Public video database lookup failed:", error);
     return plainResponse("Service Unavailable", 503);
   }
-
-  if (!response.ok) {
-    console.error("Public video API returned", response.status);
-    return plainResponse("Service Unavailable", 503);
-  }
-
-  let data;
-  try {
-    data = await response.json();
-  } catch (error) {
-    console.error("Public video API returned invalid JSON:", error);
-    return plainResponse("Service Unavailable", 503);
-  }
-
-  const item = (Array.isArray(data.items) ? data.items : []).find(
-    entry => String(entry.slug || "") === slug
-  );
 
   if (!item) return plainResponse("Not Found", 404);
 
