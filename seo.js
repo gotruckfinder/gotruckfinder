@@ -46,7 +46,7 @@
     ensureMeta(attribute, key).setAttribute("content", content);
   }
 
-  function ensureCanonical() {
+  function ensureCanonical(canonicalUrl) {
     let element = document.head.querySelector('link[rel="canonical"]');
 
     if (!element) {
@@ -55,7 +55,7 @@
       document.head.appendChild(element);
     }
 
-    element.setAttribute("href", getCanonicalUrl());
+    element.setAttribute("href", canonicalUrl || getCanonicalUrl());
   }
 
   function applySEO(options) {
@@ -78,9 +78,11 @@
       setMeta("name", "twitter:description", description);
     }
 
+    const canonicalUrl = data.canonicalUrl || getCanonicalUrl();
+
     setMeta("property", "og:type", "website");
     setMeta("property", "og:site_name", SITE_NAME);
-    setMeta("property", "og:url", getCanonicalUrl());
+    setMeta("property", "og:url", canonicalUrl);
     setMeta("name", "twitter:card", "summary_large_image");
 
     if (data.image) {
@@ -93,7 +95,7 @@
       setMeta("name", "twitter:image:alt", data.imageAlt);
     }
 
-    ensureCanonical();
+    ensureCanonical(canonicalUrl);
   }
 
   window.applyTruckFinderSEO = applySEO;
