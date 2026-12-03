@@ -10,6 +10,40 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
 }
+function sanitizeDescriptionHtml(value) {
+  let html = String(value ?? "").replace(/<!--[\\s\\S]*?-->/g, "");
+  html = html.replace(/<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|video|audio)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "");
+  html = html.replace(/<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|video|audio)\\b[^>]*\\/?\\s*>/gi, "");
+  const allowed = new Set(["p","br","strong","b","em","i","u","ul","ol","li","h2","h3","blockquote","div","span","img","a","table","thead","tbody","tfoot","tr","th","td"]);
+  return html.replace(/<(\\/?)([a-z][a-z0-9]*)\\b([^>]*)>/gi, (whole, closing, rawName, rawAttrs) => {
+    const name = rawName.toLowerCase();
+    if (!allowed.has(name)) return "";
+    if (closing) return ["br","img"].includes(name) ? "" : `</${name}>`;
+    if (name === "br") return "<br>";
+    const attrs = {};
+    for (const match of rawAttrs.matchAll(/([a-zA-Z_:][a-zA-Z0-9_:.-]*)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/g)) attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
+    if (name === "img") {
+      const src = attrs.src || "";
+      if (!isHttpUrl(src) || !/^https:/i.test(src)) return "";
+      const alt = attrs.alt ? ` alt="${escapeHtml(attrs.alt)}"` : "";
+      const title = attrs.title ? ` title="${escapeHtml(attrs.title)}"` : "";
+      return `<img src="${escapeHtml(src)}"${alt}${title} loading="lazy">`;
+    }
+    if (name === "a") {
+      const href = attrs.href || "";
+      if (!isHttpUrl(href)) return "<span>";
+      const title = attrs.title ? ` title="${escapeHtml(attrs.title)}"` : "";
+      return `<a href="${escapeHtml(href)}"${title} target="_blank" rel="noopener noreferrer">`;
+    }
+    return `<${name}>`;
+  });
+}
+function renderServerDescription(html, vehicle) {
+  const title = escapeHtml(cleanText(vehicle.title, 180));
+  const content = sanitizeDescriptionHtml(vehicle.description);
+  const section = `<section class="description server-rendered-description"><h1>${title}</h1><h3>Vehicle Description</h3><div>${content || "Please contact us for more vehicle information."}</div></section>`;
+  return html.replace(/<div\\s+id=["']vehicleContent["']\\s*>\\s*<\\/div>/i, `<div id="vehicleContent">${section}</div>`);
+}
 function isHttpUrl(value) {
   try {
     const parsed = new URL(String(value || ""));
@@ -144,7 +178,7 @@ export async function handleVehicleDetailsRequest(context) {
   let mainImage = "";
   try {
     vehicle = await context.env.DB.prepare(
-      `SELECT vehicle_code, title, description, seo_title, meta_description,
+      `SELECT vehicle_code, title, description, description_html_enabled, seo_title, meta_description,
               image_alt, brand, model, category, mileage, price, year
        FROM vehicles
        WHERE vehicle_code = ? AND is_published = 1 AND status = 'available'
@@ -181,9 +215,12 @@ export async function handleVehicleDetailsRequest(context) {
   if (!contentType.toLowerCase().includes("text/html")) return assetResponse;
   const html = await assetResponse.text();
   const schema = buildVehicleSchema(vehicle, canonicalUrl.href, mainImage);
-  const rendered = renderSeoTags(html, {
+  let rendered = renderSeoTags(html, {
     title, description, image: mainImage, imageAlt, canonical: canonicalUrl.href, schema
   });
+  if (Number(vehicle.description_html_enabled) === 1) {
+    rendered = renderServerDescription(rendered, vehicle);
+  }
   const headers = new Headers(assetResponse.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
