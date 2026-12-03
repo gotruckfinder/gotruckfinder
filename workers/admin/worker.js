@@ -435,6 +435,7 @@ th:nth-child(4),td:nth-child(4){width:36%}
 <th>Vehicle Code</th>
 <th>Vehicle</th>
 <th>Category</th>
+<th>Price</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -1643,6 +1644,7 @@ document.getElementById("vehicles").innerHTML =
     "<tr><td class='vehicle-code-cell' title='" + escapeHtml(v.vehicle_code) + "'>" + escapeHtml(v.vehicle_code) +
     "</td><td class='vehicle-title-cell' title='" + escapeHtml(v.title) + "'>" + escapeHtml(v.title) +
     "</td><td>" + escapeHtml(v.category) +
+    "</td><td>" + escapeHtml(v.price || "—") +
     "</td><td class='action-cell'><div class='action-controls'>" +
     "<button type=\\\"button\\\" onclick=\\\"editVehicle(" + Number(v.id) + ")\\\">Edit</button>" +
 
