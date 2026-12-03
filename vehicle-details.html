@@ -613,8 +613,16 @@ if(!vehicle){
   const seoImageAlt = vehicle.imageAlt || serverSeoImageAlt || vehicle.title || "Truck Finder vehicle";
 
   document.title = seoTitle;
+  const vehicleCanonicalUrl = new URL("/vehicle-details", "https://gotruckfinder.com");
+  vehicleCanonicalUrl.searchParams.set("id", vehicle.id);
   if (typeof window.applyTruckFinderSEO === "function") {
-    window.applyTruckFinderSEO({ title: seoTitle, description: seoDescription, image: seoImage, imageAlt: seoImageAlt });
+    window.applyTruckFinderSEO({
+      title: seoTitle,
+      description: seoDescription,
+      image: seoImage,
+      imageAlt: seoImageAlt,
+      canonicalUrl: vehicleCanonicalUrl.href
+    });
   }
   const titleRow = document.createElement("div");
   titleRow.className = "vehicle-title-row";
@@ -941,7 +949,7 @@ if(!vehicle){
     relatedVehicles.forEach(item => {
       const card = document.createElement("a");
       card.className = "related-vehicle-card";
-      card.href = "vehicle-details.html?id=" + encodeURIComponent(item.id);
+      card.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
       if (item.image) {
         const image = document.createElement("img");
         image.src = item.image;
