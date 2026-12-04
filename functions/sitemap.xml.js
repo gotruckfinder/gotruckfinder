@@ -29,22 +29,33 @@ export async function onRequest(context) {
   }
 
   let vehicles;
+  let videos;
   try {
     if (!context.env?.DB) {
       throw new Error("Pages D1 binding DB is unavailable");
     }
 
-    const result = await context.env.DB.prepare(
-      `SELECT vehicle_code
-       FROM vehicles
-       WHERE is_published = 1 AND status = 'available'
-       ORDER BY updated_at DESC, id DESC
-       LIMIT 500`
-    ).all();
+    const [vehicleResult, videoResult] = await Promise.all([
+      context.env.DB.prepare(
+        `SELECT vehicle_code
+         FROM vehicles
+         WHERE is_published = 1 AND status = 'available'
+         ORDER BY updated_at DESC, id DESC
+         LIMIT 500`
+      ).all(),
+      context.env.DB.prepare(
+        `SELECT slug
+         FROM site_content
+         WHERE content_type = 'video' AND status = 'published'
+         ORDER BY published_at DESC, created_at DESC
+         LIMIT 500`
+      ).all()
+    ]);
 
-    vehicles = result.results || [];
+    vehicles = vehicleResult.results || [];
+    videos = videoResult.results || [];
   } catch (error) {
-    console.error("Sitemap D1 inventory lookup failed:", error);
+    console.error("Sitemap content lookup failed:", error);
     return new Response("Unable to generate sitemap at this time.", {
       status: 503,
       headers: {
@@ -62,6 +73,16 @@ export async function onRequest(context) {
     const code = String(vehicle?.vehicle_code || "").trim();
     if (!/^[A-Za-z0-9._-]{1,100}$/.test(code)) continue;
     const url = SITE_ORIGIN + "/vehicle-details?id=" + encodeURIComponent(code);
+    if (!seen.has(url)) {
+      seen.add(url);
+      urls.push(url);
+    }
+  }
+
+  for (const video of videos) {
+    const slug = String(video?.slug || "").trim();
+    if (!/^[A-Za-z0-9-]{1,180}$/.test(slug)) continue;
+    const url = SITE_ORIGIN + "/video-detail?slug=" + encodeURIComponent(slug);
     if (!seen.has(url)) {
       seen.add(url);
       urls.push(url);
