@@ -41,10 +41,7 @@ function buildVideoMarkup(item) {
       ? '<p><a class="detail-external" href="' + videoUrl + '" target="_blank" rel="noopener noreferrer">Watch Video</a></p>'
       : '<p class="detail-state">Video is currently unavailable.</p>';
   const summaryMarkup = description ? '<p class="detail-summary">' + escapeHtml(description) + '</p>' : "";
-  const coverMarkup = item.cover_url
-    ? '<img class="detail-cover" src="' + coverUrl + '" alt="' + title + '" loading="eager">'
-    : "";
-  return '<article class="video-watch-content"><h1>' + title + '</h1>' + dateMarkup + player + summaryMarkup + coverMarkup + '</article>';
+  return '<article class="video-watch-content"><h1>' + title + '</h1>' + dateMarkup + player + summaryMarkup + '</article>';
 }
 
 export async function onRequest(context) {
@@ -114,8 +111,7 @@ export async function onRequest(context) {
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(pageTitle) + " | GoTruckFinder</title>");
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + escapeHtml(description) + '">');
   html = html.replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '">');
-  html = html.replace(/<section class="page-intro">[\s\S]*?<\/section>/i,
-    '<section class="page-intro"><h1>' + escapeHtml(item.title || "VIDEO DETAILS") + '</h1><p>Watch the full video and explore vehicle details from GoTruckFinder.</p></section>');
+  html = html.replace(/<section class="page-intro">[\\s\\S]*?<\\/section>/i, "");
   html = html.replace('<div class="detail-state">Loading...</div>', buildVideoMarkup(item));
   html = html.replace("</head>", '<script type="application/ld+json">' + jsonForHtml(structuredData) + '</script>\n</head>');
 
