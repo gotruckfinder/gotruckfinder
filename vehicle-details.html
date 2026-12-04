@@ -914,11 +914,13 @@ if(!vehicle){
     </div>
     <p class="buying-process-cta">Ready to find your vehicle? Contact Go Truck Finder and let us help you get started.</p>
   `;
-  right.appendChild(buyingProcess);
+  // Append the buying process below the full-width vehicle detail layout.
+
 
 
   layout.append(left,right);
   container.append(titleRow,subtitle,layout);
+  container.appendChild(buyingProcess);
 
   // Keep the complete vehicle title visible in at most two lines.
   function fitVehicleTitle() {
