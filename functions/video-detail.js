@@ -111,7 +111,7 @@ export async function onRequest(context) {
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(pageTitle) + " | GoTruckFinder</title>");
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + escapeHtml(description) + '">');
   html = html.replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '">');
-  html = html.replace(/<section class="page-intro">[\\s\\S]*?<\\/section>/i, "");
+  html = html.replace(/<section class="page-intro">[\s\S]*?<\/section>/i, "");
   html = html.replace('<div class="detail-state">Loading...</div>', buildVideoMarkup(item));
   html = html.replace("</head>", '<script type="application/ld+json">' + jsonForHtml(structuredData) + '</script>\n</head>');
 
