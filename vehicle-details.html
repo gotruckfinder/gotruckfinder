@@ -356,46 +356,16 @@ footer{
  .site-header .quote-label{display:none}
 }
 
-
-/* Unified buying process on every vehicle detail page */
-.buying-process{margin:42px 0 10px;padding:34px 30px;background:#EAF1FA;border-radius:14px;clear:both}
-.buying-process h2{margin:0 0 8px;text-align:center;color:#0646ad;font-size:28px;font-weight:800}
-.buying-process .buying-subtitle{margin:0 auto 26px;text-align:center;color:#526581;font-size:15px;line-height:1.6}
-.buying-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.buying-process-step{background:#fff;border:1px solid #d8e4f4;border-radius:11px;padding:22px 18px;min-width:0}
-.buying-process-number{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:15px;border-radius:50%;background:#0646ad;color:#fff;font-size:17px;font-weight:800}
-.buying-process-step h3{margin:0 0 10px;color:#0646ad;font-size:17px;line-height:1.35}
-.buying-process-step p{margin:0;color:#526581;font-size:14px;line-height:1.7}
-.buying-process-cta{margin:24px 0 0;text-align:center;color:#0646ad;font-size:15px;font-weight:700}
-@media(max-width:900px){.buying-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.buying-process{margin:30px 0 8px;padding:26px 16px}.buying-process h2{font-size:24px}.buying-process-grid{grid-template-columns:1fr;gap:12px}.buying-process-step{padding:18px}.buying-process-number{margin-bottom:12px}}
-
 </style>
 <style>
-.related-search-panel{margin:38px 0 0;padding:24px;background:#EAF1FA;border-radius:12px}
-.related-search-panel h2{margin:0 0 7px;color:#0646ad;font-size:22px}
-.related-search-panel p{margin:0 0 16px;color:#526581;font-size:14px}
-.related-search-form{display:flex;gap:10px;max-width:720px}
-.related-search-form input{flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid #c8d8ed;border-radius:8px;background:#fff;color:#092b78;font-size:15px}
-.related-search-form button,.related-carousel-button{border:0;border-radius:8px;background:#0646ad;color:#fff;font-weight:700;cursor:pointer}
-.related-search-form button{padding:0 22px}
-.related-search-status{margin:12px 0 0;color:#526581;font-size:13px;min-height:18px}
-.related-vehicles{margin-top:28px;padding-top:24px;border-top:1px solid #e0e8f5}
-.related-vehicles-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
-.related-vehicles h2{margin:0;color:#063b91;font-size:24px}
-.related-carousel-controls{display:flex;gap:8px}
-.related-carousel-button{width:38px;height:38px;font-size:20px;line-height:1}
-.related-carousel-button:disabled{opacity:.35;cursor:not-allowed}
-.related-carousel-viewport{overflow:hidden;width:100%}
-.related-carousel-track{display:flex;gap:16px;transition:transform .35s ease;will-change:transform}
-.related-vehicle-card{display:flex;flex:0 0 calc((100% - 48px)/4);flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid #e0e8f5;border-radius:10px;background:#fff;color:#092b78;text-decoration:none}
+.related-vehicles{margin-top:38px;padding-top:24px;border-top:1px solid #e0e8f5}
+.related-vehicles h2{margin:0 0 18px;color:#063b91;font-size:24px}
+.related-vehicle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.related-vehicle-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid #e0e8f5;border-radius:10px;background:#fff;color:#092b78;text-decoration:none}
 .related-vehicle-card img{display:block;width:100%;height:145px;object-fit:cover;border-radius:7px;background:#edf3fb}
 .related-vehicle-card h3{margin:0;font-size:15px;line-height:1.45;color:#0646ad}
 .related-vehicle-card span{margin-top:auto;color:#0646ad;font-size:13px;font-weight:700}
 .related-vehicle-card:hover{border-color:#8baedb}
-@media(max-width:850px){.related-vehicle-card{flex-basis:calc((100% - 32px)/3)}}
-@media(max-width:600px){.related-search-panel{padding:20px 16px}.related-search-form{flex-direction:column}.related-search-form button{height:44px}.related-vehicle-card{flex-basis:calc((100% - 16px)/2)}.related-vehicle-card img{height:125px}.related-vehicles-header{align-items:flex-start}.related-vehicles h2{font-size:21px}}
-@media(max-width:380px){.related-vehicle-card{flex-basis:100%}}
 </style>
 </head>
 
@@ -899,28 +869,8 @@ if(!vehicle){
 
   right.appendChild(buttons);
 
-  // Shared buying-process module: automatically shown on every vehicle detail page.
-  const buyingProcess = document.createElement("section");
-  buyingProcess.className = "buying-process";
-  buyingProcess.setAttribute("aria-labelledby", "buyingProcessTitle");
-  buyingProcess.innerHTML = `
-    <h2 id="buyingProcessTitle">HOW TO BUY</h2>
-    <p class="buying-subtitle">Your Buying Process — A simple and reliable way to source your vehicle from China.</p>
-    <div class="buying-process-grid">
-      <article class="buying-process-step"><div class="buying-process-number">01</div><h3>Send Your Inquiry</h3><p>Contact us with your selected vehicle, requirements and destination country. Our team will respond with further details.</p></article>
-      <article class="buying-process-step"><div class="buying-process-number">02</div><h3>Confirm Vehicle Details</h3><p>We provide detailed vehicle information, photos and videos, and discuss specifications, pricing and availability with you.</p></article>
-      <article class="buying-process-step"><div class="buying-process-number">03</div><h3>Vehicle Inspection</h3><p>Our professional inspection team checks the vehicle's condition and provides inspection photos and videos before purchase.</p></article>
-      <article class="buying-process-step"><div class="buying-process-number">04</div><h3>Payment &amp; Shipping</h3><p>Confirm the contract, complete payment according to the agreed terms, and arrange export documentation and international shipping.</p></article>
-    </div>
-    <p class="buying-process-cta">Ready to find your vehicle? Contact Go Truck Finder and let us help you get started.</p>
-  `;
-  // Append the buying process below the full-width vehicle detail layout.
-
-
-
   layout.append(left,right);
   container.append(titleRow,subtitle,layout);
-  container.appendChild(buyingProcess);
 
   // Keep the complete vehicle title visible in at most two lines.
   function fitVehicleTitle() {
@@ -971,167 +921,53 @@ if(!vehicle){
     window.addEventListener("resize", fitVehicleTitle);
   }
 
-  // Category-specific search and horizontal related-vehicle carousel.
-  let relatedSearchQuery = "";
-  let relatedCarouselIndex = 0;
-  let relatedCarouselItems = [];
-  const relatedSearchConfig = {
-    "Truck Cranes": { label: "Lifting Capacity", placeholder: "Search lifting capacity (e.g. 8 ton, 12 ton)", keys: ["ton", "lifting_capacity", "liftingCapacity", "capacity"] },
-    "Aerial Work Platforms": { label: "Boom Length / Working Height", placeholder: "Search boom length or working height", keys: ["boomLength", "boom_length", "working_height", "workingHeight", "height"] },
-    "Tank Trucks": { label: "Tanker Volume", placeholder: "Search tanker volume (e.g. 10,000 L or 10 m³)", keys: ["tanker_volume", "tankerVolume", "tank_volume", "tankVolume", "volume", "capacity"] },
-    "Sanitation Trucks": { label: "Vehicle Model", placeholder: "Search vehicle model or name", keys: ["model", "title", "name", "vehicle_model", "vehicleModel"] }
-  };
-  function getRelatedSearchValue(item, config) {
-    const values = [];
-    config.keys.forEach(key => {
-      const value = item && item[key];
-      if (value !== undefined && value !== null && typeof value !== "object" && String(value).trim()) values.push(String(value));
-    });
-    if (item && item.title) values.push(String(item.title));
-    if (item && item.model) values.push(String(item.model));
-    return values.join(" ").toLowerCase().replace(/[,，]/g, "").replace(/\\s+/g, " ").trim();
-  }
+  // Related vehicles: render from the latest inventory, including D1 records.
   function renderRelatedVehicles(inventory) {
-    const previousSearch = container.querySelector(".related-search-panel");
     const previousSection = container.querySelector(".related-vehicles");
-    if (previousSearch) previousSearch.remove();
     if (previousSection) previousSection.remove();
-
-    const category = String(vehicle.category || "").trim();
-    const config = relatedSearchConfig[category];
+    // Pick up to four different available vehicles at random on each detail-page load.
     const candidates = (Array.isArray(inventory) ? inventory : [])
       .filter(item => String(item.id) !== String(vehicle.id) &&
-        String(item.category || "").trim() === category &&
+        String(item.category || "").trim() === String(vehicle.category || "").trim() &&
         String(item.status || "").trim().toLowerCase() === "available");
-
-    const searchPanel = document.createElement("section");
-    searchPanel.className = "related-search-panel";
-    const searchHeading = document.createElement("h2");
-    searchHeading.textContent = config ? "Find More " + category : "Explore More Vehicles";
-    const searchIntro = document.createElement("p");
-    searchIntro.textContent = config ? "Search available vehicles by " + config.label.toLowerCase() + "." : "Browse available vehicles in this category.";
-    searchPanel.append(searchHeading, searchIntro);
-
-    if (config) {
-      const form = document.createElement("form");
-      form.className = "related-search-form";
-      const input = document.createElement("input");
-      input.type = "search";
-      input.placeholder = config.placeholder;
-      input.setAttribute("aria-label", config.label);
-      input.value = relatedSearchQuery;
-      const submit = document.createElement("button");
-      submit.type = "submit";
-      submit.textContent = "Search";
-      form.append(input, submit);
-      const status = document.createElement("div");
-      status.className = "related-search-status";
-      status.setAttribute("aria-live", "polite");
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        relatedSearchQuery = input.value.trim();
-        relatedCarouselIndex = 0;
-        updateRelatedCarousel();
-      });
-      searchPanel.append(form, status);
+    // Fisher-Yates shuffle a copy so the source inventory order is never mutated.
+    const shuffledCandidates = candidates.slice();
+    for (let i = shuffledCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledCandidates[i], shuffledCandidates[j]] = [shuffledCandidates[j], shuffledCandidates[i]];
     }
+    const relatedVehicles = shuffledCandidates.slice(0, 4);
+    if (!relatedVehicles.length) return;
 
     const relatedSection = document.createElement("section");
     relatedSection.className = "related-vehicles";
-    const header = document.createElement("div");
-    header.className = "related-vehicles-header";
     const relatedHeading = document.createElement("h2");
-    relatedHeading.textContent = "Related " + (category || "Vehicles");
-    const controls = document.createElement("div");
-    controls.className = "related-carousel-controls";
-    const previous = document.createElement("button");
-    previous.type = "button";
-    previous.className = "related-carousel-button";
-    previous.setAttribute("aria-label", "Previous products");
-    previous.textContent = "‹";
-    const next = document.createElement("button");
-    next.type = "button";
-    next.className = "related-carousel-button";
-    next.setAttribute("aria-label", "Next products");
-    next.textContent = "›";
-    controls.append(previous, next);
-    header.append(relatedHeading, controls);
-    const viewport = document.createElement("div");
-    viewport.className = "related-carousel-viewport";
-    const track = document.createElement("div");
-    track.className = "related-carousel-track";
-    viewport.appendChild(track);
-    relatedSection.append(header, viewport);
-
-    function visibleRelatedCount() {
-      if (window.innerWidth <= 380) return 1;
-      if (window.innerWidth <= 600) return 2;
-      if (window.innerWidth <= 850) return 3;
-      return 4;
-    }
-    function updateRelatedCarousel() {
-      const query = relatedSearchQuery.toLowerCase().replace(/[,，]/g, "").replace(/\\s+/g, " ").trim();
-      relatedCarouselItems = candidates.filter(item => !query || getRelatedSearchValue(item, config || {keys:["title","model"]}).includes(query)).slice(0, 10);
-      track.replaceChildren();
-      relatedCarouselItems.forEach(item => {
-        const card = document.createElement("a");
-        card.className = "related-vehicle-card";
-        card.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
-        if (item.image) {
-          const image = document.createElement("img");
-          image.src = item.image;
-          image.alt = item.imageAlt || item.title || "Related vehicle";
-          image.loading = "lazy";
-          image.onerror = function () { this.style.display = "none"; };
-          card.appendChild(image);
-        }
-        const name = document.createElement("h3");
-        name.textContent = item.title || "View Vehicle";
-        card.appendChild(name);
-        const linkText = document.createElement("span");
-        linkText.textContent = "View Details →";
-        card.appendChild(linkText);
-        track.appendChild(card);
-      });
-      relatedCarouselIndex = 0;
-      const status = searchPanel.querySelector(".related-search-status");
-      if (status) status.textContent = query ? (relatedCarouselItems.length + " matching vehicle(s) found.") : (relatedCarouselItems.length + " vehicles available to explore.");
-      const empty = relatedSection.querySelector(".related-empty");
-      if (empty) empty.remove();
-      if (!relatedCarouselItems.length) {
-        const message = document.createElement("p");
-        message.className = "related-empty";
-        message.textContent = "No matching vehicles found. Try another search.";
-        message.style.color = "#526581";
-        relatedSection.appendChild(message);
+    relatedHeading.textContent = "Related " + (vehicle.category || "Vehicles");
+    relatedSection.appendChild(relatedHeading);
+    const relatedGrid = document.createElement("div");
+    relatedGrid.className = "related-vehicle-grid";
+    relatedVehicles.forEach(item => {
+      const card = document.createElement("a");
+      card.className = "related-vehicle-card";
+      card.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
+      if (item.image) {
+        const image = document.createElement("img");
+        image.src = item.image;
+        image.alt = item.imageAlt || item.title || "Related vehicle";
+        image.loading = "lazy";
+        image.onerror = function () { this.style.display = "none"; };
+        card.appendChild(image);
       }
-      updateCarouselPosition();
-    }
-    function updateCarouselPosition() {
-      const maxIndex = Math.max(0, relatedCarouselItems.length - visibleRelatedCount());
-      relatedCarouselIndex = Math.min(relatedCarouselIndex, maxIndex);
-      const firstCard = track.querySelector(".related-vehicle-card");
-      const step = firstCard ? firstCard.getBoundingClientRect().width + 16 : 0;
-      track.style.transform = "translateX(" + (-relatedCarouselIndex * step) + "px)";
-      previous.disabled = relatedCarouselIndex <= 0;
-      next.disabled = relatedCarouselIndex >= maxIndex;
-      controls.style.display = relatedCarouselItems.length > visibleRelatedCount() ? "flex" : "none";
-    }
-    previous.addEventListener("click", () => { relatedCarouselIndex = Math.max(0, relatedCarouselIndex - 1); updateCarouselPosition(); });
-    next.addEventListener("click", () => { relatedCarouselIndex = Math.min(Math.max(0, relatedCarouselItems.length - visibleRelatedCount()), relatedCarouselIndex + 1); updateCarouselPosition(); });
-    let touchStartX = 0;
-    viewport.addEventListener("touchstart", event => { touchStartX = event.changedTouches[0].clientX; }, {passive:true});
-    viewport.addEventListener("touchend", event => {
-      const delta = event.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(delta) > 40) {
-        relatedCarouselIndex = delta < 0 ? Math.min(Math.max(0, relatedCarouselItems.length - visibleRelatedCount()), relatedCarouselIndex + 1) : Math.max(0, relatedCarouselIndex - 1);
-        updateCarouselPosition();
-      }
-    }, {passive:true});
-    window.addEventListener("resize", updateCarouselPosition);
-
-    container.append(searchPanel, relatedSection);
-    updateRelatedCarousel();
+      const name = document.createElement("h3");
+      name.textContent = item.title || "View Vehicle";
+      card.appendChild(name);
+      const linkText = document.createElement("span");
+      linkText.textContent = "View Details →";
+      card.appendChild(linkText);
+      relatedGrid.appendChild(card);
+    });
+    relatedSection.appendChild(relatedGrid);
+    container.appendChild(relatedSection);
   }
 
   renderRelatedVehicles(window.TRUCK_FINDER_VEHICLES || allVehicles);
@@ -1139,6 +975,7 @@ if(!vehicle){
       typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function") {
     window.TRUCK_FINDER_VEHICLES_READY.then(renderRelatedVehicles);
   }
+}
 
 
 }
