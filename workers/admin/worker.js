@@ -1230,7 +1230,20 @@ async function deleteVehicle(id) {
 
     alert("Vehicle deleted successfully!");
 
-    await loadVehicles();
+    await // Live partial search: refresh inventory results shortly after typing.
+let vehicleInventorySearchTimer = null;
+const vehicleInventorySearchInput = document.getElementById("search");
+if (vehicleInventorySearchInput) {
+  vehicleInventorySearchInput.addEventListener("input", () => {
+    clearTimeout(vehicleInventorySearchTimer);
+    vehicleInventorySearchTimer = setTimeout(() => {
+      currentPage = 1;
+      loadVehicles();
+    }, 350);
+  });
+}
+
+loadVehicles();
 
   } catch (error) {
     alert("Delete failed: " + error.message);
