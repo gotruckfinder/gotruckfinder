@@ -356,6 +356,20 @@ footer{
  .site-header .quote-label{display:none}
 }
 
+
+/* Unified buying process on every vehicle detail page */
+.buying-process{margin:42px 0 10px;padding:34px 30px;background:#EAF1FA;border-radius:14px;clear:both}
+.buying-process h2{margin:0 0 8px;text-align:center;color:#0646ad;font-size:28px;font-weight:800}
+.buying-process .buying-subtitle{margin:0 auto 26px;text-align:center;color:#526581;font-size:15px;line-height:1.6}
+.buying-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.buying-process-step{background:#fff;border:1px solid #d8e4f4;border-radius:11px;padding:22px 18px;min-width:0}
+.buying-process-number{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:15px;border-radius:50%;background:#0646ad;color:#fff;font-size:17px;font-weight:800}
+.buying-process-step h3{margin:0 0 10px;color:#0646ad;font-size:17px;line-height:1.35}
+.buying-process-step p{margin:0;color:#526581;font-size:14px;line-height:1.7}
+.buying-process-cta{margin:24px 0 0;text-align:center;color:#0646ad;font-size:15px;font-weight:700}
+@media(max-width:900px){.buying-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.buying-process{margin:30px 0 8px;padding:26px 16px}.buying-process h2{font-size:24px}.buying-process-grid{grid-template-columns:1fr;gap:12px}.buying-process-step{padding:18px}.buying-process-number{margin-bottom:12px}}
+
 </style>
 <style>
 .related-vehicles{margin-top:38px;padding-top:24px;border-top:1px solid #e0e8f5}
@@ -868,6 +882,24 @@ if(!vehicle){
   buttons.append(inquiry, email, back);
 
   right.appendChild(buttons);
+
+  // Shared buying-process module: automatically shown on every vehicle detail page.
+  const buyingProcess = document.createElement("section");
+  buyingProcess.className = "buying-process";
+  buyingProcess.setAttribute("aria-labelledby", "buyingProcessTitle");
+  buyingProcess.innerHTML = `
+    <h2 id="buyingProcessTitle">HOW TO BUY</h2>
+    <p class="buying-subtitle">Your Buying Process — A simple and reliable way to source your vehicle from China.</p>
+    <div class="buying-process-grid">
+      <article class="buying-process-step"><div class="buying-process-number">01</div><h3>Send Your Inquiry</h3><p>Contact us with your selected vehicle, requirements and destination country. Our team will respond with further details.</p></article>
+      <article class="buying-process-step"><div class="buying-process-number">02</div><h3>Confirm Vehicle Details</h3><p>We provide detailed vehicle information, photos and videos, and discuss specifications, pricing and availability with you.</p></article>
+      <article class="buying-process-step"><div class="buying-process-number">03</div><h3>Vehicle Inspection</h3><p>Our professional inspection team checks the vehicle's condition and provides inspection photos and videos before purchase.</p></article>
+      <article class="buying-process-step"><div class="buying-process-number">04</div><h3>Payment &amp; Shipping</h3><p>Confirm the contract, complete payment according to the agreed terms, and arrange export documentation and international shipping.</p></article>
+    </div>
+    <p class="buying-process-cta">Ready to find your vehicle? Contact Go Truck Finder and let us help you get started.</p>
+  `;
+  right.appendChild(buyingProcess);
+
 
   layout.append(left,right);
   container.append(titleRow,subtitle,layout);
