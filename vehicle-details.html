@@ -356,6 +356,20 @@ footer{
  .site-header .quote-label{display:none}
 }
 
+
+/* Category-specific vehicle search between details and related products */
+.detail-category-search{margin:34px 0 0;padding:25px 26px;background:#EAF1FA;border-radius:12px}
+.detail-category-search h2{margin:0 0 8px;color:#0646ad;font-size:22px}
+.detail-category-search .search-intro{margin:0 0 16px;color:#526581;font-size:14px;line-height:1.6}
+.detail-category-search-form{display:flex;gap:10px;max-width:760px}
+.detail-category-search-form input{flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid #c8d8ed;border-radius:8px;background:#fff;color:#18345d;font-size:15px}
+.detail-category-search-form button{height:46px;padding:0 24px;border:0;border-radius:8px;background:#0646ad;color:#fff;font-weight:700;cursor:pointer}
+.detail-category-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.detail-category-search-result{display:block;padding:13px 15px;border:1px solid #d6e3f3;border-radius:8px;background:#fff;color:#0646ad;text-decoration:none;font-weight:600;line-height:1.45}
+.detail-category-search-result:hover{border-color:#0646ad}
+.detail-category-search-status{margin:12px 0 0;color:#526581;font-size:13px}
+@media(max-width:600px){.detail-category-search{padding:21px 16px}.detail-category-search-form{flex-direction:column}.detail-category-search-form button{width:100%}.detail-category-search-results{grid-template-columns:1fr}}
+
 </style>
 <style>
 .related-vehicles{margin-top:38px;padding-top:24px;border-top:1px solid #e0e8f5}
@@ -871,6 +885,98 @@ if(!vehicle){
 
   layout.append(left,right);
   container.append(titleRow,subtitle,layout);
+
+  // Category-specific inventory search, placed between the vehicle details and related products.
+  const detailSearchConfig = {
+    "Truck Cranes": {
+      title: "Search Truck Cranes by Lifting Capacity",
+      placeholder: "Enter lifting capacity (e.g. 8 ton, 12 ton)",
+      keys: ["ton", "lifting_capacity", "liftingCapacity", "capacity"]
+    },
+    "Aerial Work Platforms": {
+      title: "Search Aerial Work Platforms by Boom Length",
+      placeholder: "Enter boom length / working height (e.g. 23 m)",
+      keys: ["boomLength", "boom_length", "working_height", "workingHeight", "height"]
+    },
+    "Tank Trucks": {
+      title: "Search Tank Trucks by Tanker Volume",
+      placeholder: "Enter tanker volume (e.g. 10 m³, 12000 L)",
+      keys: ["tanker_volume", "tankerVolume", "tank_volume", "tankVolume", "volume", "capacity"]
+    },
+    "Sanitation Trucks": {
+      title: "Search Sanitation Trucks by Vehicle Model",
+      placeholder: "Enter vehicle model",
+      keys: ["model", "vehicle_model", "vehicleModel", "title", "name"]
+    }
+  };
+  const detailSearchConfigForVehicle = detailSearchConfig[String(vehicle.category || "").trim()];
+  if (detailSearchConfigForVehicle) {
+    const searchSection = document.createElement("section");
+    searchSection.className = "detail-category-search";
+    const searchTitle = document.createElement("h2");
+    searchTitle.textContent = detailSearchConfigForVehicle.title;
+    const searchIntro = document.createElement("p");
+    searchIntro.className = "search-intro";
+    searchIntro.textContent = "Find other available vehicles in this category using the search below.";
+    const searchForm = document.createElement("form");
+    searchForm.className = "detail-category-search-form";
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.placeholder = detailSearchConfigForVehicle.placeholder;
+    searchInput.setAttribute("aria-label", detailSearchConfigForVehicle.title);
+    searchInput.required = true;
+    const searchButton = document.createElement("button");
+    searchButton.type = "submit";
+    searchButton.textContent = "Search";
+    searchForm.append(searchInput, searchButton);
+    const searchStatus = document.createElement("p");
+    searchStatus.className = "detail-category-search-status";
+    searchStatus.setAttribute("aria-live", "polite");
+    const searchResults = document.createElement("div");
+    searchResults.className = "detail-category-search-results";
+    searchForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const query = searchInput.value.trim().toLowerCase().replace(/[,，]/g, "").replace(/\s+/g, " ");
+      if (!query) return;
+      const inventory = Array.isArray(window.TRUCK_FINDER_VEHICLES) && window.TRUCK_FINDER_VEHICLES.length
+        ? window.TRUCK_FINDER_VEHICLES : allVehicles;
+      const matchingVehicles = inventory.filter(item => {
+        if (String(item.id) === String(vehicle.id) ||
+            String(item.category || "").trim() !== String(vehicle.category || "").trim() ||
+            String(item.status || "").trim().toLowerCase() !== "available") return false;
+        const values = [];
+        detailSearchConfigForVehicle.keys.forEach(key => {
+          const value = item && item[key];
+          if (value !== undefined && value !== null && typeof value !== "object") values.push(String(value));
+        });
+        // Include title and structured/free-text specifications to support older inventory field variants.
+        if (detailSearchConfigForVehicle.keys.includes("ton") ||
+            detailSearchConfigForVehicle.keys.includes("lifting_capacity")) {
+          values.push(item.title || "", item.specifications || "", item.vehicle_specification || "");
+        } else if (detailSearchConfigForVehicle.keys.includes("boomLength")) {
+          values.push(item.title || "", item.description || "", item.specifications || "", item.vehicle_specification || "");
+        } else if (detailSearchConfigForVehicle.keys.includes("tanker_volume")) {
+          values.push(item.title || "", item.description || "", item.specifications || "", item.vehicle_specification || "");
+        } else {
+          values.push(item.title || "", item.name || "");
+        }
+        return values.join(" ").toLowerCase().replace(/[,，]/g, "").replace(/\s+/g, " ").includes(query);
+      });
+      searchResults.replaceChildren();
+      matchingVehicles.slice(0, 10).forEach(item => {
+        const resultLink = document.createElement("a");
+        resultLink.className = "detail-category-search-result";
+        resultLink.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
+        resultLink.textContent = item.title || item.model || "View Vehicle";
+        searchResults.appendChild(resultLink);
+      });
+      searchStatus.textContent = matchingVehicles.length
+        ? matchingVehicles.length + " matching vehicle(s) found" + (matchingVehicles.length > 10 ? ". Showing the first 10." : ".")
+        : "No matching vehicles found. Please try another value.";
+    });
+    searchSection.append(searchTitle, searchIntro, searchForm, searchStatus, searchResults);
+    container.appendChild(searchSection);
+  }
 
   // Keep the complete vehicle title visible in at most two lines.
   function fitVehicleTitle() {
