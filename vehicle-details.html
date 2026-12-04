@@ -374,6 +374,17 @@ footer{
 .detail-category-search-status{margin:12px 0 0;color:#526581;font-size:13px}
 @media(max-width:600px){.detail-category-search{padding:21px 16px}.detail-category-search-form{flex-direction:column}.detail-category-search-form button{width:100%}.detail-category-search-results{grid-template-columns:1fr}}
 
+
+.buying-process{margin-top:30px;padding:22px;background:#f4f8ff;border:1px solid #dce9ff;border-radius:12px}
+.buying-process h3{margin:0 0 18px;color:#0646ad;font-size:22px}
+.buying-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.buying-process-step{min-width:0;padding:16px 13px;background:#fff;border:1px solid #e0e8f5;border-radius:9px}
+.buying-process-number{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin-bottom:10px;border-radius:50%;background:#0646ad;color:#fff;font-weight:700}
+.buying-process-step strong{display:block;margin-bottom:7px;color:#063b91;font-size:15px;line-height:1.35}
+.buying-process-step p{margin:0;color:#526f91;font-size:13px;line-height:1.6}
+@media(max-width:760px){.buying-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.buying-process{padding:16px}.buying-process-grid{gap:9px}.buying-process-step{padding:13px 10px}}
+
 </style>
 <style>
 .related-vehicles{margin-top:38px;padding-top:24px;border-top:1px solid #e0e8f5}
@@ -835,6 +846,35 @@ if(!vehicle){
 
   description.append(descTitle,descText);
   right.appendChild(description);
+
+  // Buying process is displayed directly below Vehicle Description.
+  const buyingProcess = document.createElement("section");
+  buyingProcess.className = "buying-process";
+  const buyingTitle = document.createElement("h3");
+  buyingTitle.textContent = "Buying Process";
+  const buyingGrid = document.createElement("div");
+  buyingGrid.className = "buying-process-grid";
+  const buyingSteps = [
+    ["1","Send Your Inquiry","Tell us the vehicle type, required specifications and destination country."],
+    ["2","Vehicle Recommendation","We match suitable vehicles and share available photos, videos and details."],
+    ["3","Inspection & Quotation","Our team checks the vehicle condition and provides inspection information and a quotation."],
+    ["4","Contract & Shipping","Confirm the order and payment terms; we coordinate export documents and shipping."]
+  ];
+  buyingSteps.forEach(([number,title,description]) => {
+    const step = document.createElement("article");
+    step.className = "buying-process-step";
+    const badge = document.createElement("span");
+    badge.className = "buying-process-number";
+    badge.textContent = number;
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const detail = document.createElement("p");
+    detail.textContent = description;
+    step.append(badge,heading,detail);
+    buyingGrid.appendChild(step);
+  });
+  buyingProcess.append(buyingTitle,buyingGrid);
+  right.appendChild(buyingProcess);
 
   const buttons = document.createElement("div");
   buttons.className = "buttons";
