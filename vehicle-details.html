@@ -364,9 +364,13 @@ footer{
 .detail-category-search-form{display:flex;gap:10px;max-width:760px}
 .detail-category-search-form input{flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid #c8d8ed;border-radius:8px;background:#fff;color:#18345d;font-size:15px}
 .detail-category-search-form button{height:46px;padding:0 24px;border:0;border-radius:8px;background:#0646ad;color:#fff;font-weight:700;cursor:pointer}
-.detail-category-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-.detail-category-search-result{display:block;padding:13px 15px;border:1px solid #d6e3f3;border-radius:8px;background:#fff;color:#0646ad;text-decoration:none;font-weight:600;line-height:1.45}
+.detail-category-search-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.detail-category-search-result{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid #d6e3f3;border-radius:8px;background:#fff;color:#0646ad;text-decoration:none;font-weight:600;line-height:1.45}
 .detail-category-search-result:hover{border-color:#0646ad}
+.detail-category-search-result img{display:block;flex:0 0 104px;width:104px;height:76px;object-fit:cover;border-radius:6px;background:#edf3fb}
+.detail-category-search-result-title{min-width:0;font-size:14px}
+@media(max-width:850px){.detail-category-search-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.detail-category-search-results{grid-template-columns:1fr}.detail-category-search-result img{flex-basis:96px;width:96px;height:70px}}
 .detail-category-search-status{margin:12px 0 0;color:#526581;font-size:13px}
 @media(max-width:600px){.detail-category-search{padding:21px 16px}.detail-category-search-form{flex-direction:column}.detail-category-search-form button{width:100%}.detail-category-search-results{grid-template-columns:1fr}}
 
@@ -890,23 +894,27 @@ if(!vehicle){
   const detailSearchConfig = {
     "Truck Cranes": {
       title: "Search Truck Cranes by Lifting Capacity",
-      placeholder: "Enter lifting capacity (e.g. 8 ton, 12 ton)",
-      keys: ["ton", "lifting_capacity", "liftingCapacity", "capacity"]
+      placeholder: "Enter lifting capacity (e.g. 8, 12, 12T)",
+      keys: ["ton", "lifting_capacity", "liftingCapacity", "capacity"],
+      numeric: true
     },
     "Aerial Work Platforms": {
       title: "Search Aerial Work Platforms by Boom Length",
-      placeholder: "Enter boom length / working height (e.g. 23 m)",
-      keys: ["boomLength", "boom_length", "working_height", "workingHeight", "height"]
+      placeholder: "Enter boom length / working height (e.g. 12, 23m)",
+      keys: ["boomLength", "boom_length", "working_height", "workingHeight", "height"],
+      numeric: true
     },
     "Tank Trucks": {
       title: "Search Tank Trucks by Tanker Volume",
-      placeholder: "Enter tanker volume (e.g. 10 m³, 12000 L)",
-      keys: ["tanker_volume", "tankerVolume", "tank_volume", "tankVolume", "volume", "capacity"]
+      placeholder: "Enter tanker volume (e.g. 10, 12000L)",
+      keys: ["tanker_volume", "tankerVolume", "tank_volume", "tankVolume", "volume", "capacity"],
+      numeric: true
     },
     "Sanitation Trucks": {
       title: "Search Sanitation Trucks by Vehicle Model",
       placeholder: "Enter vehicle model",
-      keys: ["model", "vehicle_model", "vehicleModel", "title", "name"]
+      keys: ["model", "vehicle_model", "vehicleModel", "title", "name"],
+      numeric: false
     }
   };
   const detailSearchConfigForVehicle = detailSearchConfig[String(vehicle.category || "").trim()];
@@ -934,40 +942,64 @@ if(!vehicle){
     searchStatus.setAttribute("aria-live", "polite");
     const searchResults = document.createElement("div");
     searchResults.className = "detail-category-search-results";
+
+    function normalizeSearchText(value) {
+      return String(value || "").toLowerCase().replace(/[,，]/g, "").replace(/\\s+/g, " ").trim();
+    }
+    function numericTokens(value) {
+      return (String(value || "").match(/\\d+(?:\\.\\d+)?/g) || [])
+        .map(number => String(Number(number)));
+    }
+    function getSearchableVehicleText(item) {
+      const values = [];
+      detailSearchConfigForVehicle.keys.forEach(key => {
+        const value = item && item[key];
+        if (value !== undefined && value !== null && typeof value !== "object") values.push(String(value));
+      });
+      if (detailSearchConfigForVehicle.numeric) {
+        values.push(item.title || "", item.description || "", item.specifications || "",
+          item.vehicle_specification || "", item.vehicleSpecification || "");
+      } else {
+        values.push(item.title || "", item.name || "");
+      }
+      return values.join(" ");
+    }
     searchForm.addEventListener("submit", event => {
       event.preventDefault();
-      const query = searchInput.value.trim().toLowerCase().replace(/[,，]/g, "").replace(/\s+/g, " ");
+      const query = normalizeSearchText(searchInput.value);
       if (!query) return;
       const inventory = Array.isArray(window.TRUCK_FINDER_VEHICLES) && window.TRUCK_FINDER_VEHICLES.length
         ? window.TRUCK_FINDER_VEHICLES : allVehicles;
+      const queryNumbers = detailSearchConfigForVehicle.numeric ? numericTokens(query) : [];
       const matchingVehicles = inventory.filter(item => {
         if (String(item.id) === String(vehicle.id) ||
             String(item.category || "").trim() !== String(vehicle.category || "").trim() ||
             String(item.status || "").trim().toLowerCase() !== "available") return false;
-        const values = [];
-        detailSearchConfigForVehicle.keys.forEach(key => {
-          const value = item && item[key];
-          if (value !== undefined && value !== null && typeof value !== "object") values.push(String(value));
-        });
-        // Include title and structured/free-text specifications to support older inventory field variants.
-        if (detailSearchConfigForVehicle.keys.includes("ton") ||
-            detailSearchConfigForVehicle.keys.includes("lifting_capacity")) {
-          values.push(item.title || "", item.specifications || "", item.vehicle_specification || "");
-        } else if (detailSearchConfigForVehicle.keys.includes("boomLength")) {
-          values.push(item.title || "", item.description || "", item.specifications || "", item.vehicle_specification || "");
-        } else if (detailSearchConfigForVehicle.keys.includes("tanker_volume")) {
-          values.push(item.title || "", item.description || "", item.specifications || "", item.vehicle_specification || "");
-        } else {
-          values.push(item.title || "", item.name || "");
+        const searchableText = getSearchableVehicleText(item);
+        if (detailSearchConfigForVehicle.numeric) {
+          // Match the numeric value exactly, ignoring units and spaces: 12, 12t, 12T and 12 T all match 12.
+          return queryNumbers.length > 0 && queryNumbers.some(number => numericTokens(searchableText).includes(number));
         }
-        return values.join(" ").toLowerCase().replace(/[,，]/g, "").replace(/\s+/g, " ").includes(query);
+        return normalizeSearchText(searchableText).includes(query);
       });
       searchResults.replaceChildren();
       matchingVehicles.slice(0, 10).forEach(item => {
         const resultLink = document.createElement("a");
         resultLink.className = "detail-category-search-result";
         resultLink.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
-        resultLink.textContent = item.title || item.model || "View Vehicle";
+        const imageUrl = item.image || (Array.isArray(item.images) ? item.images[0] : "");
+        if (imageUrl) {
+          const thumbnail = document.createElement("img");
+          thumbnail.src = imageUrl;
+          thumbnail.alt = item.imageAlt || item.title || item.model || "Vehicle thumbnail";
+          thumbnail.loading = "lazy";
+          thumbnail.onerror = function () { this.style.display = "none"; };
+          resultLink.appendChild(thumbnail);
+        }
+        const resultTitle = document.createElement("span");
+        resultTitle.className = "detail-category-search-result-title";
+        resultTitle.textContent = item.title || item.model || "View Vehicle";
+        resultLink.appendChild(resultTitle);
         searchResults.appendChild(resultLink);
       });
       searchStatus.textContent = matchingVehicles.length
