@@ -944,10 +944,10 @@ if(!vehicle){
     searchResults.className = "detail-category-search-results";
 
     function normalizeSearchText(value) {
-      return String(value || "").toLowerCase().replace(/[,，]/g, "").replace(/\\s+/g, " ").trim();
+      return String(value || "").toLowerCase().replace(/[,，]/g, "").replace(/\s+/g, " ").trim();
     }
     function numericTokens(value) {
-      return (String(value || "").match(/\\d+(?:\\.\\d+)?/g) || [])
+      return (String(value || "").match(/\d+(?:\.\d+)?/g) || [])
         .map(number => String(Number(number)));
     }
     function getSearchableVehicleText(item) {
