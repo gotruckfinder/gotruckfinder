@@ -2,10 +2,10 @@ const SITE_ORIGIN = "https://gotruckfinder.com";
 
 const STATIC_URLS = [
   "/",
-  "/truck-cranes.html",
-  "/aerial-work-platforms.html",
-  "/sanitation-trucks.html",
-  "/tank-trucks.html",
+  "/truck-cranes",
+  "/aerial-work-platforms",
+  "/sanitation-trucks",
+  "/tank-trucks",
   "/about-us.html",
   "/our-service.html"
 ];
