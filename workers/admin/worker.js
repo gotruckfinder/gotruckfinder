@@ -2379,7 +2379,7 @@ async function handle(request, env) {
               COALESCE(f.sort_order, 0) AS featured_order
        FROM vehicles v
        LEFT JOIN homepage_featured_vehicles f ON f.vehicle_id = v.id
-       WHERE v.is_published = 1 AND v.status = 'available'
+       WHERE v.is_published = 1 AND v.status IN ('available', 'sold')
        ORDER BY v.updated_at DESC, v.id DESC
        LIMIT 500`
     ).all();
@@ -2455,7 +2455,7 @@ async function handle(request, env) {
         focusKeyword: vehicle.focus_keyword || "",
         relatedKeywords: vehicle.related_keywords || "",
         imageAlt: vehicle.image_alt || "",
-        status: "Available",
+        status: String(vehicle.status || "available").toLowerCase() === "sold" ? "Sold" : "Available",
         isFeatured: Boolean(vehicle.is_featured),
         featuredOrder: Number(vehicle.featured_order || 0),
         image: images[0]?.image_url || "",
