@@ -1840,8 +1840,8 @@ const CONTENT_ADMIN_HTML = `<!DOCTYPE html>
 <div class="grid">
 <div class="field"><label for="contentTitle">Title *</label><input id="contentTitle" required maxlength="200"></div>
 <div class="field"><label for="contentSlug">URL Slug *</label><input id="contentSlug" required maxlength="180" placeholder="example-news-title"><div class="muted">Lowercase letters, numbers and hyphens only.</div></div>
-<div class="field wide"><label for="contentSummary">Summary / Introduction</label><textarea id="contentSummary" hidden></textarea><div class="rich-editor-wrap"><div class="rich-editor-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentSummaryEditor','bold')"><b>B</b></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentSummaryEditor','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentSummaryEditor','insertUnorderedList')">• List</button><button type="button" onclick="document.getElementById('contentSummaryImage').click()">Insert Image</button><input id="contentSummaryImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onchange="uploadContentImage(this,'contentSummaryEditor')"></div><div id="contentSummaryEditor" class="rich-editor" contenteditable="true" data-placeholder="Write introduction and insert images..." style="min-height:110px"></div></div></div>
-<div class="field wide" id="bodyField"><label for="contentBody">Article Content</label><textarea id="contentBody" hidden></textarea><div class="rich-editor-wrap"><div class="rich-editor-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentBodyEditor','bold')"><b>B</b></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentBodyEditor','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentBodyEditor','insertUnorderedList')">• List</button><button type="button" onclick="document.getElementById('contentBodyImage').click()">Insert Image</button><input id="contentBodyImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onchange="uploadContentImage(this,'contentBodyEditor')"></div><div id="contentBodyEditor" class="rich-editor" contenteditable="true" data-placeholder="Write the full article and insert images..."></div></div></div>
+<div class="field wide"><label for="contentSummary">Summary / Introduction</label><textarea id="contentSummary" hidden></textarea><div class="rich-editor-wrap"><div class="rich-editor-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentSummaryEditor','bold')"><b>B</b></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentSummaryEditor','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentSummaryEditor','insertUnorderedList')">• List</button><button type="button" onmousedown="event.preventDefault();saveContentSelection('contentSummaryEditor')" onclick="chooseContentImage('contentSummaryEditor','contentSummaryImage')">Insert Image</button><button type="button" onmousedown="event.preventDefault()" onclick="removeContentImage('contentSummaryEditor')">Remove Image</button><input id="contentSummaryImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onchange="uploadContentImage(this,'contentSummaryEditor')"></div><div id="contentSummaryEditor" class="rich-editor" contenteditable="true" data-placeholder="Write introduction and insert images..." style="min-height:110px" onclick="handleContentImageClick(event,'contentSummaryEditor')" onkeyup="saveContentSelection('contentSummaryEditor')" onmouseup="saveContentSelection('contentSummaryEditor')" onkeydown="handleContentImageKeydown(event,'contentSummaryEditor')"></div></div></div>
+<div class="field wide" id="bodyField"><label for="contentBody">Article Content</label><textarea id="contentBody" hidden></textarea><div class="rich-editor-wrap"><div class="rich-editor-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentBodyEditor','bold')"><b>B</b></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentBodyEditor','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="formatContent('contentBodyEditor','insertUnorderedList')">• List</button><button type="button" onmousedown="event.preventDefault();saveContentSelection('contentBodyEditor')" onclick="chooseContentImage('contentBodyEditor','contentBodyImage')">Insert Image</button><button type="button" onmousedown="event.preventDefault()" onclick="removeContentImage('contentBodyEditor')">Remove Image</button><input id="contentBodyImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onchange="uploadContentImage(this,'contentBodyEditor')"></div><div id="contentBodyEditor" class="rich-editor" contenteditable="true" data-placeholder="Write the full article and insert images..." onclick="handleContentImageClick(event,'contentBodyEditor')" onkeyup="saveContentSelection('contentBodyEditor')" onmouseup="saveContentSelection('contentBodyEditor')" onkeydown="handleContentImageKeydown(event,'contentBodyEditor')"></div></div></div>
 <div class="field wide" id="videoUrlField"><label for="contentVideoUrl">Video URL (optional)</label><input id="contentVideoUrl" type="url" placeholder="https://..."></div>
 <div class="field"><label for="contentCover">Cover Image (JPEG, PNG, WebP, AVIF; max 12 MB)</label><input id="contentCover" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small id="autoCoverStatus" style="display:block;margin-top:6px;color:#64748b;">For uploaded videos, a 16:9 cover will be generated automatically. You can still choose your own cover image.</small><div id="autoCoverPreview" style="margin-top:10px;"></div></div>
 <div class="field" id="videoFileField"><label for="contentVideoFile">Upload Video (MP4, WebM, MOV; max 100 MB)</label><input id="contentVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime"></div>
@@ -1853,7 +1853,72 @@ const CONTENT_ADMIN_HTML = `<!DOCTYPE html>
 <script>
 let currentType="news", editingId=null, currentItems=[];
 function formatContent(id,command){const e=$(id);if(e){e.focus();document.execCommand(command,false,null);}}
-async function uploadContentImage(input,editorId){const file=input.files&&input.files[0];if(!file)return;if(file.size>12*1024*1024){alert("Image must be 12 MB or smaller.");input.value="";return;}const editor=$(editorId),button=input.parentElement.querySelector("button:last-of-type");try{button.disabled=true;button.textContent="Uploading...";const fd=new FormData();fd.append("file",file);const result=await api("/api/admin/description-images",{method:"POST",body:fd});editor.focus();document.execCommand("insertImage",false,result.url);input.value="";}catch(e){alert("Image upload failed: "+e.message);}finally{button.disabled=false;button.textContent="Insert Image";}}
+let savedContentRanges = Object.create(null);
+let selectedContentImage = null;
+function saveContentSelection(editorId){
+  const editor=$(editorId),selection=window.getSelection();
+  if(!editor||!selection||!selection.rangeCount)return;
+  const range=selection.getRangeAt(0);
+  if(editor.contains(range.commonAncestorContainer))savedContentRanges[editorId]=range.cloneRange();
+}
+function chooseContentImage(editorId,inputId){
+  saveContentSelection(editorId);
+  $(inputId).click();
+}
+function removeContentImage(editorId){
+  const editor=$(editorId);
+  if(!editor||!selectedContentImage||!editor.contains(selectedContentImage)){
+    alert("Click the image you want to remove first.");
+    return;
+  }
+  selectedContentImage.remove();
+  selectedContentImage=null;
+  editor.focus();
+}
+function handleContentImageClick(event,editorId){
+  const editor=$(editorId);
+  if(selectedContentImage)selectedContentImage.style.outline="";
+  selectedContentImage=event.target&&event.target.tagName==="IMG"&&editor.contains(event.target)?event.target:null;
+  if(selectedContentImage)selectedContentImage.style.outline="2px solid #2563eb";
+  else saveContentSelection(editorId);
+}
+function handleContentImageKeydown(event,editorId){
+  if((event.key==="Delete"||event.key==="Backspace")&&selectedContentImage){
+    const editor=$(editorId);
+    if(editor&&editor.contains(selectedContentImage)){
+      event.preventDefault();
+      selectedContentImage.remove();
+      selectedContentImage=null;
+    }
+  }
+}
+async function uploadContentImage(input,editorId){
+  const file=input.files&&input.files[0];if(!file)return;
+  if(file.size>12*1024*1024){alert("Image must be 12 MB or smaller.");input.value="";return;}
+  const editor=$(editorId),button=input.parentElement.querySelector('button[onclick^="chooseContentImage"]');
+  try{
+    if(button){button.disabled=true;button.textContent="Uploading...";}
+    const fd=new FormData();fd.append("file",file);
+    const result=await api("/api/admin/description-images",{method:"POST",body:fd});
+    editor.focus();
+    let range=savedContentRanges[editorId];
+    if(!range||!editor.contains(range.commonAncestorContainer)){
+      range=document.createRange();range.selectNodeContents(editor);range.collapse(false);
+    }
+    range.deleteContents();
+    const img=document.createElement("img");
+    img.src=result.url;img.alt="";img.style.cssText="display:block;max-width:100%;height:auto;margin:12px 0;cursor:pointer;";
+    range.insertNode(img);
+    const br1=document.createElement("br"),br2=document.createElement("br");
+    img.after(br1,br2);
+    const caret=document.createRange();caret.setStartAfter(br2);caret.collapse(true);
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caret);
+    savedContentRanges[editorId]=caret.cloneRange();
+    selectedContentImage=null;
+    input.value="";
+  }catch(e){alert("Image upload failed: "+e.message);}
+  finally{if(button){button.disabled=false;button.textContent="Insert Image";}}
+}
 function setContentEditor(id,value){$(id).innerHTML=String(value||"");}
 function syncContentEditor(id){$("content"+id).value=$( "content"+id+"Editor").innerHTML;}
 
