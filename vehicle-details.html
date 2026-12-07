@@ -66,6 +66,7 @@ main{
   margin-bottom:25px;
 }
 .crumb a{color:var(--blue)}
+.vehicle-sold-badge{display:inline-flex;align-items:center;justify-content:center;margin:4px 0 4px 14px;padding:8px 16px;border-radius:6px;background:#b42318;color:#fff;font-size:14px;font-weight:800;letter-spacing:1px;white-space:nowrap}
 .vehicle-title-row{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 8px;padding:4px 0;flex-wrap:wrap}
 .vehicle-title-row h1{flex:1 1 420px;min-width:0;min-height:2.6em;max-height:2.6em;margin:0;padding:7px 0;font-size:clamp(32px,4.4vw,48px);line-height:1.3;letter-spacing:.1px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .vehicle-title-row .vehicle-price-art{position:relative;inset:auto;flex:0 1 300px;width:31%;max-width:300px;min-width:200px;aspect-ratio:1792/854;margin:-12px 0 -8px auto;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(20,40,70,.12))}
@@ -669,6 +670,15 @@ if(!vehicle){
   title.textContent = vehicle.title;
   titleRow.appendChild(title);
 
+  const isSoldVehicle = String(vehicle.status || "").toLowerCase() === "sold";
+  if (isSoldVehicle) {
+    const soldBadge = document.createElement("span");
+    soldBadge.className = "vehicle-sold-badge";
+    soldBadge.textContent = "SOLD";
+    soldBadge.setAttribute("aria-label", "This vehicle has been sold");
+    titleRow.appendChild(soldBadge);
+  }
+
   function getDetailPrice(v) {
     const rawMin = v.priceUSD ?? v.price_usd ?? v.priceMinUSD ?? v.price_min_usd;
     const rawMax = v.priceMaxUSD ?? v.price_max_usd;
@@ -931,6 +941,11 @@ if(!vehicle){
       // Keep the category link as a safe fallback for an invalid referrer.
     }
   });
+
+  if (isSoldVehicle) {
+    inquiry.hidden = true;
+    email.hidden = true;
+  }
 
   buttons.append(inquiry, email, back);
 
