@@ -2370,6 +2370,7 @@ async function handle(request, env) {
     await ensureFeaturedTable(publicDb);
     const result = await publicDb.prepare(
       `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url, v.created_at,
+              v.status,
               v.brand, v.model, v.year, v.mileage, v.price, v.location, v.engine, v.horsepower,
               v.crane_brand, v.crane_capacity, v.boom_type, v.boom_length, v.capacity,
               v.specifications, v.engine_specification, v.gearbox_specification,
