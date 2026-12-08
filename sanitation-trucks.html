@@ -523,11 +523,11 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
   }
 
   function render(){
-    const available=inventory.filter(v=>v.category==="Sanitation Trucks"&&v.status==="Available");
+    const available=inventory.filter(v=>v.category==="Sanitation Trucks"&&["Available","Sold"].includes(String(v.status||"").trim()));
     const subtypeFiltered=activeSubtype==="all"?available:available.filter(v=>subtypeOf(v)===activeSubtype);
     const filtered=sortByPriceThenUploadTime(subtypeFiltered.filter(v=>!searchTerm||String(v.title||"").toLowerCase().includes(searchTerm)));
     grid.innerHTML="";
-    count.textContent=filtered.length+" available sanitation truck(s)";
+    count.textContent=filtered.length+" sanitation truck(s) found";
     empty.hidden=filtered.length>0;
     if(filtered.length===0){
       document.getElementById("sanitationEmptyTitle").textContent=activeSubtype==="all"?"Looking for a Used Sanitation Truck?":"Looking for "+activeSubtype+"?";
@@ -551,6 +551,13 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
       body.className="sanitation-card-body";
       const heading=document.createElement("h3");
       heading.textContent=vehicle.title||"Used Sanitation Truck";
+      const isSold=String(vehicle.status||"").trim().toLowerCase()==="sold";
+      if(isSold){
+        const soldBadge=document.createElement("span");
+        soldBadge.textContent="SOLD";
+        soldBadge.style.cssText="display:inline-block;margin-left:8px;padding:3px 7px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1.2;border-radius:3px;vertical-align:middle;";
+        heading.appendChild(soldBadge);
+      }
       const specs=document.createElement("div");
       specs.className="sanitation-card-specs";
       addTextLine(specs,"Type",subtypeOf(vehicle));
@@ -564,14 +571,18 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
       detailsHint.textContent="View Details →";
       body.append(heading,specs,detailsHint);
       link.append(image,body);
-      const actions=document.createElement("div");
-      actions.className="sanitation-card-actions";
-      const inquire=document.createElement("button");
-      inquire.type="button";
-      inquire.textContent="Inquire Now";
-      inquire.addEventListener("click",()=>openVehicleInquiry(vehicle));
-      actions.appendChild(inquire);
-      card.append(link,actions);
+      if(isSold){
+        card.appendChild(link);
+      }else{
+        const actions=document.createElement("div");
+        actions.className="sanitation-card-actions";
+        const inquire=document.createElement("button");
+        inquire.type="button";
+        inquire.textContent="Inquire Now";
+        inquire.addEventListener("click",()=>openVehicleInquiry(vehicle));
+        actions.appendChild(inquire);
+        card.append(link,actions);
+      }
       grid.appendChild(card);
     });
   }
