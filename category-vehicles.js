@@ -26,8 +26,9 @@
   function render(allVehicles) {
     const targetCategory = normalizeCategory(category);
     const vehicles = (Array.isArray(allVehicles) ? allVehicles : []).filter(vehicle => {
+      const status = String(vehicle.status || "").trim().toLowerCase();
       if (normalizeCategory(vehicle.category) !== targetCategory ||
-          String(vehicle.status || "").trim().toLowerCase() !== "available") return false;
+          !["available", "sold"].includes(status)) return false;
       if (!searchTerm) return true;
       let searchableFields = [];
       if (category === "Aerial Work Platforms") {
@@ -103,6 +104,13 @@
       heading.style.fontSize = titleLength > 58 ? "14px" : titleLength > 46 ? "15px" : titleLength > 34 ? "16px" : "18px";
       heading.title = titleText.textContent;
       heading.appendChild(titleText);
+      const isSold = String(vehicle.status || "").trim().toLowerCase() === "sold";
+      if (isSold) {
+        const soldBadge = document.createElement("span");
+        soldBadge.textContent = "SOLD";
+        soldBadge.style.cssText = "display:inline-block;margin-left:8px;padding:3px 7px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1.2;border-radius:3px;vertical-align:middle;";
+        heading.appendChild(soldBadge);
+      }
       body.appendChild(heading);
       if (category === "Aerial Work Platforms") {
         addLine(body, "Brand", vehicle.brand);
@@ -130,17 +138,19 @@
       link.appendChild(body);
       card.appendChild(link);
 
-      const actions = document.createElement("div");
-      actions.className = "vehicle-buttons";
-      const inquiry = document.createElement("button");
-      inquiry.type = "button";
-      inquiry.className = "inquiry-btn";
-      inquiry.textContent = "Inquire Now";
-      inquiry.addEventListener("click", function () {
-        if (typeof window.openInquiry === "function") window.openInquiry(vehicle);
-      });
-      actions.appendChild(inquiry);
-      card.appendChild(actions);
+      if (!isSold) {
+        const actions = document.createElement("div");
+        actions.className = "vehicle-buttons";
+        const inquiry = document.createElement("button");
+        inquiry.type = "button";
+        inquiry.className = "inquiry-btn";
+        inquiry.textContent = "Inquire Now";
+        inquiry.addEventListener("click", function () {
+          if (typeof window.openInquiry === "function") window.openInquiry(vehicle);
+        });
+        actions.appendChild(inquiry);
+        card.appendChild(actions);
+      }
       grid.appendChild(card);
     });
   }
