@@ -1080,6 +1080,13 @@ function renderVehicles(){
     title.style.fontSize=titleLength>58?"14px":titleLength>46?"15px":titleLength>34?"16px":"18px";
     title.title=titleText.textContent;
     title.appendChild(titleText);
+    const isSold = String(v.status || "").trim().toLowerCase() === "sold";
+    if(isSold){
+      const soldBadge=document.createElement("span");
+      soldBadge.textContent="SOLD";
+      soldBadge.style.cssText="display:inline-block;margin-left:8px;padding:3px 7px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1.2;border-radius:3px;vertical-align:middle;";
+      title.appendChild(soldBadge);
+    }
 
     const specs=document.createElement("div");
     specs.className="vehicle-specs";
@@ -1136,22 +1143,20 @@ function renderVehicles(){
       detailsHint
     );
 
-    // Inquiry button
-    const buttons=document.createElement("div");
-    buttons.className="vehicle-buttons";
-
-    const inquiry=document.createElement("button");
-    inquiry.type="button";
-    inquiry.className="inquiry-btn";
-    inquiry.textContent="Inquire Now";
-
-    inquiry.addEventListener("click",()=>{
-      openInquiry(v);
-    });
-
-    buttons.appendChild(inquiry);
-
-    card.append(vehicleLink,buttons);
+    // Sold vehicles remain visible but cannot be inquired about.
+    if(isSold){
+      card.appendChild(vehicleLink);
+    }else{
+      const buttons=document.createElement("div");
+      buttons.className="vehicle-buttons";
+      const inquiry=document.createElement("button");
+      inquiry.type="button";
+      inquiry.className="inquiry-btn";
+      inquiry.textContent="Inquire Now";
+      inquiry.addEventListener("click",()=>openInquiry(v));
+      buttons.appendChild(inquiry);
+      card.append(vehicleLink,buttons);
+    }
     grid.appendChild(card);
 
   });
@@ -1170,7 +1175,7 @@ function renderVehicles(){
 function setInventory(allVehicles){
   vehicles = (Array.isArray(allVehicles) ? allVehicles : []).filter(v =>
     v.category === "Truck Cranes" &&
-    v.status === "Available"
+    ["Available", "Sold"].includes(String(v.status || "").trim())
   );
 
   addOptions(chassisBrandFilter, vehicles.map(getChassisBrand));
