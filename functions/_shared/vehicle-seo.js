@@ -200,7 +200,7 @@ export async function handleVehicleDetailsRequest(context) {
       `SELECT vehicle_code, title, description, description_html_enabled, seo_title, meta_description,
               image_alt, brand, model, category, mileage, price, year
        FROM vehicles
-       WHERE vehicle_code = ? AND is_published = 1 AND status = 'available'
+       WHERE vehicle_code = ? AND is_published = 1 AND status IN ('available', 'sold')
        LIMIT 1`
     ).bind(vehicleCode).first();
     if (vehicle) {
