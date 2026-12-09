@@ -220,17 +220,98 @@
     }));
 
     const render = inventory => {
+      const available = [];
       const seen = new Set();
-      const items = (Array.isArray(inventory) ? inventory : []).filter(item => {
+      (Array.isArray(inventory) ? inventory : []).forEach(item => {
         const id = String(item && item.id || "").trim();
-        const available = String(item && item.status || "").trim().toLowerCase() === "available";
-        if (!id || !available || seen.has(id)) return false;
+        const status = String(item && item.status || "").trim().toLowerCase();
+        if (!id || status !== "available" || seen.has(id)) return;
         seen.add(id);
-        return true;
-      }).slice(0, 20);
+        available.push(item);
+      });
+
+      const path = (window.location.pathname || "/").toLowerCase();
+      const isGuide = path.includes("buying-guide");
+      const pageCategory = path.includes("truck-cranes") ? "truck"
+        : path.includes("aerial-work-platforms") ? "aerial"
+        : path.includes("sanitation-trucks") ? "sanitation"
+        : path.includes("tank-trucks") ? "tank" : "";
+      const categories = ["truck", "aerial", "sanitation", "tank"];
+      const classify = item => {
+        const value = String(item.category || "").toLowerCase();
+        const text = [item.title, item.description, item.model, item.crane, item.brand]
+          .filter(Boolean).join(" ").toLowerCase();
+        if (/truck.?crane|crane truck|mounted crane/.test(value + " " + text)) return "truck";
+        if (/aerial|platform|bucket truck|boom lift/.test(value + " " + text)) return "aerial";
+        if (/sanitation|garbage|refuse|sewage|suction|sweeper|sprinkler/.test(value + " " + text)) return "sanitation";
+        if (/tank truck|tanker|fuel tank|water tank|vacuum tank/.test(value + " " + text)) return "tank";
+        if (value.includes("truck crane")) return "truck";
+        if (value.includes("aerial")) return "aerial";
+        if (value.includes("sanitation")) return "sanitation";
+        if (value.includes("tank")) return "tank";
+        return "other";
+      };
+
+      // A page- and date-specific stable order rotates exposure without changing inventory data.
+      const day = new Date().toISOString().slice(0, 10);
+      const seed = path + "|" + day;
+      const hash = value => {
+        let result = 2166136261;
+        for (let i = 0; i < value.length; i++) {
+          result ^= value.charCodeAt(i);
+          result = Math.imul(result, 16777619);
+        }
+        return result >>> 0;
+      };
+      const shuffled = list => list.slice().sort((a, b) =>
+        hash(seed + "|" + String(a.id)) - hash(seed + "|" + String(b.id))
+      );
+      const pools = {};
+      categories.concat("other").forEach(category => {
+        pools[category] = shuffled(available.filter(item => classify(item) === category));
+      });
+
+      let items = [];
+      if (isGuide) {
+        const preferred = pools.truck.filter(item =>
+          /12\s*(?:t|ton)|14\s*(?:t|ton)|16\s*(?:t|ton)/i.test(
+            [item.ton, item.crane_capacity, item.title, item.description].filter(Boolean).join(" ")
+          )
+        );
+        const truckRest = pools.truck.filter(item => !preferred.includes(item));
+        items = preferred.concat(truckRest).slice(0, 14);
+      } else if (pageCategory) {
+        items = pools[pageCategory].slice(0, 12);
+      }
+
+      const remaining = available.filter(item => !items.includes(item));
+      const remainingPools = {};
+      categories.concat("other").forEach(category => {
+        remainingPools[category] = shuffled(remaining.filter(item => classify(item) === category));
+      });
+
+      // Fill remaining slots round-robin across categories so more stock gets a chance to appear.
+      let turn = categories.indexOf(pageCategory);
+      if (turn < 0) turn = hash(seed) % categories.length;
+      while (items.length < 20) {
+        let added = false;
+        for (let offset = 0; offset < categories.length; offset++) {
+          const category = categories[(turn + offset) % categories.length];
+          if (remainingPools[category].length) {
+            items.push(remainingPools[category].shift());
+            turn = (turn + offset + 1) % categories.length;
+            added = true;
+            break;
+          }
+        }
+        if (!added) {
+          if (remainingPools.other.length) items.push(remainingPools.other.shift());
+          else break;
+        }
+      }
 
       track.replaceChildren();
-      items.forEach(item => {
+      items.slice(0, 20).forEach(item => {
         const card = document.createElement("a");
         card.className = "gtf-relative-product-card";
         card.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
