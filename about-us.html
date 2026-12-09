@@ -889,7 +889,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   links.forEach(function(link){
    var active=link.hash==='#'+id;
    link.classList.toggle('is-active',active);
-   if(active){link.setAttribute('aria-current','location');link.scrollIntoView({block:'nearest',inline:'nearest'});}
+   if(active){link.setAttribute('aria-current','location');var track=nav.querySelector('.section-guide-track');if(track){var left=link.offsetLeft-track.offsetLeft;track.scrollTo({left:left-(track.clientWidth-link.offsetWidth)/2,behavior:'smooth'});}}
    else link.removeAttribute('aria-current');
   });
  }
