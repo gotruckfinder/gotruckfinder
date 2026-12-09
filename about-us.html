@@ -746,6 +746,27 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  .section-guide-track a{min-height:56px;padding:11px 17px;font-size:13px}
 }
 </style>
+<style id="about-relative-products-styles">
+/* Same carousel/card styling as the latest Buying Guide Relative Products */
+.related-vehicles{margin:38px 0 10px;padding-top:24px;border-top:1px solid #e0e8f5}
+.related-vehicles-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.related-vehicles h2{margin:0;color:#063b91;font-size:24px}
+.related-vehicle-controls{display:flex;gap:8px;flex-shrink:0}
+.related-vehicle-control{display:grid;place-items:center;width:38px;height:38px;border:1px solid #cbd9ee;border-radius:50%;background:#fff;color:#0646ad;font-size:23px;line-height:1;cursor:pointer}
+.related-vehicle-control:hover{background:#eaf1fa;border-color:#8baedb}
+.related-vehicle-control:focus-visible{outline:2px solid #0646ad;outline-offset:2px}
+.related-vehicle-grid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:#b7c9e3 #edf3fb}
+.related-vehicle-card{display:flex;flex:0 0 calc((100% - 54px)/4);flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid #e0e8f5;border-radius:10px;background:#fff;color:#092b78;text-decoration:none;scroll-snap-align:start}
+.related-vehicle-card img{display:block;width:100%;height:145px;object-fit:cover;border-radius:7px;background:#edf3fb}
+.related-vehicle-card h3{margin:0;font-size:15px;line-height:1.45;color:#0646ad;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.related-vehicle-card .related-vehicle-status{margin-top:auto;color:#16803c;font-size:12px;font-weight:700}
+.related-vehicle-card .related-vehicle-link{color:#0646ad;font-size:13px;font-weight:700}
+.related-vehicle-card:hover{border-color:#8baedb}
+@media(max-width:900px){.related-vehicle-card{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:600px){.related-vehicles-header{align-items:center}.related-vehicles h2{font-size:21px}.related-vehicle-card{flex-basis:82%}.related-vehicle-card img{height:175px}}
+@media(prefers-reduced-motion:reduce){.related-vehicle-grid{scroll-behavior:auto}}
+</style>
+
 </head>
 <body>
 <header class="site-header">
@@ -881,6 +902,17 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
  </section>
 
+ <section class="related-vehicles ar-container" id="about-relative-products" aria-label="Relative Products" hidden>
+  <div class="related-vehicles-header">
+    <h2>RELATIVE PRODUCTS</h2>
+    <div class="related-vehicle-controls">
+      <button type="button" class="related-vehicle-control" id="aboutRelativePrev" aria-label="Previous relative products">‹</button>
+      <button type="button" class="related-vehicle-control" id="aboutRelativeNext" aria-label="Next relative products">›</button>
+    </div>
+  </div>
+  <div class="related-vehicle-grid" id="aboutRelativeTrack" aria-label="Available vehicle recommendations"></div>
+ </section>
+
  <section class="ar-cta">
   <div class="ar-container">
    <p class="ar-eyebrow">LET’S FIND THE RIGHT VEHICLE FOR YOU</p>
@@ -943,6 +975,64 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 </script>
 
 <script src="/footer.js?v=12" defer></script>
+<script src="/vehicles.js"></script>
+<script src="/public-vehicles.js"></script>
+<script id="about-relative-products-script">
+(function(){
+  var track=document.getElementById("aboutRelativeTrack");
+  var section=document.getElementById("about-relative-products");
+  if(!track||!section)return;
+  function isAvailable(v){return String(v.status||"").trim().toLowerCase()==="available";}
+  function getImage(v){return v.image||(Array.isArray(v.images)?v.images[0]:"");}
+  function render(all){
+    var items=(Array.isArray(all)?all:[]).filter(function(v){
+      return isAvailable(v)&&String(v.id||"").trim();
+    }).slice(0,20);
+    track.replaceChildren();
+    items.forEach(function(item){
+      var card=document.createElement("a");
+      card.className="related-vehicle-card";
+      card.href="/vehicle-details?id="+encodeURIComponent(item.id);
+      var imageUrl=getImage(item);
+      if(imageUrl){
+        var image=document.createElement("img");
+        image.src=imageUrl;
+        image.alt=item.imageAlt||item.title||"Available vehicle";
+        image.loading="lazy";
+        image.onerror=function(){this.style.display="none";};
+        card.appendChild(image);
+      }
+      var name=document.createElement("h3");
+      name.textContent=item.title||"View Vehicle";
+      card.appendChild(name);
+      var status=document.createElement("span");
+      status.className="related-vehicle-status";
+      status.textContent="Available";
+      card.appendChild(status);
+      var link=document.createElement("span");
+      link.className="related-vehicle-link";
+      link.textContent="View Details →";
+      card.appendChild(link);
+      track.appendChild(card);
+    });
+    section.hidden=!items.length;
+  }
+  function step(){
+    var card=track.querySelector(".related-vehicle-card");
+    return card?card.getBoundingClientRect().width+(parseFloat(getComputedStyle(track).columnGap)||18):track.clientWidth;
+  }
+  function move(direction){
+    track.scrollBy({left:direction*step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
+  document.getElementById("aboutRelativePrev").addEventListener("click",function(){move(-1);});
+  document.getElementById("aboutRelativeNext").addEventListener("click",function(){move(1);});
+  render(window.TRUCK_FINDER_VEHICLES||[]);
+  if(window.TRUCK_FINDER_VEHICLES_READY&&typeof window.TRUCK_FINDER_VEHICLES_READY.then==="function"){
+    window.TRUCK_FINDER_VEHICLES_READY.then(render);
+  }
+})();
+</script>
+
 </body>
 </html>
 <style id="about-section-subheadings-20px-bold">
