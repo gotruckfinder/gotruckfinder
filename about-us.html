@@ -634,6 +634,75 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  .about-redesign .ar-crane-grid article{padding-left:13px}
 }
 
+
+/* Refined heading hierarchy and editorial spacing, aligned with Our Services */
+.about-redesign{line-height:1.65}
+.about-redesign .ar-intro{grid-template-columns:1fr;gap:24px;padding-top:76px;padding-bottom:72px}
+.about-redesign .ar-intro-label{display:flex;align-items:baseline;gap:14px;margin:0 0 2px}
+.about-redesign .ar-intro-label span{padding:0;color:#7e9bc2;font-size:16px;font-weight:800;letter-spacing:1px}
+.about-redesign .ar-intro-label small{color:var(--ar-navy);font-size:clamp(30px,3.2vw,38px);font-weight:900;line-height:1.18;letter-spacing:-.8px}
+.about-redesign .ar-intro-body h2{max-width:820px;margin:0 0 14px;font-size:clamp(21px,2.1vw,26px);line-height:1.35;letter-spacing:-.25px}
+.about-redesign .ar-intro-body p{max-width:900px;margin:0 0 12px;font-size:15px;line-height:1.7}
+.about-redesign .ar-intro-lead{font-size:16px!important;line-height:1.7!important}
+.about-redesign .ar-products{padding-top:76px;padding-bottom:78px}
+.about-redesign .ar-products-head{max-width:850px;margin-bottom:30px}
+.about-redesign .ar-products-head .ar-index,
+.about-redesign .ar-section-head .ar-index,
+.about-redesign .ar-guarantee-top .ar-index,
+.about-redesign .ar-why-copy .ar-index{
+ display:block;margin:0 0 22px;color:var(--ar-navy);font-size:clamp(30px,3.25vw,40px);font-weight:900;line-height:1.16;letter-spacing:-.8px
+}
+.about-redesign .ar-products-head h2{margin:0 0 14px;font-size:clamp(21px,2.1vw,26px);line-height:1.35;letter-spacing:-.25px}
+.about-redesign .ar-products-head>p,
+.about-redesign .ar-section-head>p,
+.about-redesign .ar-guarantee-top>p,
+.about-redesign .ar-why-copy>p{font-size:15px;line-height:1.7}
+.about-redesign .ar-products-intro,.about-redesign .ar-new-trucks{gap:30px;padding:22px 25px}
+.about-redesign .ar-products-types{margin-top:12px;margin-bottom:28px}
+.about-redesign .ar-section{padding-top:76px;padding-bottom:80px}
+.about-redesign .ar-section-head{display:block;margin-bottom:30px}
+.about-redesign .ar-section-head .ar-index{margin-bottom:22px}
+.about-redesign .ar-section-head h2,
+.about-redesign .ar-guarantee-top h2,
+.about-redesign .ar-why-copy h2{margin:0 0 14px;font-size:clamp(21px,2.1vw,26px);line-height:1.35;letter-spacing:-.25px}
+.about-redesign .ar-guarantee{padding:76px 0 72px}
+.about-redesign .ar-guarantee-top{max-width:850px;margin-bottom:30px}
+.about-redesign .ar-guarantee-top .ar-index{margin-bottom:22px}
+.about-redesign .ar-guarantee-grid article{min-height:0;padding:22px 24px}
+.about-redesign .ar-guarantee-grid p,
+.about-redesign .ar-offer-card p,
+.about-redesign .ar-crane-grid p,
+.about-redesign .ar-products-types p{line-height:1.65}
+.about-redesign .ar-why{gap:58px;padding-top:82px;padding-bottom:82px}
+.about-redesign .ar-why-copy .ar-index{margin-bottom:22px}
+.about-redesign .ar-why-copy li{padding:12px 0}
+.about-redesign .ar-why-copy li span{line-height:1.65}
+.about-redesign .ar-cta{padding:68px 0 72px}
+.about-redesign .ar-cta>div>p:not(.ar-eyebrow){line-height:1.7}
+@media(max-width:850px){
+ .about-redesign .ar-intro{padding-top:62px;padding-bottom:60px}
+ .about-redesign .ar-why{gap:34px}
+}
+@media(max-width:640px){
+ .about-redesign .ar-intro{gap:17px;padding-top:52px;padding-bottom:50px}
+ .about-redesign .ar-intro-label{gap:10px}
+ .about-redesign .ar-intro-label small{font-size:29px;line-height:1.18}
+ .about-redesign .ar-products{padding-top:54px;padding-bottom:56px}
+ .about-redesign .ar-products-head .ar-index,
+ .about-redesign .ar-section-head .ar-index,
+ .about-redesign .ar-guarantee-top .ar-index,
+ .about-redesign .ar-why-copy .ar-index{margin-bottom:16px;font-size:29px;line-height:1.18;letter-spacing:-.5px}
+ .about-redesign .ar-products-head h2,
+ .about-redesign .ar-section-head h2,
+ .about-redesign .ar-guarantee-top h2,
+ .about-redesign .ar-why-copy h2{font-size:21px;line-height:1.35}
+ .about-redesign .ar-section{padding-top:54px;padding-bottom:56px}
+ .about-redesign .ar-guarantee{padding:54px 0 52px}
+ .about-redesign .ar-guarantee-grid article{padding:19px 17px}
+ .about-redesign .ar-why{padding-top:56px;padding-bottom:56px}
+ .about-redesign .ar-cta{padding:54px 0 58px}
+}
+
 </style>
 
 </head>
@@ -663,7 +732,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
       </div>
     </div>
   </nav>
-  <a class="quote-button" href="index.html#contact" aria-label="GET A QUOTE" title="GET A QUOTE">✉<span class="quote-label">GET A QUOTE</span></a>
+  <a class="quote-button" href="/#contact" aria-label="GET A QUOTE" title="GET A QUOTE">✉<span class="quote-label">GET A QUOTE</span></a>
 </header>
 
 <main class="about-redesign">
@@ -674,7 +743,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
    <p class="ar-eyebrow">ABOUT GOTRUCKFINDER</p>
    <h1>Finding the right truck.<br><span>Building trust across borders.</span></h1>
    <p>We help international buyers source used commercial vehicles from China with practical industry knowledge, clear vehicle information and dependable export coordination.</p>
-   <a class="ar-button" href="index.html#contact">TALK TO OUR TEAM <span>↗</span></a>
+   <a class="ar-button" href="/#contact">TALK TO OUR TEAM <span>↗</span></a>
   </div>
   <div class="ar-hero-caption">INDEPENDENT VEHICLE SOURCING · CHINA</div>
  </section>
@@ -726,7 +795,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  </section>
 <section class="ar-section ar-container" id="what-we-offer">
   <div class="ar-section-head">
-   <div class="ar-index">02 / WHAT CAN WE OFFER?</div>
+   <div class="ar-index">03 / WHAT CAN WE OFFER?</div>
    <h2>Vehicle resources.<br><span>Practical support.</span></h2>
    <p>From identifying suitable vehicles to coordinating export arrangements, we bring the key parts of the sourcing process together.</p>
   </div>
@@ -740,7 +809,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  <section class="ar-guarantee">
   <div class="ar-container">
    <div class="ar-guarantee-top">
-    <div class="ar-index">03 / WHAT GUARANTEES CAN WE PROVIDE?</div>
+    <div class="ar-index">04 / WHAT GUARANTEES CAN WE PROVIDE?</div>
     <h2>Clarity at every step.<br><span>Confidence in every decision.</span></h2>
     <p>Buying a used vehicle requires reliable information. We explain what is known, what has been checked and what needs to be confirmed before a purchase.</p>
    </div>
@@ -757,7 +826,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  <section class="ar-why ar-container" id="why-choose-us">
   <div class="ar-why-image"><img src="https://images.gotruckfinder.com/our-service/overview.png" alt="Special-purpose commercial vehicles in China"><div class="ar-image-note">INDUSTRY KNOWLEDGE<br><strong>BACKED BY EXPERIENCE</strong></div></div>
   <div class="ar-why-copy">
-   <div class="ar-index">04 / WHY CHOOSE GOTRUCKFINDER?</div>
+   <div class="ar-index">05 / WHY CHOOSE GOTRUCKFINDER?</div>
    <h2>Independent by focus.<br><span>Experienced by connection.</span></h2>
    <p>We focus on the needs of international used-vehicle buyers, combining independent sourcing with practical knowledge of China’s special-purpose vehicle industry.</p>
    <ul>
@@ -774,7 +843,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
    <p class="ar-eyebrow">LET’S FIND THE RIGHT VEHICLE FOR YOU</p>
    <h2>Your next vehicle<br>could start with a conversation.</h2>
    <p>Tell us your vehicle requirements and destination. Our team will help you explore practical options from China.</p>
-   <a class="ar-button" href="index.html#contact">CONTACT GOTRUCKFINDER <span>↗</span></a>
+   <a class="ar-button" href="/#contact">CONTACT GOTRUCKFINDER <span>↗</span></a>
   </div>
  </section>
  <p class="ar-footnote ar-container">* Technical experience refers to the experience of the technical support team and does not mean every vehicle has undergone the same inspection.</p>
