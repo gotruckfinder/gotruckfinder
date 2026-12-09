@@ -144,3 +144,154 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);
   else install();
 })();
+
+(() => {
+  "use strict";
+
+  const installRelativeProducts = () => {
+    if (document.getElementById("gtf-relative-products")) return;
+    // Vehicle detail pages already render a category-relevant carousel; it is upgraded separately.
+    if (document.getElementById("vehicleContent")) return;
+
+    const section = document.createElement("section");
+    section.id = "gtf-relative-products";
+    section.className = "gtf-relative-products";
+    section.hidden = true;
+    section.setAttribute("aria-label", "Relative Products");
+    section.innerHTML = `
+      <div class="gtf-relative-products-header">
+        <h2>RELATIVE PRODUCTS</h2>
+        <div class="gtf-relative-products-controls">
+          <button type="button" class="gtf-relative-products-control" data-direction="-1" aria-label="Previous products">‹</button>
+          <button type="button" class="gtf-relative-products-control" data-direction="1" aria-label="Next products">›</button>
+        </div>
+      </div>
+      <div class="gtf-relative-products-track" aria-label="Available vehicle recommendations"></div>
+    `;
+
+    const style = document.createElement("style");
+    style.id = "gtf-relative-products-styles";
+    style.textContent = `
+      .gtf-relative-products{box-sizing:border-box;width:min(1160px,calc(100% - 48px));margin:38px auto 18px;padding:24px 0 8px;border-top:1px solid #e0e8f5;background:transparent}
+      .gtf-relative-products *{box-sizing:border-box}
+      .gtf-relative-products-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+      .gtf-relative-products-header h2{margin:0;color:#063b91;font-size:24px;font-weight:800;letter-spacing:.1px}
+      .gtf-relative-products-controls{display:flex;gap:8px;flex-shrink:0}
+      .gtf-relative-products-control{display:grid;place-items:center;width:38px;height:38px;border:1px solid #cbd9ee;border-radius:50%;background:#fff;color:#0646ad;font-size:23px;line-height:1;cursor:pointer}
+      .gtf-relative-products-control:hover{background:#eaf1fa;border-color:#8baedb}
+      .gtf-relative-products-control:focus-visible{outline:2px solid #0646ad;outline-offset:2px}
+      .gtf-relative-products-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:#b7c9e3 #edf3fb}
+      .gtf-relative-product-card{display:flex;flex:0 0 calc((100% - 54px)/4);flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid #e0e8f5;border-radius:10px;background:#fff;color:#092b78;text-decoration:none;scroll-snap-align:start}
+      .gtf-relative-product-card img{display:block;width:100%;height:145px;object-fit:cover;border-radius:7px;background:#edf3fb}
+      .gtf-relative-product-card h3{margin:0;color:#0646ad;font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+      .gtf-relative-product-status{margin-top:auto;color:#16803c;font-size:12px;font-weight:700}
+      .gtf-relative-product-link{color:#0646ad;font-size:13px;font-weight:700}
+      .gtf-relative-product-card:hover{border-color:#8baedb}
+      @media(max-width:900px){.gtf-relative-product-card{flex-basis:calc((100% - 18px)/2)}}
+      @media(max-width:600px){.gtf-relative-products{width:calc(100% - 36px)}.gtf-relative-products-header h2{font-size:21px}.gtf-relative-product-card{flex-basis:82%}.gtf-relative-product-card img{height:175px}}
+      @media(prefers-reduced-motion:reduce){.gtf-relative-products-track{scroll-behavior:auto}}
+    `;
+    document.head.appendChild(style);
+
+    const faqHeading = Array.from(document.querySelectorAll("h1,h2,h3"))
+      .find(node => /frequently asked questions|questions from international buyers/i.test(node.textContent || ""));
+    const faqSection = faqHeading ? (faqHeading.closest("section") || faqHeading.parentElement) : null;
+    const footer = document.querySelector("footer");
+    const aboutCta = document.querySelector(".ar-cta");
+    const insertionPoint = faqSection || aboutCta || footer;
+    if (insertionPoint && insertionPoint.parentNode) {
+      insertionPoint.parentNode.insertBefore(section, insertionPoint);
+    } else {
+      const main = document.querySelector("main");
+      if (main) main.appendChild(section);
+      else document.body.appendChild(section);
+    }
+
+    const track = section.querySelector(".gtf-relative-products-track");
+    const controls = section.querySelectorAll(".gtf-relative-products-control");
+    const scrollStep = () => {
+      const card = track.querySelector(".gtf-relative-product-card");
+      return card ? card.getBoundingClientRect().width + 18 : track.clientWidth;
+    };
+    controls.forEach(button => button.addEventListener("click", () => {
+      const direction = Number(button.dataset.direction) || 1;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollBy({ left: direction * scrollStep(), behavior: reduced ? "auto" : "smooth" });
+    }));
+
+    const render = inventory => {
+      const seen = new Set();
+      const items = (Array.isArray(inventory) ? inventory : []).filter(item => {
+        const id = String(item && item.id || "").trim();
+        const available = String(item && item.status || "").trim().toLowerCase() === "available";
+        if (!id || !available || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      }).slice(0, 20);
+
+      track.replaceChildren();
+      items.forEach(item => {
+        const card = document.createElement("a");
+        card.className = "gtf-relative-product-card";
+        card.href = "/vehicle-details?id=" + encodeURIComponent(item.id);
+
+        const imageUrl = item.image || (Array.isArray(item.images) ? item.images[0] : "");
+        if (imageUrl) {
+          const image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = item.imageAlt || item.title || "Available commercial vehicle";
+          image.loading = "lazy";
+          image.onerror = function () { this.style.display = "none"; };
+          card.appendChild(image);
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = item.title || "View Vehicle";
+        card.appendChild(title);
+
+        const status = document.createElement("span");
+        status.className = "gtf-relative-product-status";
+        status.textContent = "Available";
+        card.appendChild(status);
+
+        const link = document.createElement("span");
+        link.className = "gtf-relative-product-link";
+        link.textContent = "View Details →";
+        card.appendChild(link);
+
+        track.appendChild(card);
+      });
+      section.hidden = items.length === 0;
+    };
+
+    const loadScript = src => new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = resolve;
+      document.head.appendChild(script);
+    });
+
+    const loadInventory = async () => {
+      if (!Array.isArray(window.TRUCK_FINDER_VEHICLES)) {
+        await loadScript("/vehicles.js");
+      }
+      if (!window.TRUCK_FINDER_VEHICLES_READY) {
+        await loadScript("/public-vehicles.js");
+      }
+      if (window.TRUCK_FINDER_VEHICLES_READY && typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function") {
+        try { return await window.TRUCK_FINDER_VEHICLES_READY; }
+        catch (_) { return window.TRUCK_FINDER_VEHICLES || []; }
+      }
+      return window.TRUCK_FINDER_VEHICLES || [];
+    };
+
+    loadInventory().then(render).catch(() => render(window.TRUCK_FINDER_VEHICLES || []));
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", installRelativeProducts, { once: true });
+  } else {
+    installRelativeProducts();
+  }
+})();
