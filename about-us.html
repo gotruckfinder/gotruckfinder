@@ -705,6 +705,22 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 
 </style>
 
+<style>
+/* Unified horizontal section guide navigation */
+.section-guide-nav{position:sticky;top:0;z-index:900;width:100%;background:rgba(255,255,255,.97);border-top:1px solid #e1e8f2;border-bottom:1px solid #dce6f2;box-shadow:0 5px 16px rgba(9,43,96,.06);backdrop-filter:blur(12px)}
+.section-guide-track{display:flex;align-items:stretch;width:min(1240px,100%);margin:0 auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.section-guide-track::-webkit-scrollbar{display:none}
+.section-guide-track a{position:relative;display:flex;flex:1 0 auto;align-items:center;justify-content:center;min-height:64px;padding:12px 21px;border-right:1px solid #e5ebf3;color:#35465d;font-size:15px;font-weight:750;line-height:1.25;text-align:center;white-space:nowrap;transition:background .18s,color .18s}
+.section-guide-track a:first-child{border-left:1px solid #e5ebf3}
+.section-guide-track a:hover{background:#f4f8fe;color:#0646ad}
+.section-guide-track a.is-active{background:#edf4ff;color:#0646ad}
+.section-guide-track a.is-active:after{position:absolute;right:0;bottom:0;left:0;height:4px;background:#0646ad;content:""}
+.section-guide-target{scroll-margin-top:82px}
+@media(max-width:700px){
+ .section-guide-track{justify-content:flex-start}
+ .section-guide-track a{min-height:56px;padding:11px 17px;font-size:13px}
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -747,8 +763,9 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
   <div class="ar-hero-caption">INDEPENDENT VEHICLE SOURCING · CHINA</div>
  </section>
+ <nav class="section-guide-nav" aria-label="Page sections"><div class="section-guide-track"><a href="#who-we-are" class="is-active" aria-current="location">Who We Are</a><a href="#what-products">What Products</a><a href="#what-we-offer">What We Offer</a><a href="#what-guarantees">Our Guarantees</a><a href="#why-choose-us">Why Choose Us</a></div></nav>
 
- <section class="ar-intro ar-container">
+ <section class="ar-intro ar-container section-guide-target" id="who-we-are">
   <div class="ar-intro-label"><span>01</span><small>WHO WE ARE</small></div>
   <div class="ar-intro-body">
    <h2>A sourcing partner focused on your business needs.</h2>
@@ -766,7 +783,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
  </section>
 
- <section class="ar-products ar-container" id="what-products">
+ <section class="ar-products ar-container section-guide-target" id="what-products">
   <div class="ar-products-head">
    <div class="ar-index">02 / WHAT PRODUCTS DO WE HAVE?</div>
    <h2>A wide range of trucks.<br><span>More ways to meet your needs.</span></h2>
@@ -793,7 +810,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
   <div class="ar-new-trucks"><div><span class="ar-products-kicker">ADDITIONAL SOURCING OPTIONS</span><h3>New Trucks</h3></div><p>In addition to our used-truck business, we can also help customers source new trucks manufactured through our main company in Suizhou City, Hubei Province, China.</p></div>
  </section>
-<section class="ar-section ar-container" id="what-we-offer">
+<section class="ar-section ar-container section-guide-target" id="what-we-offer">
   <div class="ar-section-head">
    <div class="ar-index">03 / WHAT CAN WE OFFER?</div>
    <h2>Vehicle resources.<br><span>Practical support.</span></h2>
@@ -806,7 +823,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
  </section>
 
- <section class="ar-guarantee">
+ <section class="ar-guarantee section-guide-target" id="what-guarantees">
   <div class="ar-container">
    <div class="ar-guarantee-top">
     <div class="ar-index">04 / WHAT GUARANTEES CAN WE PROVIDE?</div>
@@ -823,7 +840,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
  </section>
 
- <section class="ar-why ar-container" id="why-choose-us">
+ <section class="ar-why ar-container section-guide-target" id="why-choose-us">
   <div class="ar-why-image"><img src="https://images.gotruckfinder.com/our-service/overview.png" alt="Special-purpose commercial vehicles in China"><div class="ar-image-note">INDUSTRY KNOWLEDGE<br><strong>BACKED BY EXPERIENCE</strong></div></div>
   <div class="ar-why-copy">
    <div class="ar-index">05 / WHY CHOOSE GOTRUCKFINDER?</div>
@@ -858,6 +875,44 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  document.querySelectorAll(".site-header .nav-dropdown > button").forEach(function(button){
   button.addEventListener("click",function(){const dropdown=button.closest(".nav-dropdown");const open=dropdown.classList.toggle("products-open");button.setAttribute("aria-expanded",String(open));});
  });
+})();
+</script>
+
+
+<script>
+(function(){
+ var nav=document.querySelector('.section-guide-nav');
+ if(!nav)return;
+ var links=Array.from(nav.querySelectorAll('a[href^="#"]'));
+ var targets=links.map(function(link){return document.getElementById(decodeURIComponent(link.hash.slice(1)));}).filter(Boolean);
+ function activate(id){
+  links.forEach(function(link){
+   var active=link.hash==='#'+id;
+   link.classList.toggle('is-active',active);
+   if(active){link.setAttribute('aria-current','location');link.scrollIntoView({block:'nearest',inline:'nearest'});}
+   else link.removeAttribute('aria-current');
+  });
+ }
+ links.forEach(function(link){link.addEventListener('click',function(event){
+  var target=document.getElementById(decodeURIComponent(link.hash.slice(1)));
+  if(!target)return;
+  event.preventDefault();
+  history.replaceState(null,'',link.hash);
+  target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  activate(target.id);
+ });});
+ if('IntersectionObserver' in window){
+  var observer=new IntersectionObserver(function(entries){
+   var visible=entries.filter(function(entry){return entry.isIntersecting;}).sort(function(a,b){return b.intersectionRatio-a.intersectionRatio;});
+   if(visible[0])activate(visible[0].target.id);
+  },{rootMargin:'-18% 0px -68% 0px',threshold:[0,.1,.25,.5]});
+  targets.forEach(function(target){observer.observe(target);});
+ }else{
+  window.addEventListener('scroll',function(){
+   var current=targets.filter(function(target){return target.getBoundingClientRect().top<150;}).pop();
+   if(current)activate(current.id);
+  },{passive:true});
+ }
 })();
 </script>
 
