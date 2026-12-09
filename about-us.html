@@ -1147,89 +1147,97 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 }
 
 
-/* Refined About Us hero: light, compact and image-led */
+/* Restore the original full-width image hero; only reduce its height */
 .about-redesign .ar-hero{
- min-height:0;
+ position:relative;
+ min-height:410px;
  display:flex;
  align-items:center;
  overflow:hidden;
- padding:48px 0;
+ padding:0;
  background:#fff!important;
- color:var(--ar-navy);
+ color:#fff;
 }
 .about-redesign .ar-hero-photo{
- inset:50%  max(24px,calc((100vw - 1160px)/2)) auto auto;
- width:min(43%,500px);
- height:260px;
- transform:translateY(-50%);
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ transform:none;
  overflow:hidden;
 }
 .about-redesign .ar-hero-photo img{
- width:100%;height:100%;object-fit:cover;object-position:center;
- opacity:1;border-radius:4px;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:center 48%;
+ opacity:1;
+ border-radius:0;
 }
-.about-redesign .ar-hero-shade{display:none!important}
+.about-redesign .ar-hero-shade{
+ display:block!important;
+ position:absolute;
+ inset:0;
+ background:linear-gradient(90deg,rgba(5,35,75,.76) 0%,rgba(5,45,95,.55) 52%,rgba(5,45,95,.12) 100%)!important;
+}
 .about-redesign .ar-hero-content{
+ position:relative;
+ z-index:1;
  width:min(1160px,calc(100% - 48px));
  margin:0 auto;
- padding:12px 0;
+ padding:58px 0 62px;
 }
 .about-redesign .ar-hero-content .ar-eyebrow{
- margin:0 0 18px;
- color:var(--ar-blue);
- font-size:clamp(25px,3vw,34px);
+ margin:0 0 17px;
+ color:#fff;
+ font-size:clamp(36px,4.2vw,48px);
  font-weight:900;
- letter-spacing:1.1px;
- line-height:1.15;
+ letter-spacing:1px;
+ line-height:1.12;
 }
 .about-redesign .ar-hero h1{
- max-width:590px;
- margin:0 0 15px;
- color:var(--ar-navy);
- font-size:clamp(25px,2.6vw,34px);
+ max-width:760px;
+ margin:0 0 13px;
+ color:#fff;
+ font-size:clamp(23px,2.5vw,30px);
  font-weight:400;
  line-height:1.35;
- letter-spacing:-.45px;
+ letter-spacing:-.3px;
 }
-.about-redesign .ar-hero h1 span{color:var(--ar-blue)}
+.about-redesign .ar-hero h1 span{color:#d7e9ff}
 .about-redesign .ar-hero-content .ar-hero-tagline{
- max-width:590px;
- margin:0 0 14px;
- color:#344e70;
+ max-width:650px;
+ margin:0 0 12px;
+ color:#fff;
  font-size:17px;
  font-weight:400;
- line-height:1.55;
+ line-height:1.6;
 }
 .about-redesign .ar-hero-content .ar-hero-categories{
- max-width:640px;
+ max-width:760px;
  margin:0;
- color:#60738c;
- font-size:13px;
- font-weight:500;
+ color:#edf5ff;
+ font-size:14px;
+ font-weight:600;
  line-height:1.9;
 }
-.about-redesign .ar-hero-categories i{
- padding:0 5px;color:var(--ar-blue);font-style:normal;font-weight:700;
-}
-.about-redesign .ar-hero-content .ar-button{margin-top:22px;background:var(--ar-blue);color:#fff}
-.about-redesign .ar-hero-content .ar-button:hover{background:#0b5bc9}
+.about-redesign .ar-hero-categories i{padding:0 6px;color:#fff;font-style:normal;font-weight:700}
+.about-redesign .ar-hero-content .ar-button{margin-top:20px;background:#fff;color:var(--ar-blue)}
 .about-redesign .ar-hero-caption{display:none}
 @media(max-width:850px){
- .about-redesign .ar-hero{padding:38px 0}
- .about-redesign .ar-hero-photo{right:24px;width:38%;height:220px}
- .about-redesign .ar-hero-content{width:calc(100% - 48px)}
- .about-redesign .ar-hero-content .ar-hero-categories{max-width:58%}
+ .about-redesign .ar-hero{min-height:370px}
+ .about-redesign .ar-hero-content{width:calc(100% - 48px);padding:48px 0}
+ .about-redesign .ar-hero-photo img{object-position:center}
 }
 @media(max-width:640px){
- .about-redesign .ar-hero{display:flex;flex-direction:column;align-items:stretch;padding:0 0 30px}
- .about-redesign .ar-hero-photo{position:relative;inset:auto;transform:none;width:100%;height:180px;border-radius:0}
- .about-redesign .ar-hero-photo img{border-radius:0}
- .about-redesign .ar-hero-content{width:calc(100% - 40px);padding:26px 0 0}
- .about-redesign .ar-hero-content .ar-eyebrow{font-size:25px;margin-bottom:13px}
- .about-redesign .ar-hero h1{font-size:25px;line-height:1.35;margin-bottom:12px}
+ .about-redesign .ar-hero{min-height:390px}
+ .about-redesign .ar-hero-photo{position:absolute;inset:0;width:100%;height:100%}
+ .about-redesign .ar-hero-content{width:calc(100% - 40px);padding:42px 0}
+ .about-redesign .ar-hero-content .ar-eyebrow{font-size:32px;margin-bottom:14px}
+ .about-redesign .ar-hero h1{font-size:22px;line-height:1.35;margin-bottom:12px}
  .about-redesign .ar-hero-content .ar-hero-tagline{font-size:15px;margin-bottom:10px}
- .about-redesign .ar-hero-content .ar-hero-categories{max-width:none;font-size:12px;line-height:1.8}
- .about-redesign .ar-hero-content .ar-button{margin-top:18px}
+ .about-redesign .ar-hero-content .ar-hero-categories{font-size:12px;line-height:1.8}
+ .about-redesign .ar-hero-content .ar-button{margin-top:17px}
 }
 
 </style>
