@@ -3,43 +3,77 @@
     if (document.getElementById("gtf-social-dock")) return;
     const dock = document.createElement("nav");
     dock.id = "gtf-social-dock";
-    dock.style.setProperty("position", "fixed", "important");
-    dock.style.setProperty("top", "auto", "important");
-    dock.style.setProperty("bottom", "22px", "important");
-    dock.style.setProperty("right", "18px", "important");
-    dock.style.setProperty("left", "auto", "important");
-    dock.style.setProperty("transform", "none", "important");
-    dock.setAttribute("aria-label", "Follow Go Truck Finder");
+    dock.setAttribute("aria-label", "Share and follow Go Truck Finder");
     dock.innerHTML = `
+      <button class="gtf-social-link gtf-share" type="button" aria-label="Share this page" title="Share this page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8 15.8 6.2M8.2 13.2l7.6 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <a class="gtf-social-link gtf-facebook" href="https://www.facebook.com/gotruckfinder/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z"/></svg><span>Facebook</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z"/></svg>
       </a>
       <a class="gtf-social-link gtf-youtube" href="https://www.youtube.com/@gotruckfinder" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span>YouTube</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
       </a>
       <a class="gtf-social-link gtf-tiktok" href="https://www.tiktok.com/@findtruck" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.4v8.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.2 2 1.8 3.6 4.2 3.8v.8z"/></svg><span>TikTok</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.4v8.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.2 2 1.8 3.6 4.2 3.8v.8z"/></svg>
       </a>
       <a class="gtf-social-link gtf-whatsapp" href="https://wa.me/8617362687151" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5zM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21zm5.4-7.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2s-.8.9-.9 1.1-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6s-.7-1.6-1-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.4z"/></svg><span>WhatsApp</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5zM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21zm5.4-7.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2s-.8.9-.9 1.1-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6s-.7-1.6-1-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.4z"/></svg>
       </a>`;
     document.body.appendChild(dock);
+
     const style = document.createElement("style");
     style.id = "gtf-social-dock-styles";
     style.textContent = `
-      #gtf-social-dock{position:fixed!important;right:18px!important;left:auto!important;top:auto!important;bottom:22px!important;transform:none!important;z-index:850;display:flex;flex-direction:column;gap:0;padding:6px;background:#fff;border:1px solid #e3eaf3;border-radius:12px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
+      #gtf-social-dock{position:fixed!important;top:50%!important;right:18px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:850;display:flex;flex-direction:column;gap:8px;padding:9px;background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
       #gtf-social-dock *{box-sizing:border-box}
-      #gtf-social-dock .gtf-social-link{width:92px;min-height:41px;display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:8px;color:#26364b;text-decoration:none;font:600 11px/1.2 Arial,sans-serif;transition:background .18s ease,transform .18s ease}
-      #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:translateX(-3px)}
-      #gtf-social-dock svg{width:21px;height:21px;flex:0 0 21px;fill:currentColor}
+      #gtf-social-dock .gtf-social-link{appearance:none;-webkit-appearance:none;width:48px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid #e3e8ef;border-radius:13px;background:#fff;color:#092b4c;text-decoration:none;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+      #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:scale(1.06);box-shadow:0 3px 10px rgba(9,35,75,.12)}
+      #gtf-social-dock svg{display:block;width:27px;height:27px;flex:0 0 27px;fill:currentColor}
+      #gtf-social-dock .gtf-share{background:#092b4c;color:#fff;border-color:#092b4c}
+      #gtf-social-dock .gtf-share:hover{background:#0646ad}
       #gtf-social-dock .gtf-facebook svg{color:#1877f2}
       #gtf-social-dock .gtf-youtube svg{color:#ff0033}
       #gtf-social-dock .gtf-tiktok svg{color:#111}
-      #gtf-social-dock .gtf-whatsapp svg{color:#25d366}
-      @media(max-width:1100px){#gtf-social-dock{right:8px}#gtf-social-dock .gtf-social-link{width:43px;justify-content:center;padding:8px}#gtf-social-dock .gtf-social-link span{display:none}}
-      @media(max-width:640px){#gtf-social-dock{top:auto!important;right:12px!important;left:auto!important;bottom:14px!important;transform:none!important;flex-direction:row;gap:3px;padding:6px;border-radius:999px;box-shadow:0 3px 16px rgba(9,35,75,.2)}#gtf-social-dock .gtf-social-link{width:39px;min-height:39px;padding:7px;border-radius:50%}#gtf-social-dock .gtf-social-link:hover{transform:translateY(-2px)}}
+      #gtf-social-dock .gtf-whatsapp{background:#20c96b;color:#fff;border-color:#20c96b}
+      #gtf-social-dock .gtf-whatsapp svg{color:#fff}
+      @media(max-width:640px){#gtf-social-dock{top:50%!important;right:8px!important;bottom:auto!important;transform:translateY(-50%)!important;gap:6px;padding:7px;border-radius:16px}#gtf-social-dock .gtf-social-link{width:42px;height:42px;min-height:42px;padding:8px;border-radius:11px}#gtf-social-dock svg{width:24px;height:24px;flex-basis:24px}}
     `;
     document.head.appendChild(style);
+
+    const shareButton = dock.querySelector(".gtf-share");
+    shareButton.addEventListener("click", async () => {
+      const shareData = { title: document.title, text: "Go Truck Finder", url: window.location.href };
+      if (navigator.share) {
+        try { await navigator.share(shareData); }
+        catch (error) { if (error && error.name !== "AbortError") console.error("Share failed:", error); }
+        return;
+      }
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(window.location.href);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = window.location.href;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Clipboard copy unavailable");
+        }
+        shareButton.setAttribute("title", "Link copied");
+        shareButton.setAttribute("aria-label", "Link copied");
+        window.setTimeout(() => {
+          shareButton.setAttribute("title", "Share this page");
+          shareButton.setAttribute("aria-label", "Share this page");
+        }, 1800);
+      } catch (error) {
+        window.prompt("Copy this page link:", window.location.href);
+      }
+    });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installSocialDock);
   else installSocialDock();
