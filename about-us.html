@@ -784,7 +784,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
    <p class="ar-eyebrow">ABOUT GOTRUCKFINDER</p>
    <h1>Finding the right truck.<br><span>Building trust across borders.</span></h1>
    <p class="ar-hero-tagline">Your needs, your satisfaction is all we ask for.</p>
-   <p class="ar-hero-categories">Truck-Mounted Cranes <i>|</i> Truck-Mounted Aerial Work Platforms <i>|</i> Sanitation Trucks <i>|</i> Tank Trucks</p>
+   <p class="ar-hero-categories"><a href="/truck-cranes">Truck-Mounted Cranes</a> <i>|</i> <a href="/aerial-work-platforms">Truck-Mounted Aerial Work Platforms</a> <i>|</i> <a href="/sanitation-trucks">Sanitation Trucks</a> <i>|</i> <a href="/tank-trucks">Tank Trucks</a></p>
    <a class="ar-button" href="/#contact">TALK TO OUR TEAM <span>↗</span></a>
   </div>
   <div class="ar-hero-caption">INDEPENDENT VEHICLE SOURCING · CHINA</div>
@@ -820,10 +820,10 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
    <p>Explore a range of used commercial vehicles, including truck-mounted cranes, truck-mounted aerial work platforms, sanitation trucks and tank trucks.</p>
   </div>
   <div class="ar-products-types">
-   <article><h4>Truck-Mounted Cranes</h4><p>Multiple chassis options, crane brands and lifting capacities for different working requirements.</p></article>
-   <article><h4>Truck-Mounted Aerial Work Platforms</h4><p>Used aerial platforms for a variety of elevated access and maintenance applications.</p></article>
-   <article><h4>Sanitation Trucks</h4><p>Special-purpose vehicles for municipal cleaning and environmental sanitation operations.</p></article>
-   <article><h4>Tank Trucks</h4><p>Tank vehicles for different liquid transport and operational needs.</p></article>
+   <article><a class="ar-category-card-link" href="/truck-cranes"><h4>Truck-Mounted Cranes</h4><p>Multiple chassis options, crane brands and lifting capacities for different working requirements.</p></a></article>
+   <article><a class="ar-category-card-link" href="/aerial-work-platforms"><h4>Truck-Mounted Aerial Work Platforms</h4><p>Used aerial platforms for a variety of elevated access and maintenance applications.</p></a></article>
+   <article><a class="ar-category-card-link" href="/sanitation-trucks"><h4>Sanitation Trucks</h4><p>Special-purpose vehicles for municipal cleaning and environmental sanitation operations.</p></a></article>
+   <article><a class="ar-category-card-link" href="/tank-trucks"><h4>Tank Trucks</h4><p>Tank vehicles for different liquid transport and operational needs.</p></a></article>
   </div>
   <div class="ar-crane-details">
    <div class="ar-crane-heading"><span>TRUCK CRANE SELECTION</span><h3>Choose by chassis, crane brand or lifting capacity.</h3></div>
@@ -1354,6 +1354,32 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 .about-redesign .ar-crane-note{
   color:#586b84!important;
   border-top-color:#d7e2f0!important;
+}
+</style>
+
+<!-- Make About Us product categories link to their respective category pages -->
+<style id="about-category-internal-links">
+.about-redesign .ar-products-types .ar-category-card-link{
+  display:block;
+  height:100%;
+  color:inherit;
+  text-decoration:none;
+}
+.about-redesign .ar-products-types .ar-category-card-link h4{
+  color:var(--ar-navy);
+}
+.about-redesign .ar-products-types .ar-category-card-link:hover h4,
+.about-redesign .ar-products-types .ar-category-card-link:focus-visible h4{
+  color:var(--ar-blue);
+}
+.about-redesign .ar-hero-categories a{
+  color:inherit;
+  text-decoration:none;
+}
+.about-redesign .ar-hero-categories a:hover,
+.about-redesign .ar-hero-categories a:focus-visible{
+  text-decoration:underline;
+  text-underline-offset:4px;
 }
 </style>
 
