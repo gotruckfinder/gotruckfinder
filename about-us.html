@@ -457,6 +457,41 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 .about-page .about-what-copy p{margin:0 0 18px}
 .about-page .about-what-copy p:last-child{margin-bottom:0}
 @media(max-width:760px){.about-page .about-what{grid-template-columns:1fr;gap:24px;padding-top:58px;padding-bottom:58px}}
+
+/* Three concise About Us value sections */
+.about-page .about-feature{padding-top:76px;padding-bottom:76px}
+.about-page .about-feature-heading{max-width:760px;margin:0 auto 30px;text-align:center}
+.about-page .about-feature-heading .about-label{margin:0 0 16px!important;color:var(--tf-blue)!important}
+.about-page .about-feature-heading h2,.about-page .about-why-copy h2{margin:0 0 14px;color:var(--tf-navy);font-size:clamp(25px,3vw,34px);line-height:1.25;letter-spacing:-.5px}
+.about-page .about-feature-heading>p:last-child{margin:0;color:var(--tf-muted);font-size:15px;line-height:1.8}
+.about-page .about-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.about-page .about-feature-card{padding:24px;border:1px solid #dce8f8;border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(9,43,120,.045)}
+.about-page .about-feature-card>span{display:grid;place-items:center;width:34px;height:34px;margin-bottom:16px;border-radius:50%;background:#eaf2ff;color:var(--tf-blue);font-size:12px;font-weight:800}
+.about-page .about-feature-card h3,.about-page .about-guarantee-card h3{margin:0 0 9px;color:var(--tf-navy);font-size:17px;line-height:1.4}
+.about-page .about-feature-card p,.about-page .about-guarantee-card p{margin:0;color:var(--tf-muted);font-size:14px;line-height:1.75}
+.about-page .about-feature-soft{background:#f5f8fd}
+.about-page .about-guarantee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.about-page .about-guarantee-card{display:flex;gap:15px;padding:20px;border:1px solid #dce8f8;border-radius:11px;background:#fff}
+.about-page .about-guarantee-card>span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#eaf2ff;color:var(--tf-blue);font-weight:900}
+.about-page .about-guarantee-note{max-width:850px;margin:20px auto 0;color:#71809a;font-size:12px;line-height:1.65;text-align:center}
+.about-page .about-why{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:54px;align-items:center}
+.about-page .about-why-image{padding:12px;border:1px solid #dce8f8;border-radius:13px;background:#f5f8fd}
+.about-page .about-why-image img{display:block;width:100%;height:330px;object-fit:cover;border-radius:7px}
+.about-page .about-why-copy .about-label{margin:0 0 16px!important;color:var(--tf-blue)!important}
+.about-page .about-why-copy>p:not(.about-label){color:var(--tf-muted);font-size:15px;line-height:1.8}
+.about-page .about-why-copy ul{padding-left:20px;margin:18px 0;color:var(--tf-muted)}
+.about-page .about-why-copy li{padding:0 0 11px;font-size:14px;line-height:1.7}
+.about-page .about-why-copy li strong{color:var(--tf-navy)}
+.about-page .about-why-tagline{margin-top:22px!important;color:var(--tf-blue)!important;font-size:13px!important;font-weight:900;letter-spacing:.4px}
+@media(max-width:760px){
+ .about-page .about-feature{padding-top:54px;padding-bottom:54px}
+ .about-page .about-feature-grid,.about-page .about-guarantee-grid,.about-page .about-why{grid-template-columns:1fr;gap:13px}
+ .about-page .about-feature-heading{margin-bottom:24px}
+ .about-page .about-feature-card{padding:21px}
+ .about-page .about-why{gap:24px}
+ .about-page .about-why-image img{height:230px}
+}
+
 </style>
 </head>
 <body>
@@ -523,53 +558,46 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   <div class="about-stat"><strong>2022</strong><span>Established</span></div>
  </div>
 </section>
-<section class="about-partner">
- <div class="about-wrap about-partner-grid">
-  <div class="about-partner-image"><img src="https://images.gotruckfinder.com/our-service/overview.png" alt="Commercial vehicles and special-purpose trucks in China"></div>
-  <div class="about-partner-copy">
-   <p class="about-label">02 &nbsp; / &nbsp; OUR INDUSTRY CONNECTION</p>
-   <h2>Independent in operation. Connected to industry experience.</h2>
-   <p>Our work is supported by cooperation with established companies and professionals in China's special-purpose vehicle industry, including Chengli Special Automobile Co., Ltd.</p>
-   <p>Chengli's background in special-purpose vehicle manufacturing provides relevant industry context and a broader network of vehicle knowledge. GoTruckFinder, however, operates as an independent brand focused on used commercial vehicle sourcing for international buyers.</p>
-   <div class="about-partner-note"></div>
-  </div>
+<section class="about-feature about-wrap" id="what-we-offer">
+ <div class="about-feature-heading">
+  <p class="about-label">WHAT CAN WE OFFER?</p>
+  <h2>Vehicle resources and support for your business.</h2>
+  <p>From finding the right truck to coordinating its export, we help make sourcing used commercial vehicles from China clearer and more straightforward.</p>
+ </div>
+ <div class="about-feature-grid">
+  <article class="about-feature-card"><span>01</span><h3>A Wide Vehicle Selection</h3><p>Explore truck cranes, aerial work platforms, sanitation trucks, tank trucks and other commercial vehicles to match different operating needs and budgets.</p></article>
+  <article class="about-feature-card"><span>02</span><h3>Professional Vehicle Sourcing</h3><p>We help identify suitable vehicles by considering configuration, brand, application, budget and destination requirements.</p></article>
+  <article class="about-feature-card"><span>03</span><h3>Export Coordination</h3><p>Get practical assistance with export documentation, shipping arrangements and communication throughout the purchasing process.</p></article>
  </div>
 </section>
-<section class="about-work">
- <div class="about-wrap about-work-layout">
-  <div class="about-work-copy">
-   <p class="about-label">03 &nbsp; / &nbsp; WHAT WE DO</p>
-   <h2>From vehicle search<br>to export coordination.</h2>
-   <p class="about-work-intro">A used commercial vehicle purchase involves more than choosing a model. We help buyers understand the available options and coordinate the practical steps that follow.</p>
+<section class="about-feature about-feature-soft" id="our-guarantees">
+ <div class="about-wrap">
+  <div class="about-feature-heading">
+   <p class="about-label">WHAT GUARANTEES CAN WE PROVIDE?</p>
+   <h2>Clear information. Practical support. No empty promises.</h2>
+   <p>Every used vehicle is different. We explain the information and checks available for each vehicle so you can make a better-informed decision.</p>
   </div>
-  <div class="about-work-list">
-   <article class="about-work-item"><small>01 &nbsp; SOURCE</small><h3>Vehicle sourcing</h3><p>Identify suitable trucks based on vehicle type, configuration, brand, budget, operating needs and destination.</p></article>
-   <article class="about-work-item"><small>02 &nbsp; REVIEW</small><h3>Condition information</h3><p>Share real vehicle photos, videos, specifications and available condition details, with technical inspection support where applicable.</p></article>
-   <article class="about-work-item"><small>03 &nbsp; EXPORT</small><h3>Export coordination</h3><p>Assist with export documentation and shipping arrangements, and coordinate independent third-party inspection when requested.</p></article>
+  <div class="about-guarantee-grid">
+   <article class="about-guarantee-card"><span>✓</span><div><h3>Vehicle Information</h3><p>Vehicle photos, videos, specifications and available condition details are shared as clearly as possible.</p></div></article>
+   <article class="about-guarantee-card"><span>✓</span><div><h3>Inspection Support</h3><p>We can help coordinate technical checks or independent third-party inspections when requested.</p></div></article>
+   <article class="about-guarantee-card"><span>✓</span><div><h3>Transparent Communication</h3><p>We communicate relevant vehicle details, process requirements and available options directly.</p></div></article>
+   <article class="about-guarantee-card"><span>✓</span><div><h3>Export & Shipping Support</h3><p>We assist with export documentation and shipping coordination based on the destination and agreed arrangements.</p></div></article>
   </div>
+  <p class="about-guarantee-note">Inspection scope, supporting documents and shipping arrangements are confirmed for each vehicle and order. We do not imply that every vehicle receives an identical inspection or warranty.</p>
  </div>
 </section>
-<section class="about-what about-wrap">
- <div class="about-what-heading">
-  <p class="about-label">WHAT TRUCK FINDER DOES</p>
-  <h2>Helping international buyers source used commercial vehicles from China.</h2>
- </div>
- <div class="about-what-copy">
-  <p>While Chengli focuses on manufacturing new special-purpose vehicles, GoTruckFinder serves customers looking for quality used commercial vehicles.</p>
-  <p>We help buyers find suitable used trucks, truck cranes, aerial work platforms, sanitation trucks, tank trucks and other commercial vehicles from China. Our work includes vehicle sourcing, condition information, clear communication and export support.</p>
- </div>
-</section>
-<section class="about-values about-wrap">
- <div>
-  <p class="about-label">04 &nbsp; / &nbsp; HOW WE WORK</p>
-  <h2>Clear facts.<br>Realistic expectations.<br>Long-term trust.</h2>
- </div>
- <div class="about-values-copy">
-  <p>We understand that buying a used vehicle from another country is a significant decision. That is why we focus on three simple principles: honesty in describing vehicle condition, clarity in communication and responsibility throughout the process.</p>
-  <p>We do not believe in overpromising. We believe in providing real information so customers can make informed decisions. Through our industry connections and access to technical knowledge and vehicle assessment resources, we work to serve buyers with care and professionalism. This does not mean every vehicle has undergone the same inspection; available checks and supporting information are explained clearly for each vehicle.</p>
-  <p>Whether you are purchasing your first truck from China or are an experienced importer, our goal is the same: to be a reliable sourcing partner you can trust.</p>
-  <div class="about-values-list"><span>HONESTY</span><span>CLARITY</span><span>RESPONSIBILITY</span></div>
-  <p style="font-size:12px;color:#89939d;margin-top:25px">* Technical experience refers to the experience of the technical support team and does not mean every vehicle has undergone the same inspection.</p>
+<section class="about-feature about-wrap about-why" id="why-choose-us">
+ <div class="about-why-image"><img src="https://images.gotruckfinder.com/our-service/overview.png" alt="Commercial vehicles and special-purpose trucks in China"></div>
+ <div class="about-why-copy">
+  <p class="about-label">WHY CHOOSE GOTRUCKFINDER?</p>
+  <h2>An independent sourcing partner with industry knowledge.</h2>
+  <p>GoTruckFinder is an independent brand focused on helping international buyers source used commercial vehicles from China.</p>
+  <ul>
+   <li><strong>Independent Sourcing:</strong> Focused on the needs of overseas used-vehicle buyers.</li>
+   <li><strong>20+ Years of Technical Experience:</strong> Supported by a team with extensive special-purpose vehicle production experience.</li>
+   <li><strong>Industry Connections:</strong> Access to established vehicle networks and practical product knowledge in China.</li>
+  </ul>
+  <p class="about-why-tagline">Professional Sourcing · Strict Inspection · Reliable Export</p>
  </div>
 </section>
 <section class="about-cta">
