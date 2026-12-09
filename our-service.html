@@ -115,6 +115,22 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 
 /* Our Services page enhancements */
 .process-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.process-step{display:flex;gap:16px;align-items:flex-start;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.process-step>span{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:#eaf2ff;color:var(--blue);font-weight:900}.process-step h3{margin:0 0 7px;color:var(--deep);font-size:17px}.process-step p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}.faq-list{max-width:900px;margin:0 auto}.faq-list details{padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:11px}.faq-list summary{cursor:pointer;color:var(--deep);font-weight:800;line-height:1.5}.faq-list details p{margin:12px 0 0;color:var(--muted);font-size:15px;line-height:1.7}.stock-point{display:block}@media(max-width:700px){.process-grid{grid-template-columns:1fr}.hero-grid{gap:22px}.hero-image img{min-height:230px!important}.hero-copy{font-size:16px}}
+
+/* Unified horizontal section guide navigation */
+.section-guide-nav{position:sticky;top:0;z-index:900;width:100%;background:rgba(255,255,255,.97);border-top:1px solid #e1e8f2;border-bottom:1px solid #dce6f2;box-shadow:0 5px 16px rgba(9,43,96,.06);backdrop-filter:blur(12px)}
+.section-guide-track{display:flex;align-items:stretch;width:min(1240px,100%);margin:0 auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.section-guide-track::-webkit-scrollbar{display:none}
+.section-guide-track a{position:relative;display:flex;flex:1 0 auto;align-items:center;justify-content:center;min-height:64px;padding:12px 21px;border-right:1px solid #e5ebf3;color:#35465d;font-size:15px;font-weight:750;line-height:1.25;text-align:center;white-space:nowrap;transition:background .18s,color .18s}
+.section-guide-track a:first-child{border-left:1px solid #e5ebf3}
+.section-guide-track a:hover{background:#f4f8fe;color:#0646ad}
+.section-guide-track a.is-active{background:#edf4ff;color:#0646ad}
+.section-guide-track a.is-active:after{position:absolute;right:0;bottom:0;left:0;height:4px;background:#0646ad;content:""}
+.section-guide-target{scroll-margin-top:82px}
+@media(max-width:700px){
+ .section-guide-track{justify-content:flex-start}
+ .section-guide-track a{min-height:56px;padding:11px 17px;font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -157,15 +173,16 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 <a class="cta-link" style="margin-top:22px" href="index.html#contact">TELL US WHAT YOU NEED&nbsp; →</a>
 </div><div class="hero-image"><img src="https://images.gotruckfinder.com/our-service/overview.png" alt="Used commercial vehicles available through GoTruckFinder in China" loading="eager" style="display:block;width:100%;height:100%;min-height:340px;object-fit:cover;border-radius:15px"></div></div>
 </div></section>
+<nav class="section-guide-nav" aria-label="Page sections"><div class="section-guide-track"><a href="#who-we-are" class="is-active" aria-current="location">Who We Are</a><a href="#why-choose-us">Why Choose Us</a><a href="#vehicle-selection">Vehicle Selection</a><a href="#inspection">Vehicle Inspection</a><a href="#service-process">Our Process</a><a href="#export-shipping">Export & Shipping</a><a href="#service-faqs">FAQs</a></div></nav>
 
-<section class="section"><div class="container company-grid">
+<section class="section section-guide-target" id="who-we-are"><div class="container company-grid">
 <div class="company-copy"><span class="eyebrow">WHO WE ARE</span><h2>Your China-Based Used Commercial Vehicle Partner</h2>
 <p>GoTruckFinder helps overseas buyers find and purchase used commercial vehicles from China. We work with vehicle owners, business partners and established sourcing channels to help customers identify suitable vehicles for their needs and budgets.</p>
 <p>Our focus is on real vehicles, clear information and practical support throughout the purchase process. We want buyers to understand what is available, review the vehicle condition and make informed decisions before moving forward.</p></div>
 <div class="company-photo image-slot"><img src="https://images.gotruckfinder.com/our-service/professional-inspection.jpg" alt="Commercial vehicle inspection by an experienced technician" loading="lazy" style="display:block;width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:15px"></div>
 </div></section>
 
-<section class="section alt"><div class="container">
+<section class="section alt section-guide-target" id="why-choose-us"><div class="container">
 <div class="section-heading"><span class="eyebrow">WHY CHOOSE GOTRUCKFINDER</span><h2>Real Vehicles. Practical Experience. Clear Communication.</h2><p>We focus on helping buyers make better-informed decisions when sourcing used commercial vehicles from China.</p></div>
 <div class="proof-grid">
 <article class="proof-card"><div class="proof-content"><h3>Real Vehicles, Not Just Listings</h3><p>We work with actual vehicle resources and aim to provide current photos, videos and vehicle details for the units being discussed.</p></div></article>
@@ -176,14 +193,14 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 <article class="proof-card"><div class="proof-content"><h3>Transparent Communication</h3><p>We explain available vehicle information, inspection findings and the steps involved in a potential purchase.</p></div></article>
 </div></div></section>
 
-<section class="section"><div class="container stock-band">
+<section class="section section-guide-target" id="vehicle-selection"><div class="container stock-band">
 <div class="image-slot"><img src="https://images.gotruckfinder.com/our-service/overview.png" alt="Selection of used commercial vehicles in China" loading="lazy" style="display:block;width:100%;height:100%;min-height:330px;object-fit:cover;border-radius:15px"></div>
 <div class="stock-copy"><span class="eyebrow">VEHICLE SELECTION</span><h2>Hundreds of Vehicles in Stock</h2>
 <p>Explore our main vehicle categories and tell us your preferred model, specifications, budget and destination country. If you are looking for a particular configuration, contact us to discuss sourcing options.</p>
 <div class="stock-points"><a class="stock-point" href="truck-cranes.html">Truck Cranes&nbsp; →</a><a class="stock-point" href="aerial-work-platforms.html">Aerial Work Platforms&nbsp; →</a><a class="stock-point" href="sanitation-trucks.html">Sanitation Trucks&nbsp; →</a><a class="stock-point" href="tank-trucks.html">Tank Trucks&nbsp; →</a></div></div>
 </div></section>
 
-<section class="section alt"><div class="container">
+<section class="section alt section-guide-target" id="inspection"><div class="container">
 <div class="section-heading"><span class="eyebrow">PROFESSIONAL VEHICLE INSPECTION</span><h2>Understand the Vehicle Before You Buy</h2><p>Our technical checks focus on key vehicle systems and the condition of the installed equipment. The scope of inspection and available records can be discussed for each vehicle.</p></div>
 <div class="quality-grid">
 <article class="quality-item"><div class="quality-icon">01</div><h3>Appearance &amp; Structure</h3><p>Body condition, visible damage, signs of repair and structural areas.</p></article>
@@ -196,7 +213,7 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 <p class="commitment-note">Inspection feedback reflects the checks performed and information available for each vehicle. Independent third-party inspection can be coordinated upon request and subject to availability.</p>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section section-guide-target" id="service-process"><div class="container">
 <div class="section-heading"><span class="eyebrow">OUR SERVICE PROCESS</span><h2>From Your Inquiry to Vehicle Delivery</h2><p>We guide you through the main stages of sourcing and exporting a used commercial vehicle from China.</p></div>
 <div class="process-grid">
 <article class="process-step"><span>01</span><div><h3>Inquiry &amp; Requirements</h3><p>Tell us the vehicle type, specifications, budget and destination country.</p></div></article>
@@ -209,14 +226,14 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 <article class="process-step"><span>08</span><div><h3>Arrival Support</h3><p>Provide available shipping updates and document support for the destination process.</p></div></article>
 </div></div></section>
 
-<section class="section alt"><div class="container international-grid">
+<section class="section alt section-guide-target" id="export-shipping"><div class="container international-grid">
 <div class="international-copy"><span class="eyebrow">EXPORT &amp; SHIPPING SUPPORT</span><h2>Support for International Vehicle Buyers</h2>
 <p>Buying a vehicle from another country involves more than choosing the right truck. We help coordinate export-related communication and arrangements based on the vehicle, destination and agreed transaction terms.</p>
 <p>Support may include export documentation, customs declaration coordination, RoRo or container shipping arrangements, bill of lading information and coordination of third-party inspection when requested.</p></div>
 <div class="image-slot"><img src="https://images.gotruckfinder.com/our-service/international-delivery.jpg" alt="Commercial vehicles prepared for export shipping" loading="lazy" style="display:block;width:100%;height:100%;min-height:330px;object-fit:cover;border-radius:15px"></div>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section section-guide-target" id="service-faqs"><div class="container">
 <div class="section-heading"><span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span><h2>Questions from International Buyers</h2></div>
 <div class="faq-list">
 <details><summary>What types of vehicles can I source through GoTruckFinder?</summary><p>Our main categories include truck cranes, aerial work platforms, sanitation trucks and tank trucks. Contact us if you need a specific model or configuration.</p></details>
@@ -247,6 +264,44 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
    button.setAttribute("aria-expanded",String(open));
   });
  });
+})();
+</script>
+
+
+<script>
+(function(){
+ var nav=document.querySelector('.section-guide-nav');
+ if(!nav)return;
+ var links=Array.from(nav.querySelectorAll('a[href^="#"]'));
+ var targets=links.map(function(link){return document.getElementById(decodeURIComponent(link.hash.slice(1)));}).filter(Boolean);
+ function activate(id){
+  links.forEach(function(link){
+   var active=link.hash==='#'+id;
+   link.classList.toggle('is-active',active);
+   if(active){link.setAttribute('aria-current','location');link.scrollIntoView({block:'nearest',inline:'nearest'});}
+   else link.removeAttribute('aria-current');
+  });
+ }
+ links.forEach(function(link){link.addEventListener('click',function(event){
+  var target=document.getElementById(decodeURIComponent(link.hash.slice(1)));
+  if(!target)return;
+  event.preventDefault();
+  history.replaceState(null,'',link.hash);
+  target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  activate(target.id);
+ });});
+ if('IntersectionObserver' in window){
+  var observer=new IntersectionObserver(function(entries){
+   var visible=entries.filter(function(entry){return entry.isIntersecting;}).sort(function(a,b){return b.intersectionRatio-a.intersectionRatio;});
+   if(visible[0])activate(visible[0].target.id);
+  },{rootMargin:'-18% 0px -68% 0px',threshold:[0,.1,.25,.5]});
+  targets.forEach(function(target){observer.observe(target);});
+ }else{
+  window.addEventListener('scroll',function(){
+   var current=targets.filter(function(target){return target.getBoundingClientRect().top<150;}).pop();
+   if(current)activate(current.id);
+  },{passive:true});
+ }
 })();
 </script>
 
