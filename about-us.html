@@ -595,6 +595,45 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
  .about-redesign .ar-cta{padding:62px 0 68px}
  .about-redesign .ar-cta h2{font-size:36px}
 }
+
+/* Product range section */
+.about-redesign .ar-products{padding-top:88px;padding-bottom:90px}
+.about-redesign .ar-products-head{max-width:790px;margin-bottom:38px}
+.about-redesign .ar-products-head .ar-index{margin-bottom:18px;color:var(--ar-navy);font-size:clamp(27px,3.2vw,38px);font-weight:900;line-height:1.12;letter-spacing:-.8px}
+.about-redesign .ar-products-head h2{margin:0 0 16px;color:var(--ar-navy);font-size:clamp(25px,2.7vw,34px);line-height:1.22;letter-spacing:-.7px}
+.about-redesign .ar-products-head h2 span{color:var(--ar-blue)}
+.about-redesign .ar-products-head>p{max-width:690px;margin:0;color:var(--ar-muted);font-size:15px;line-height:1.8}
+.about-redesign .ar-products-intro,.about-redesign .ar-new-trucks{display:grid;grid-template-columns:.85fr 1.15fr;gap:38px;align-items:center;padding:25px 28px;background:#f3f7fc;border-left:4px solid var(--ar-blue)}
+.about-redesign .ar-products-kicker{color:var(--ar-blue);font-size:10px;font-weight:900;letter-spacing:1.6px}
+.about-redesign .ar-products-intro h3,.about-redesign .ar-new-trucks h3{margin:8px 0 0;color:var(--ar-navy);font-size:23px;line-height:1.25}
+.about-redesign .ar-products-intro>p,.about-redesign .ar-new-trucks>p{margin:0;color:var(--ar-muted);font-size:14px;line-height:1.8}
+.about-redesign .ar-products-types{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 34px}
+.about-redesign .ar-products-types article{padding:20px 18px;border:1px solid var(--ar-line);background:#fff}
+.about-redesign .ar-products-types h4{margin:0 0 9px;color:var(--ar-navy);font-size:15px;line-height:1.4}
+.about-redesign .ar-products-types p{margin:0;color:var(--ar-muted);font-size:13px;line-height:1.7}
+.about-redesign .ar-crane-details{padding:28px 30px 24px;background:#092b60;color:#fff}
+.about-redesign .ar-crane-heading>span{color:#a9ccff;font-size:10px;font-weight:900;letter-spacing:1.7px}
+.about-redesign .ar-crane-heading h3{margin:9px 0 22px;color:#fff;font-size:23px;line-height:1.3}
+.about-redesign .ar-crane-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.about-redesign .ar-crane-grid article{padding-left:16px;border-left:1px solid rgba(255,255,255,.25)}
+.about-redesign .ar-crane-grid article>span{color:#a9ccff;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.about-redesign .ar-crane-grid h4{margin:9px 0;color:#fff;font-size:16px}
+.about-redesign .ar-crane-grid p{margin:0;color:#d6e4f6;font-size:13px;line-height:1.8}
+.about-redesign .ar-crane-note{margin:22px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.2);color:#c3d5eb;font-size:11px;line-height:1.7}
+.about-redesign .ar-new-trucks{margin-top:14px;background:#fff;border:1px solid var(--ar-line);border-left:4px solid #7f9fc8}
+@media(max-width:850px){.about-redesign .ar-products-types{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ .about-redesign .ar-products{padding-top:65px;padding-bottom:68px}
+ .about-redesign .ar-products-head .ar-index{font-size:27px;line-height:1.18}
+ .about-redesign .ar-products-intro,.about-redesign .ar-new-trucks{grid-template-columns:1fr;gap:12px;padding:21px}
+ .about-redesign .ar-products-types{grid-template-columns:1fr 1fr;gap:9px}
+ .about-redesign .ar-products-types article{padding:16px 13px}
+ .about-redesign .ar-products-types h4{font-size:14px}
+ .about-redesign .ar-crane-details{padding:23px 19px}
+ .about-redesign .ar-crane-grid{grid-template-columns:1fr;gap:17px}
+ .about-redesign .ar-crane-grid article{padding-left:13px}
+}
+
 </style>
 
 </head>
@@ -658,7 +697,34 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
   </div>
  </section>
 
- <section class="ar-section ar-container" id="what-we-offer">
+ <section class="ar-products ar-container" id="what-products">
+  <div class="ar-products-head">
+   <div class="ar-index">02 / WHAT PRODUCTS DO WE HAVE?</div>
+   <h2>A wide range of trucks.<br><span>More ways to meet your needs.</span></h2>
+   <p>Used special-purpose trucks are our main business. We also provide access to new trucks manufactured through our main company in Suizhou, Hubei Province, China.</p>
+  </div>
+  <div class="ar-products-intro">
+   <div><span class="ar-products-kicker">OUR MAIN BUSINESS</span><h3>Used Special-Purpose Trucks</h3></div>
+   <p>Explore a range of used commercial vehicles, including truck-mounted cranes, truck-mounted aerial work platforms, sanitation trucks and tank trucks.</p>
+  </div>
+  <div class="ar-products-types">
+   <article><h4>Truck-Mounted Cranes</h4><p>Multiple chassis options, crane brands and lifting capacities for different working requirements.</p></article>
+   <article><h4>Truck-Mounted Aerial Work Platforms</h4><p>Used aerial platforms for a variety of elevated access and maintenance applications.</p></article>
+   <article><h4>Sanitation Trucks</h4><p>Special-purpose vehicles for municipal cleaning and environmental sanitation operations.</p></article>
+   <article><h4>Tank Trucks</h4><p>Tank vehicles for different liquid transport and operational needs.</p></article>
+  </div>
+  <div class="ar-crane-details">
+   <div class="ar-crane-heading"><span>TRUCK CRANE SELECTION</span><h3>Choose by chassis, crane brand or lifting capacity.</h3></div>
+   <div class="ar-crane-grid">
+    <article><span>01 / CHASSIS BRANDS</span><h4>Truck Chassis</h4><p>Shacman · Sinotruk · HOWO · ISUZU · FAW · Dongfeng and more.</p></article>
+    <article><span>02 / CRANE BRANDS</span><h4>Crane Brands</h4><p>XCMG · SANY · CLW, as well as selected Chinese domestic brands.</p></article>
+    <article><span>03 / LIFTING CAPACITY</span><h4>Lifting Capacity</h4><p>8 t · 12 t · 14 t · 16 t · 18 t · 30 t and other configurations.</p></article>
+   </div>
+   <p class="ar-crane-note">Vehicle condition, specifications and available inspection information are confirmed individually. Where applicable, operating history and feedback from the previous user can also help buyers assess a vehicle.</p>
+  </div>
+  <div class="ar-new-trucks"><div><span class="ar-products-kicker">ADDITIONAL SOURCING OPTIONS</span><h3>New Trucks</h3></div><p>In addition to our used-truck business, we can also help customers source new trucks manufactured through our main company in Suizhou City, Hubei Province, China.</p></div>
+ </section>
+<section class="ar-section ar-container" id="what-we-offer">
   <div class="ar-section-head">
    <div class="ar-index">02 / WHAT CAN WE OFFER?</div>
    <h2>Vehicle resources.<br><span>Practical support.</span></h2>
