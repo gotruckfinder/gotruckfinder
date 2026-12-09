@@ -41,6 +41,10 @@ footer{padding:26px 20px;text-align:center;background:#063b91;color:#fff;font-si
 .layout article #capacity .guide-photo-grid .guide-photo{width:100%;max-width:none;min-width:0;margin:0}
 .layout article #capacity .guide-photo-grid .guide-photo img{width:100%;height:260px;max-height:260px;object-fit:contain}
 @media(max-width:640px){.layout article #capacity .guide-photo-grid{grid-template-columns:1fr}.layout article #capacity .guide-photo-grid .guide-photo img{height:auto;max-height:360px}}
+.layout article #boom .guide-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:100%;margin:24px 0 30px}
+.layout article #boom .guide-photo-grid>.guide-photo{display:block;width:100%;max-width:none;min-width:0;margin:0}
+.layout article #boom .guide-photo-grid>.guide-photo img{display:block;width:100%;height:260px;max-height:260px;object-fit:contain}
+@media(max-width:640px){.layout article #boom .guide-photo-grid{grid-template-columns:1fr}.layout article #boom .guide-photo-grid>.guide-photo img{height:auto;max-height:360px}}
 .guide-photo-grid .guide-photo{margin:0}
 @media(max-width:640px){.guide-photo-grid{grid-template-columns:1fr}.guide-photo img{max-height:360px}}
 </style>
