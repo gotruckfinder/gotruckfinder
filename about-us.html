@@ -1275,6 +1275,36 @@ footer{background:#062f78;color:#dbe8ff;padding:22px 3%;text-align:center;font-s
 }
 
 
+
+/* Refine About Us hero headline rhythm, tagline hierarchy and brightness */
+.about-redesign .ar-hero h1{
+ line-height:1.65!important;
+}
+.about-redesign .ar-hero-content .ar-hero-tagline{
+ font-size:clamp(26px,2.35vw,31px)!important;
+ font-weight:800!important;
+ line-height:1.5!important;
+}
+.about-redesign .ar-hero-shade{
+ background:linear-gradient(90deg,rgba(18,88,170,.66) 0%,rgba(30,112,198,.50) 52%,rgba(45,135,215,.20) 100%)!important;
+}
+@media(max-width:850px){
+ .about-redesign .ar-hero h1{line-height:1.6!important}
+ .about-redesign .ar-hero-content .ar-hero-tagline{
+  font-size:24px!important;
+  font-weight:800!important;
+  line-height:1.5!important;
+ }
+}
+@media(max-width:640px){
+ .about-redesign .ar-hero h1{line-height:1.55!important}
+ .about-redesign .ar-hero-content .ar-hero-tagline{
+  font-size:22px!important;
+  font-weight:800!important;
+  line-height:1.5!important;
+ }
+}
+
 /* Give all three two-line About Us section headings the requested open rhythm */
 .about-redesign .ar-products-head h2,
 .about-redesign .ar-section-head h2,
