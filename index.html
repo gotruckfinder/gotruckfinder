@@ -471,6 +471,16 @@ nav a:nth-child(6){
 .featured-vehicle-loading,.featured-vehicle-empty{grid-column:1/-1;margin:0;padding:24px;text-align:center;background:#f5f8fd;border-radius:9px;color:#61718a;font-size:14px}
 .how-it-works{background:#f4f8ff;padding-top:50px;padding-bottom:56px}
 .how-heading{margin-bottom:30px}
+.how-service-link{display:block;color:inherit;text-decoration:none;padding:2px 0 0}
+.how-service-link>div{max-width:850px}
+.how-service-link .home-section-kicker{color:#0646ad;font-size:14px;letter-spacing:2px;margin-bottom:10px}
+.how-service-link h2{color:#063b91;font-size:clamp(26px,2.8vw,36px);line-height:1.25;transition:color .18s ease}
+.how-service-link .home-section-intro{max-width:760px}
+.how-service-cta{display:inline-block;margin-top:15px;padding:11px 18px;background:#0646ad;color:#fff;font-size:13px;font-weight:800;letter-spacing:.35px;transition:background .18s ease}
+.how-service-cta>span{padding-left:7px;font-size:17px}
+.how-service-link:hover h2,.how-service-link:focus-visible h2{color:#1672dc}
+.how-service-link:hover .how-service-cta,.how-service-link:focus-visible .how-service-cta{background:#063b91}
+.how-service-link:focus-visible{outline:2px solid #0646ad;outline-offset:5px}
 .how-steps{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
 .how-step{position:relative;padding:4px 25px 8px 22px;border-left:1px solid #cbdcf2}
 .how-step:first-child{border-left:0;padding-left:0}
@@ -670,13 +680,14 @@ nav a:nth-child(6){
 </section>
 
 <section class="how-it-works" id="how-it-works" aria-labelledby="how-it-works-title">
-  <div class="home-section-heading how-heading">
+  <a class="home-section-heading how-heading how-service-link" href="our-service.html" aria-label="Explore GoTruckFinder Our Service">
     <div>
-      <p class="home-section-kicker">A CLEAR PROCESS</p>
-      <h2 id="how-it-works-title">HOW IT WORKS</h2>
-      <p class="home-section-intro">From your first inquiry to vehicle shipment, we help coordinate each step.</p>
+      <p class="home-section-kicker">OUR SERVICE</p>
+      <h2 id="how-it-works-title">Professional Support from Inquiry to Delivery</h2>
+      <p class="home-section-intro">From vehicle selection and inspection to export coordination, we support you at every step.</p>
+      <span class="how-service-cta">EXPLORE OUR SERVICE <span aria-hidden="true">→</span></span>
     </div>
-  </div>
+  </a>
   <div class="how-steps">
     <article class="how-step">
       <span class="how-step-number">01</span>
