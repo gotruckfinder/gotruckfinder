@@ -59,12 +59,10 @@ footer{padding:26px 20px;text-align:center;background:#063b91;color:#fff;font-si
 .guide-product-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 54px)/4);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 14px;scrollbar-width:thin}
 .guide-product-card{min-width:0;overflow:hidden;border:1px solid #e0e8f5;border-radius:11px;background:#fff;scroll-snap-align:start;transition:transform .2s,box-shadow .2s}
 .guide-product-card:hover{transform:translateY(-3px);box-shadow:0 7px 20px rgba(6,59,145,.12)}
-.guide-product-card>a{display:block;height:100%;color:inherit;text-decoration:none}
-.guide-product-card img{display:block;width:100%;height:165px;object-fit:cover;background:#edf3fb}
-.guide-product-card-body{padding:13px 14px 16px}
-.guide-product-card h3{margin:0 0 10px;color:#063b91;font-size:15px;line-height:1.45;min-height:44px}
-.guide-product-meta{color:#586d89;font-size:13px;line-height:1.8}
-.guide-product-price{margin-top:9px;padding-top:9px;border-top:1px solid #edf1f7;color:#0646ad;font-size:14px;font-weight:800}
+.guide-product-card{display:flex;flex-direction:column;padding:10px}
+.guide-product-image{display:block;width:100%;height:165px;object-fit:cover;background:#edf3fb;border-radius:7px}
+.guide-product-view{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:10px;padding:10px 12px;border-radius:7px;background:#edf4ff;color:#0646ad;text-align:center;font-size:14px;font-weight:800;text-decoration:none}
+.guide-product-view:hover{background:#0646ad;color:#fff}
 .guide-products-status{margin:10px 0 0;color:#71809a;font-size:13px}
 @media(max-width:900px){.guide-product-track{grid-auto-columns:calc((100% - 36px)/3)}}
 @media(max-width:640px){.guide-products{padding:22px 15px}.guide-products-head{align-items:flex-start}.guide-products h2{font-size:22px}.guide-product-track{grid-auto-columns:82%;gap:12px}.guide-product-card img{height:190px}}
@@ -117,7 +115,7 @@ footer{padding:26px 20px;text-align:center;background:#063b91;color:#fff;font-si
 
 <section class="guide-products" id="related-truck-cranes" aria-label="Related truck crane products">
   <div class="guide-products-head">
-    <div><h2>Used Truck Cranes for Sale</h2><p class="guide-products-intro">Explore available truck crane models from China. Select a vehicle to view its specifications, photos and export details.</p></div>
+    <div><h2>Relative Products</h2></div>
     <div class="guide-carousel-controls"><button type="button" id="guideCarouselPrev" aria-label="Previous truck cranes">‹</button><button type="button" id="guideCarouselNext" aria-label="Next truck cranes">›</button></div>
   </div>
   <div class="guide-product-track" id="guideTruckCraneTrack" aria-live="polite"></div>
@@ -146,18 +144,13 @@ footer{padding:26px 20px;text-align:center;background:#063b91;color:#fff;font-si
     track.replaceChildren();
     items.forEach(function(v){
       var card=document.createElement("article");card.className="guide-product-card";
-      var link=document.createElement("a");link.href="/vehicle-details?id="+encodeURIComponent(v.id);link.setAttribute("aria-label","View "+(v.title||"truck crane"));
+      var href="/vehicle-details?id="+encodeURIComponent(v.id);
       if(text(v.image)){
-        var img=document.createElement("img");img.src=v.image;img.alt=text(v.imageAlt)||text(v.title)||"Used truck crane";img.loading="lazy";img.onerror=function(){this.style.display="none";};link.appendChild(img);
+        var imgLink=document.createElement("a");imgLink.href=href;imgLink.setAttribute("aria-label","View details for "+(v.title||"truck crane"));
+        var img=document.createElement("img");img.className="guide-product-image";img.src=v.image;img.alt=text(v.imageAlt)||text(v.title)||"Used truck crane";img.loading="lazy";img.onerror=function(){this.style.display="none";};imgLink.appendChild(img);card.appendChild(imgLink);
       }
-      var body=document.createElement("div");body.className="guide-product-card-body";
-      var heading=document.createElement("h3");heading.textContent=text(v.title)||"Used Truck Crane";body.appendChild(heading);
-      var meta=document.createElement("div");meta.className="guide-product-meta";
-      var details=[["Lifting Capacity",v.ton],["Brand",v.brand],["Year",v.year]];
-      details.forEach(function(pair){if(text(pair[1])){var line=document.createElement("div");line.textContent=pair[0]+": "+text(pair[1]);meta.appendChild(line);}});
-      body.appendChild(meta);
-      var price=document.createElement("div");price.className="guide-product-price";price.textContent=text(v.price)||"Contact for Price";body.appendChild(price);
-      link.appendChild(body);card.appendChild(link);track.appendChild(card);
+      var view=document.createElement("a");view.className="guide-product-view";view.href=href;view.textContent="View Details";card.appendChild(view);
+      track.appendChild(card);
     });
     status.textContent=items.length?"Showing "+items.length+" available truck crane"+(items.length===1?"":"s")+".":"No available truck cranes are currently listed. Please contact us for current stock.";
   }
