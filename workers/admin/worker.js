@@ -1400,6 +1400,31 @@ if (vehicleImageInput) {
   );
 }
 
+async function createMobileVehicleThumbnail(file) {
+  try {
+    if (typeof createImageBitmap !== "function") return null;
+    const bitmap = await createImageBitmap(file);
+    try {
+      const scale = Math.min(1, 480 / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return null;
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
+      if (!blob || blob.type !== "image/webp") return null;
+      const baseName = String(file.name || "vehicle-image").replace(/\.[^.]+$/, "");
+      return new File([blob], baseName + "-mobile.webp", { type: "image/webp" });
+    } finally {
+      if (typeof bitmap.close === "function") bitmap.close();
+    }
+  } catch (error) {
+    console.warn("Mobile thumbnail generation unavailable; original image will be used.", error);
+    return null;
+  }
+}
+
 async function saveVehicle(event) {
   event.preventDefault();
 
@@ -1494,9 +1519,19 @@ async function saveVehicle(event) {
     if (imageFiles.length > 0) {
       const imageFormData = new FormData();
 
-      imageFiles.forEach(file => {
-        imageFormData.append("files", file);
-      });
+      imageFiles.forEach(file => imageFormData.append("files", file));
+
+      // Generate compact WebP variants for mobile homepage cards only.
+      const mobileFiles = [];
+      let mobileGenerationSucceeded = true;
+      for (const file of imageFiles) {
+        const mobileFile = await createMobileVehicleThumbnail(file);
+        if (!mobileFile) { mobileGenerationSucceeded = false; break; }
+        mobileFiles.push(mobileFile);
+      }
+      if (mobileGenerationSucceeded && mobileFiles.length === imageFiles.length) {
+        mobileFiles.forEach(file => imageFormData.append("mobile_files", file));
+      }
 
       const uploadResponse = await fetch(
         "/api/vehicles/" + vehicleId + "/images",
@@ -2078,6 +2113,20 @@ async function ensureVehicleColumns(db) {
   }
 }
 
+async function ensureVehicleImageColumns(db) {
+  const info = await db.prepare("PRAGMA table_info(vehicle_images)").all();
+  const existing = new Set((info.results || []).map(column => column.name));
+  if (!existing.has("mobile_image_url")) {
+    try {
+      await db.prepare("ALTER TABLE vehicle_images ADD COLUMN mobile_image_url TEXT NOT NULL DEFAULT ''").run();
+    } catch (error) {
+      const refreshed = await db.prepare("PRAGMA table_info(vehicle_images)").all();
+      const wasAdded = (refreshed.results || []).some(item => item.name === "mobile_image_url");
+      if (!wasAdded) throw error;
+    }
+  }
+}
+
 async function ensureFeaturedTable(db) {
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS homepage_featured_vehicles (
@@ -2367,6 +2416,7 @@ async function handle(request, env) {
     }
 
     await ensureVehicleColumns(publicDb);
+    await ensureVehicleImageColumns(publicDb);
     await ensureFeaturedTable(publicDb);
     const result = await publicDb.prepare(
       `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url, v.created_at,
@@ -2392,7 +2442,7 @@ async function handle(request, env) {
     if (ids.length) {
       const placeholders = ids.map(() => "?").join(",");
       const imagesResult = await publicDb.prepare(
-        `SELECT id, vehicle_id, image_url, is_main, sort_order
+        `SELECT id, vehicle_id, image_url, mobile_image_url, is_main, sort_order
          FROM vehicle_images
          WHERE vehicle_id IN (${placeholders})
          ORDER BY is_main DESC, sort_order ASC, id ASC`
@@ -2460,7 +2510,9 @@ async function handle(request, env) {
         isFeatured: Boolean(vehicle.is_featured),
         featuredOrder: Number(vehicle.featured_order || 0),
         image: images[0]?.image_url || "",
-        images: images.map(item => item.image_url)
+        mobileImage: images[0]?.mobile_image_url || "",
+        images: images.map(item => item.image_url),
+        mobileImages: images.map(item => item.mobile_image_url || "")
       };
     });
 
@@ -2813,6 +2865,7 @@ if (imageId !== null &&
     ).bind(id).first();
 
     if (!vehicle) return json({ error: "Vehicle not found" }, 404);
+    await ensureVehicleImageColumns(db);
     const featuredRecord = await db.prepare(
       "SELECT sort_order FROM homepage_featured_vehicles WHERE vehicle_id = ?"
     ).bind(id).first();
@@ -2982,8 +3035,10 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
         return json({ error: "Image is outside the expected vehicle folder" }, 400);
       }
 
-      // Delete the R2 object first
+      // Delete the original and its optional mobile thumbnail from R2.
       await bucket.delete(imageKey);
+      const mobileImageKey = imageKeyFromUrl(image.mobile_image_url || "", IMAGE_BASE, IMAGE_PREFIX);
+      if (mobileImageKey && mobileImageKey.startsWith(expectedPrefix)) await bucket.delete(mobileImageKey);
 
       // Delete the D1 image record
       await db.prepare(
@@ -3019,6 +3074,9 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
       const files = form.getAll("files").filter(
         file => file && typeof file.arrayBuffer === "function"
       );
+      const mobileFiles = form.getAll("mobile_files").filter(
+        file => file && typeof file.arrayBuffer === "function"
+      );
 
       if (!files.length || files.length > MAX_FILES) {
         return json({ error: "Upload between 1 and 20 images" }, 400);
@@ -3034,6 +3092,15 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
         }
       }
 
+      if (mobileFiles.length && mobileFiles.length !== files.length) {
+        return json({ error: "Mobile thumbnails must match the uploaded image count" }, 400);
+      }
+      for (const mobileFile of mobileFiles) {
+        if (mobileFile.type !== "image/webp" || mobileFile.size <= 0 || mobileFile.size > 3 * 1024 * 1024) {
+          return json({ error: "Mobile thumbnails must be WebP images up to 3 MB" }, 400);
+        }
+      }
+
       const existing = await db.prepare(
         "SELECT COUNT(*) AS total FROM vehicle_images WHERE vehicle_id = ?"
       ).bind(id).first();
@@ -3043,40 +3110,38 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
       const uploadedRows = [];
 
       try {
-        for (const file of files) {
+        for (let index = 0; index < files.length; index++) {
+          const file = files[index];
           const extension = IMAGE_TYPES[file.type];
-          const key =
-            `${IMAGE_PREFIX}${vehicle.vehicle_code}/${crypto.randomUUID()}.${extension}`;
+          const key = `${IMAGE_PREFIX}${vehicle.vehicle_code}/${crypto.randomUUID()}.${extension}`;
+          await bucket.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+          uploadedKeys.push(key);
 
+          let mobileImageUrl = "";
+          const mobileFile = mobileFiles[index];
+          if (mobileFile) {
+            const mobileKey = `${IMAGE_PREFIX}${vehicle.vehicle_code}/${crypto.randomUUID()}-mobile.webp`;
+            await bucket.put(mobileKey, await mobileFile.arrayBuffer(), { httpMetadata: { contentType: "image/webp" } });
+            uploadedKeys.push(mobileKey);
+            mobileImageUrl = makeImageUrl(mobileKey, IMAGE_BASE);
+          }
 
+          const imageUrl = makeImageUrl(key, IMAGE_BASE);
+          const result = await db.prepare(
+            `INSERT INTO vehicle_images
+             (vehicle_id, image_url, mobile_image_url, is_main, sort_order)
+             VALUES (?, ?, ?, ?, ?)`
+          ).bind(id, imageUrl, mobileImageUrl, order === 0 ? 1 : 0, order).run();
 
-          await bucket.put(key, await file.arrayBuffer(), {
-  httpMetadata: { contentType: file.type }
-});
-
-uploadedKeys.push(key);
-
-const result = await db.prepare(
-  `INSERT INTO vehicle_images
-   (vehicle_id, image_url, is_main, sort_order)
-   VALUES (?, ?, ?, ?)`
-).bind(
-  id,
-  makeImageUrl(key, IMAGE_BASE),
-  order === 0 ? 1 : 0,
-  order
-).run();
-
-uploadedRows.push({
-  id: result.meta.last_row_id,
-  image_url: makeImageUrl(key, IMAGE_BASE),
-  file_name: file.name,
-  is_main: order === 0,
-  sort_order: order
-});
-
-order++;
-
+          uploadedRows.push({
+            id: result.meta.last_row_id,
+            image_url: imageUrl,
+            mobile_image_url: mobileImageUrl,
+            file_name: file.name,
+            is_main: order === 0,
+            sort_order: order
+          });
+          order++;
         }
       } catch (error) {
         for (const row of uploadedRows) {
@@ -3178,7 +3243,7 @@ order++;
     // Delete vehicle and its images
     if (method === "DELETE") {
       const images = await db.prepare(
-        "SELECT image_url FROM vehicle_images WHERE vehicle_id = ?"
+        "SELECT image_url, mobile_image_url FROM vehicle_images WHERE vehicle_id = ?"
       ).bind(id).all();
 
       await db.batch([
@@ -3192,9 +3257,9 @@ order++;
         const expectedVehiclePrefix =
           `${IMAGE_PREFIX}${vehicle.vehicle_code}/`;
 
-        if (key && key.startsWith(expectedVehiclePrefix)) {
-          await bucket.delete(key);
-        }
+        if (key && key.startsWith(expectedVehiclePrefix)) await bucket.delete(key);
+        const mobileKey = imageKeyFromUrl(image.mobile_image_url || "", IMAGE_BASE, IMAGE_PREFIX);
+        if (mobileKey && mobileKey.startsWith(expectedVehiclePrefix)) await bucket.delete(mobileKey);
       }
 
       return json({ success: true, deleted_id: id });
@@ -3261,6 +3326,8 @@ order++;
 
       const key = imageKeyFromUrl(image.image_url, IMAGE_BASE, IMAGE_PREFIX);
       if (key) await bucket.delete(key);
+      const mobileKey = imageKeyFromUrl(image.mobile_image_url || "", IMAGE_BASE, IMAGE_PREFIX);
+      if (mobileKey) await bucket.delete(mobileKey);
 
       if (image.is_main) {
         const next = await db.prepare(
