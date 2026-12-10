@@ -1401,27 +1401,56 @@ if (vehicleImageInput) {
 }
 
 async function createMobileVehicleThumbnail(file) {
+  let bitmap = null;
+  let objectUrl = "";
   try {
-    if (typeof createImageBitmap !== "function") return null;
-    const bitmap = await createImageBitmap(file);
-    try {
-      const scale = Math.min(1, 480 / bitmap.width);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const context = canvas.getContext("2d");
-      if (!context) return null;
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
-      if (!blob || blob.type !== "image/webp") return null;
-      const baseName = String(file.name || "vehicle-image").replace(/\.[^.]+$/, "");
-      return new File([blob], baseName + "-mobile.webp", { type: "image/webp" });
-    } finally {
-      if (typeof bitmap.close === "function") bitmap.close();
+    let source = null;
+    let sourceWidth = 0;
+    let sourceHeight = 0;
+
+    if (typeof createImageBitmap === "function") {
+      try {
+        bitmap = await createImageBitmap(file);
+        source = bitmap;
+        sourceWidth = bitmap.width;
+        sourceHeight = bitmap.height;
+      } catch (error) {
+        console.warn("ImageBitmap decoding failed; trying image-element fallback.", error);
+      }
     }
+
+    if (!source) {
+      objectUrl = URL.createObjectURL(file);
+      const image = await new Promise((resolve, reject) => {
+        const element = new Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error("The selected image could not be decoded"));
+        element.src = objectUrl;
+      });
+      source = image;
+      sourceWidth = image.naturalWidth;
+      sourceHeight = image.naturalHeight;
+    }
+
+    if (!sourceWidth || !sourceHeight) return null;
+    const scale = Math.min(1, 480 / sourceWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+    canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
+    if (!blob || blob.type !== "image/webp") return null;
+    const baseName = String(file.name || "vehicle-image").replace(/\.[^.]+$/, "");
+    return new File([blob], baseName + "-mobile.webp", { type: "image/webp" });
   } catch (error) {
-    console.warn("Mobile thumbnail generation unavailable; original image will be used.", error);
+    console.warn("Mobile thumbnail generation failed; original image will be used for this image.", error);
     return null;
+  } finally {
+    if (bitmap && typeof bitmap.close === "function") bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
   }
 }
 
@@ -1521,17 +1550,26 @@ async function saveVehicle(event) {
 
       imageFiles.forEach(file => imageFormData.append("files", file));
 
-      // Generate compact WebP variants for mobile homepage cards only.
+      // Generate compact WebP variants independently so one failed image
+      // does not prevent the other images from receiving mobile thumbnails.
       const mobileFiles = [];
-      let mobileGenerationSucceeded = true;
-      for (const file of imageFiles) {
-        const mobileFile = await createMobileVehicleThumbnail(file);
-        if (!mobileFile) { mobileGenerationSucceeded = false; break; }
-        mobileFiles.push(mobileFile);
+      const mobileFileIndexes = [];
+      let mobileThumbnailFailureCount = 0;
+      for (let index = 0; index < imageFiles.length; index++) {
+        const mobileFile = await createMobileVehicleThumbnail(imageFiles[index]);
+        if (mobileFile) {
+          mobileFiles.push(mobileFile);
+          mobileFileIndexes.push(index);
+        } else {
+          mobileThumbnailFailureCount++;
+        }
       }
-      if (mobileGenerationSucceeded && mobileFiles.length === imageFiles.length) {
+      if (mobileFiles.length) {
         mobileFiles.forEach(file => imageFormData.append("mobile_files", file));
+        imageFormData.append("mobile_file_indexes", JSON.stringify(mobileFileIndexes));
       }
+      window.vehicleMobileThumbnailFailureCount = mobileThumbnailFailureCount;
+      window.vehicleMobileThumbnailImageCount = imageFiles.length;
 
       const uploadResponse = await fetch(
         "/api/vehicles/" + vehicleId + "/images",
@@ -3077,9 +3115,33 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
       const mobileFiles = form.getAll("mobile_files").filter(
         file => file && typeof file.arrayBuffer === "function"
       );
+      const mobileIndexesValue = form.get("mobile_file_indexes");
+      const mobileFileByIndex = new Map();
 
       if (!files.length || files.length > MAX_FILES) {
         return json({ error: "Upload between 1 and 20 images" }, 400);
+      }
+
+      if (mobileFiles.length) {
+        let mobileIndexes = null;
+        if (typeof mobileIndexesValue === "string" && mobileIndexesValue) {
+          try {
+            mobileIndexes = JSON.parse(mobileIndexesValue);
+          } catch {
+            return json({ error: "Invalid mobile thumbnail index list" }, 400);
+          }
+        } else if (mobileFiles.length === files.length) {
+          // Backward compatibility with the original all-or-nothing uploader.
+          mobileIndexes = files.map((_, index) => index);
+        }
+
+        if (!Array.isArray(mobileIndexes) ||
+            mobileIndexes.length !== mobileFiles.length ||
+            mobileIndexes.some(index => !Number.isInteger(index) || index < 0 || index >= files.length) ||
+            new Set(mobileIndexes).size !== mobileIndexes.length) {
+          return json({ error: "Mobile thumbnails must map to valid uploaded image indexes" }, 400);
+        }
+        mobileIndexes.forEach((index, position) => mobileFileByIndex.set(index, mobileFiles[position]));
       }
 
       for (const file of files) {
@@ -3118,7 +3180,7 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
           uploadedKeys.push(key);
 
           let mobileImageUrl = "";
-          const mobileFile = mobileFiles[index];
+          const mobileFile = mobileFileByIndex.get(index);
           if (mobileFile) {
             const mobileKey = `${IMAGE_PREFIX}${vehicle.vehicle_code}/${crypto.randomUUID()}-mobile.webp`;
             await bucket.put(mobileKey, await mobileFile.arrayBuffer(), { httpMetadata: { contentType: "image/webp" } });
