@@ -1065,6 +1065,16 @@ function renderVehicles(){
     );
 
     // Vehicle image
+    const picture=document.createElement("picture");
+    picture.style.display="block";
+    const mobileImage=String(v.mobileImage||"").trim();
+    if(mobileImage){
+      const source=document.createElement("source");
+      source.media="(max-width:700px)";
+      source.type="image/webp";
+      source.srcset=mobileImage;
+      picture.appendChild(source);
+    }
     const image=document.createElement("img");
     image.className="vehicle-image";
     image.src=v.image || "";
@@ -1074,6 +1084,7 @@ function renderVehicles(){
     image.onerror=function(){
       this.style.display="none";
     };
+    picture.appendChild(image);
 
     // Vehicle information
     const info=document.createElement("div");
