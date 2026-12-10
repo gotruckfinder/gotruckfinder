@@ -22,6 +22,24 @@
       </a>`;
     document.body.appendChild(dock);
 
+    const applySocialDockPosition = () => {
+      if (window.matchMedia("(max-width: 700px)").matches) {
+        dock.style.setProperty("position", "fixed", "important");
+        dock.style.setProperty("top", "auto", "important");
+        dock.style.setProperty("right", "auto", "important");
+        dock.style.setProperty("bottom", "24px", "important");
+        dock.style.setProperty("left", "12px", "important");
+        dock.style.setProperty("transform", "none", "important");
+        dock.style.setProperty("z-index", "9999", "important");
+      } else {
+        ["position", "top", "right", "bottom", "left", "transform", "z-index"]
+          .forEach(property => dock.style.removeProperty(property));
+      }
+    };
+    applySocialDockPosition();
+    window.addEventListener("resize", applySocialDockPosition, { passive: true });
+    window.addEventListener("orientationchange", applySocialDockPosition, { passive: true });
+
     const style = document.createElement("style");
     style.id = "gtf-social-dock-styles";
     style.textContent = `
@@ -51,7 +69,7 @@
 
     const shareButton = dock.querySelector(".gtf-share");
     shareButton.addEventListener("click", async () => {
-      if (window.matchMedia("(max-width: 640px)").matches) {
+      if (window.matchMedia("(max-width: 700px)").matches) {
         const expanded = dock.dataset.expanded === "true";
         dock.dataset.expanded = expanded ? "false" : "true";
         shareButton.setAttribute("aria-expanded", expanded ? "false" : "true");
