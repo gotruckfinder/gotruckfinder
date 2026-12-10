@@ -88,12 +88,23 @@
       link.className = "category-vehicle-link";
       link.href = "vehicle-details.html?id=" + encodeURIComponent(vehicle.id);
       if (vehicle.image) {
+        const picture = document.createElement("picture");
+        picture.style.display = "block";
+        const mobileImage = String(vehicle.mobileImage || "").trim();
+        if (mobileImage) {
+          const source = document.createElement("source");
+          source.media = "(max-width: 700px)";
+          source.type = "image/webp";
+          source.srcset = mobileImage;
+          picture.appendChild(source);
+        }
         const image = document.createElement("img");
         image.src = vehicle.image;
         image.alt = vehicle.imageAlt || vehicle.title || category;
         image.loading = "lazy";
         image.onerror = function () { this.style.display = "none"; };
-        link.appendChild(image);
+        picture.appendChild(image);
+        link.appendChild(picture);
       }
       const body = document.createElement("div");
       body.className = "category-vehicle-body";
