@@ -43,7 +43,7 @@
     const style = document.createElement("style");
     style.id = "gtf-social-dock-styles";
     style.textContent = `
-      #gtf-social-dock{position:fixed!important;top:50%!important;right:18px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:850;display:flex;flex-direction:column;gap:8px;padding:9px;background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
+      #gtf-social-dock{position:fixed!important;top:50%!important;right:18px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:850;display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
       #gtf-social-dock *{box-sizing:border-box}
       #gtf-social-dock .gtf-social-link{appearance:none;-webkit-appearance:none;width:48px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid #e3e8ef;border-radius:13px;background:#fff;color:#092b4c;text-decoration:none;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
       #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:scale(1.06);box-shadow:0 3px 10px rgba(9,35,75,.12)}
@@ -56,7 +56,7 @@
       #gtf-social-dock .gtf-whatsapp{background:#20c96b;color:#fff;border-color:#20c96b}
       #gtf-social-dock .gtf-whatsapp svg{color:#fff}
       @media(max-width:700px){
-        #gtf-social-dock{top:auto!important;right:auto!important;left:12px!important;bottom:24px!important;transform:none!important;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+        #gtf-social-dock{top:auto!important;right:auto!important;left:12px!important;bottom:24px!important;transform:none!important;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:0!important;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:transparent;border:0;border-radius:0;box-shadow:none}
         #gtf-social-dock .gtf-social-link{width:42px;height:42px;min-height:42px;padding:8px;border-radius:11px}
         #gtf-social-dock .gtf-social-link:not(.gtf-share){display:none}
         #gtf-social-dock .gtf-share{width:46px;height:46px;min-height:46px;border-radius:50%;box-shadow:0 3px 12px rgba(9,35,75,.22)}
