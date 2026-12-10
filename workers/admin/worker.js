@@ -3157,9 +3157,6 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
         }
       }
 
-      if (mobileFiles.length && mobileFiles.length !== files.length) {
-        return json({ error: "Mobile thumbnails must match the uploaded image count" }, 400);
-      }
       for (const mobileFile of mobileFiles) {
         if (mobileFile.type !== "image/webp" || mobileFile.size <= 0 || mobileFile.size > 3 * 1024 * 1024) {
           return json({ error: "Mobile thumbnails must be WebP images up to 3 MB" }, 400);
