@@ -5,7 +5,7 @@
     dock.id = "gtf-social-dock";
     dock.setAttribute("aria-label", "Share and follow Go Truck Finder");
     dock.innerHTML = `
-      <button class="gtf-social-link gtf-share" type="button" aria-label="Share this page" title="Share this page">
+      <button class="gtf-social-link gtf-share" type="button" aria-label="Open social links" title="Open social links" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8 15.8 6.2M8.2 13.2l7.6 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
       <a class="gtf-social-link gtf-facebook" href="https://www.facebook.com/gotruckfinder/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
@@ -37,12 +37,28 @@
       #gtf-social-dock .gtf-tiktok svg{color:#111}
       #gtf-social-dock .gtf-whatsapp{background:#20c96b;color:#fff;border-color:#20c96b}
       #gtf-social-dock .gtf-whatsapp svg{color:#fff}
-      @media(max-width:640px){#gtf-social-dock{top:50%!important;right:8px!important;bottom:auto!important;transform:translateY(-50%)!important;gap:6px;padding:7px;border-radius:16px}#gtf-social-dock .gtf-social-link{width:42px;height:42px;min-height:42px;padding:8px;border-radius:11px}#gtf-social-dock svg{width:24px;height:24px;flex-basis:24px}}
+      @media(max-width:640px){
+        #gtf-social-dock{top:auto!important;right:12px!important;left:auto!important;bottom:110px!important;transform:none!important;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+        #gtf-social-dock .gtf-social-link{width:42px;height:42px;min-height:42px;padding:8px;border-radius:11px}
+        #gtf-social-dock .gtf-social-link:not(.gtf-share){display:none}
+        #gtf-social-dock .gtf-share{width:46px;height:46px;min-height:46px;border-radius:50%;box-shadow:0 3px 12px rgba(9,35,75,.22)}
+        #gtf-social-dock[data-expanded="true"]{padding:7px;background:#fff;border:1px solid #e3eaf3;border-radius:16px;box-shadow:0 5px 22px rgba(9,35,75,.16)}
+        #gtf-social-dock[data-expanded="true"] .gtf-social-link:not(.gtf-share){display:flex}
+        #gtf-social-dock svg{width:24px;height:24px;flex-basis:24px}
+      }
     `;
     document.head.appendChild(style);
 
     const shareButton = dock.querySelector(".gtf-share");
     shareButton.addEventListener("click", async () => {
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        const expanded = dock.dataset.expanded === "true";
+        dock.dataset.expanded = expanded ? "false" : "true";
+        shareButton.setAttribute("aria-expanded", expanded ? "false" : "true");
+        shareButton.setAttribute("aria-label", expanded ? "Open social links" : "Close social links");
+        shareButton.setAttribute("title", expanded ? "Open social links" : "Close social links");
+        return;
+      }
       const shareData = { title: document.title, text: "Go Truck Finder", url: window.location.href };
       if (navigator.share) {
         try { await navigator.share(shareData); }
