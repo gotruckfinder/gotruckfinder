@@ -450,6 +450,7 @@ nav a:nth-child(6){
 .featured-vehicle-card>a{display:flex;flex-direction:column;color:inherit;text-decoration:none}
 .featured-vehicle-card>a.featured-vehicle-main{height:auto;min-height:0;flex:1 0 auto}
 .featured-vehicle-card>.featured-vehicle-actions{position:relative;z-index:1;flex:0 0 auto;display:block;visibility:visible}
+.featured-vehicle-main picture{display:block;width:100%}
 .featured-vehicle-image{display:block;width:100%;height:190px;object-fit:cover;background:#edf2f8}
 .featured-vehicle-image-placeholder{height:190px;display:grid;place-items:center;background:#edf2f8;color:#71829b;font-size:13px}
 .featured-vehicle-body{display:flex;flex:1;flex-direction:column;padding:18px 18px 0}
@@ -1011,6 +1012,7 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
     grid.innerHTML=available.map(function(v){
       const title=v.title||v.id||"Available Vehicle";
       const image=v.image||(Array.isArray(v.images)?v.images[0]:"");
+      const mobileImage=v.mobileImage||(Array.isArray(v.mobileImages)?v.mobileImages[0]:"");
       const category=String(v.category||"").trim().toLowerCase();
       const brand=String(v.brand||v.chassis||"").trim();
       const model=String(v.model||"").trim();
@@ -1063,7 +1065,7 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
       const detailsUrl='vehicle-details.html?id='+encodeURIComponent(v.id||"");
       return '<article class="featured-vehicle-card">'+
         '<a class="featured-vehicle-main" href="'+detailsUrl+'">'+
-        (image?'<img class="featured-vehicle-image" src="'+esc(image)+'" alt="'+esc(title)+'" loading="lazy">':'<div class="featured-vehicle-image-placeholder">Vehicle image unavailable</div>')+
+        (image?'<picture>'+(mobileImage?'<source media="(max-width:700px)" type="image/webp" srcset="'+esc(mobileImage)+'">':'')+'<img class="featured-vehicle-image" src="'+esc(image)+'" alt="'+esc(title)+'" loading="lazy"></picture>':'<div class="featured-vehicle-image-placeholder">Vehicle image unavailable</div>')+
         '<div class="featured-vehicle-body"><p class="featured-vehicle-category">'+esc(v.category||"Commercial Vehicle")+'</p><h3>'+esc(title)+'</h3><div class="featured-vehicle-facts">'+(facts||'<p>Specifications available on request</p>')+'</div><div class="featured-vehicle-price-row"><span class="featured-vehicle-price-label">Price</span><strong class="featured-vehicle-price">'+esc(priceOf(v))+'</strong></div><div class="featured-vehicle-details">View Details →</div></div></a>'+
         '<div class="featured-vehicle-actions"><a class="featured-vehicle-inquiry" href="#contact">Inquire Now</a></div></article>';
     }).join("");
