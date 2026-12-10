@@ -37,8 +37,8 @@
       #gtf-social-dock .gtf-tiktok svg{color:#111}
       #gtf-social-dock .gtf-whatsapp{background:#20c96b;color:#fff;border-color:#20c96b}
       #gtf-social-dock .gtf-whatsapp svg{color:#fff}
-      @media(max-width:640px){
-        #gtf-social-dock{top:auto!important;right:12px!important;left:auto!important;bottom:110px!important;transform:none!important;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+      @media(max-width:700px){
+        #gtf-social-dock{top:auto!important;right:12px!important;left:auto!important;bottom:24px!important;transform:none!important;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
         #gtf-social-dock .gtf-social-link{width:42px;height:42px;min-height:42px;padding:8px;border-radius:11px}
         #gtf-social-dock .gtf-social-link:not(.gtf-share){display:none}
         #gtf-social-dock .gtf-share{width:46px;height:46px;min-height:46px;border-radius:50%;box-shadow:0 3px 12px rgba(9,35,75,.22)}
