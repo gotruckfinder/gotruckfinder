@@ -27,7 +27,7 @@
         dock.style.setProperty("position", "fixed", "important");
         dock.style.setProperty("top", "auto", "important");
         dock.style.setProperty("right", "auto", "important");
-        dock.style.setProperty("bottom", "24px", "important");
+        dock.style.setProperty("bottom", "16px", "important");
         dock.style.setProperty("left", "12px", "important");
         dock.style.setProperty("transform", "none", "important");
         dock.style.setProperty("z-index", "9999", "important");
@@ -56,7 +56,7 @@
       #gtf-social-dock .gtf-whatsapp{background:#20c96b;color:#fff;border-color:#20c96b}
       #gtf-social-dock .gtf-whatsapp svg{color:#fff}
       @media(max-width:700px){
-        #gtf-social-dock{top:auto!important;right:auto!important;left:12px!important;bottom:24px!important;transform:none!important;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:0!important;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:transparent;border:0;border-radius:0;box-shadow:none}
+        #gtf-social-dock{top:auto!important;right:auto!important;left:12px!important;bottom:16px!important;transform:none!important;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:0!important;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:transparent;border:0;border-radius:0;box-shadow:none}
         #gtf-social-dock .gtf-social-link{width:42px;height:42px;min-height:42px;padding:8px;border-radius:11px}
         #gtf-social-dock .gtf-social-link:not(.gtf-share){display:none}
         #gtf-social-dock .gtf-share{width:46px;height:46px;min-height:46px;border-radius:50%;box-shadow:0 3px 12px rgba(9,35,75,.22)}
