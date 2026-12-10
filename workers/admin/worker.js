@@ -1555,7 +1555,6 @@ async function saveVehicle(event) {
       // does not prevent the other images from receiving mobile thumbnails.
       const mobileFiles = [];
       const mobileFileIndexes = [];
-      let mobileThumbnailFailureCount = 0;
       for (let index = 0; index < imageFiles.length; index++) {
         const mobileFile = await createMobileVehicleThumbnail(imageFiles[index]);
         if (mobileFile) {
