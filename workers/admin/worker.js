@@ -1463,6 +1463,7 @@ async function saveVehicle(event) {
   const videoInput = document.getElementById("vehicleVideoInput");
 
   const isEditing = editingVehicleId !== null;
+  let mobileThumbnailFailureCount = 0;
 
   submitButton.disabled = true;
   submitButton.textContent = "Saving...";
@@ -1568,8 +1569,7 @@ async function saveVehicle(event) {
         mobileFiles.forEach(file => imageFormData.append("mobile_files", file));
         imageFormData.append("mobile_file_indexes", JSON.stringify(mobileFileIndexes));
       }
-      window.vehicleMobileThumbnailFailureCount = mobileThumbnailFailureCount;
-      window.vehicleMobileThumbnailImageCount = imageFiles.length;
+      // Keep the failure count local to this save operation for a clear result message.
 
       const uploadResponse = await fetch(
         "/api/vehicles/" + vehicleId + "/images",
@@ -1622,7 +1622,10 @@ async function saveVehicle(event) {
 
     hideVehicleForm();
 
-    alert("Vehicle and images saved successfully!");
+    const uploadMessage = mobileThumbnailFailureCount > 0
+      ? "Vehicle and images saved. " + mobileThumbnailFailureCount + " of " + imageFiles.length + " mobile WebP thumbnails could not be generated; those images will use their originals on mobile."
+      : "Vehicle and images saved successfully, including mobile WebP thumbnails."; 
+    alert(uploadMessage);
 
     resetFilters();
 
