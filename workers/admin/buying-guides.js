@@ -37,7 +37,13 @@ function sanitizePreviewHtml(input){
     if(child.nodeType===Node.COMMENT_NODE){child.remove();continue}
     if(child.nodeType!==Node.ELEMENT_NODE)continue;
     const tag=child.tagName.toLowerCase();
-    if(!allowed.has(tag)){child.remove();continue}
+    if(["script","style","iframe","object","embed","form","svg","math","template"].includes(tag)){child.remove();continue}
+    if(!allowed.has(tag)){
+      clean(child);
+      while(child.firstChild)child.parentNode.insertBefore(child.firstChild,child);
+      child.remove();
+      continue;
+    }
     for(const attr of Array.from(child.attributes)){
       const name=attr.name.toLowerCase(),value=attr.value.trim();let keep=false;
       if(tag==="a"&&name==="href"){
