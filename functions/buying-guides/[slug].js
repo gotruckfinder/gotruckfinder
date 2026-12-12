@@ -14,7 +14,7 @@ async function safeArticleHtml(value) {
   ]);
   const safeUrl = (raw, kind) => {
     const candidate = String(raw || "").trim();
-    if (!candidate || /[\\u0000-\\u0020]/.test(candidate)) return "";
+    if (!candidate || /[\u0000-\u0020]/.test(candidate)) return "";
     if (kind === "src") {
       try {
         const url = new URL(candidate);
@@ -56,7 +56,7 @@ async function safeArticleHtml(value) {
         } else if ((tag === "img" || tag === "a" || tag === "th" || tag === "td") &&
                    (attr === "alt" || attr === "title")) {
           keep = true;
-        } else if (["width","height","colspan","rowspan"].includes(attr) && /^\\d{1,4}$/.test(value)) {
+        } else if (["width","height","colspan","rowspan"].includes(attr) && /^\d{1,4}$/.test(value)) {
           keep = true;
         }
         if (!keep) element.removeAttribute(name);
