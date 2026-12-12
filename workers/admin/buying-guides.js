@@ -45,11 +45,11 @@ async function removeGuide(id){const x=items.find(v=>v.id===id);if(!x||!confirm(
 function previewGuide(){const html=sourceMode?$("sourceEditor").value:$("bodyEditor").innerHTML;const title=$("title").value;const w=window.open("","_blank");if(!w)return;w.document.write("<!doctype html><meta charset=utf-8><title>"+esc(title)+"</title><main style='max-width:900px;margin:40px auto;font:17px/1.7 Arial'>"+html+"</main>");w.document.close()}
 function previewItem(id){const x=items.find(v=>v.id===id);if(x)window.open("/buying-guides/"+encodeURIComponent(x.slug)+"/?preview=1","_blank")}
 load();
-</script></body></html>;
+</script></body></html>`;
 
 /** Creates only the independent Buying Guides table; existing content tables are untouched. */
 export async function ensureBuyingGuidesTable(db) {
-  await db.prepare(\`
+  await db.prepare(`
     CREATE TABLE IF NOT EXISTS buying_guides (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
@@ -67,5 +67,5 @@ export async function ensureBuyingGuidesTable(db) {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       published_at TEXT
     )
-  \`).run();
+  `).run();
 }
