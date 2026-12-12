@@ -2639,7 +2639,8 @@ async function handle(request, env) {
   const bucket = env.BUCKET;
   await ensureVehicleColumns(db);
   await ensureFeaturedTable(db);
-  await ensureContentTable(db);\n  await ensureBuyingGuidesTable(db);
+  await ensureContentTable(db);
+  await ensureBuyingGuidesTable(db);
 
   // Buying Guides media uploads are isolated under buying-guides/.
   if (path === "/api/admin/buying-guides/images" && method === "POST") {
@@ -2662,7 +2663,7 @@ async function handle(request, env) {
     const result = await db.prepare("INSERT INTO buying_guides (title,slug,summary,body,cover_url,status,seo_title,meta_description,focus_keyword,related_keywords,image_alt,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CASE WHEN ? = 'published' THEN CURRENT_TIMESTAMP ELSE NULL END)").bind(title,slug,String(data.summary||""),String(data.body||""),String(data.cover_url||""),status,String(data.seo_title||""),String(data.meta_description||""),String(data.focus_keyword||""),String(data.related_keywords||""),String(data.image_alt||""),status).run();
     return json({ success:true, id:result.meta.last_row_id }, 201);
   }
-  const buyingGuideMatch = path.match(/^\\/api\\/admin\\/buying-guides\\/(\\d+)$/);
+  const buyingGuideMatch = path.match(/^\/api\/admin\/buying-guides\/(\d+)$/);
   if (buyingGuideMatch) {
     const id = validId(buyingGuideMatch[1]); if (!id) return json({ error:"Invalid buying guide ID" },400);
     const current = await db.prepare("SELECT * FROM buying_guides WHERE id = ?").bind(id).first(); if (!current) return json({ error:"Buying guide not found" },404);
@@ -2679,7 +2680,7 @@ async function handle(request, env) {
       return json({success:true,id});
     }
     if (method === "DELETE") {
-      const urls = [current.cover_url,current.body].join(" "); const matches = urls.match(/https:\\/\\/images\\.gotruckfinder\\.com\\/buying-guides\\/[^\\s"'<>)]*/g) || [];
+      const urls = [current.cover_url,current.body].join(" "); const matches = urls.match(/https:\/\/images\.gotruckfinder\.com\/buying-guides\/[^\\s"'<>)]*/g) || [];
       for (const value of new Set(matches)) { const key = imageKeyFromUrl(value, IMAGE_BASE, "buying-guides/"); if (key) await bucket.delete(key); }
       await db.prepare("DELETE FROM buying_guides WHERE id=?").bind(id).run(); return json({success:true,deleted_id:id});
     }
