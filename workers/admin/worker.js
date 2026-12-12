@@ -3473,6 +3473,9 @@ export default {
       const message = String(error?.message || "");
 
       if (message.includes("UNIQUE constraint failed")) {
+        if (message.includes("buying_guides.slug")) {
+          return json({ error: "This Buying Guide URL slug is already in use" }, 409);
+        }
         const contentSlugConflict = message.includes("site_content.content_type") || message.includes("site_content.slug");
         return json({ error: contentSlugConflict ? "This content URL slug is already in use" : "Vehicle code already exists" }, 409);
       }
