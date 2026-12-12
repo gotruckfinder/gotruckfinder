@@ -2382,20 +2382,6 @@ async function handle(request, env) {
     }
   });
 }
-  // Public Buying Guides API: published records only; separate from site_content.
-  if (path === "/api/public/buying-guides" || path.startsWith("/api/public/buying-guides/")) {
-    if (method !== "GET") return json({ error: "Method not allowed" }, 405);
-    if (!env.DB) return json({ error: "Database unavailable" }, 503);
-    await ensureBuyingGuidesTable(env.DB);
-    const slug = path.split("/").filter(Boolean)[3] || "";
-    if (slug) {
-      const item = await env.DB.prepare("SELECT title, slug, summary, body, cover_url, seo_title, meta_description, focus_keyword, related_keywords, image_alt, published_at, created_at, updated_at FROM buying_guides WHERE slug = ? AND status = 'published'").bind(slug).first();
-      return item ? json({ item }) : json({ error: "Buying guide not found" }, 404);
-    }
-    const result = await env.DB.prepare("SELECT title, slug, summary, cover_url, seo_title, meta_description, image_alt, published_at, created_at, updated_at FROM buying_guides WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC, id DESC LIMIT 200").all();
-    return json({ items: result.results || [] });
-  }
-
   // Public, read-only NEWS and VIDEO feeds.
   if (path === "/api/public/news" || path === "/api/public/videos") {
     const origin = request.headers.get("Origin") || "";
