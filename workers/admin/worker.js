@@ -2640,7 +2640,7 @@ async function handle(request, env) {
   await ensureVehicleColumns(db);
   await ensureFeaturedTable(db);
   await ensureContentTable(db);
-  await ensureBuyingGuidesTable(db);
+  if (path === "/api/admin/buying-guides" || path.startsWith("/api/admin/buying-guides/")) await ensureBuyingGuidesTable(db);
 
   // Buying Guides media uploads are isolated under buying-guides/.
   if (path === "/api/admin/buying-guides/images" && method === "POST") {
@@ -2680,7 +2680,7 @@ async function handle(request, env) {
       return json({success:true,id});
     }
     if (method === "DELETE") {
-      const urls = [current.cover_url,current.body].join(" "); const matches = urls.match(/https:\/\/images\.gotruckfinder\.com\/buying-guides\/[^\\s"'<>)]*/g) || [];
+      const urls = [current.cover_url,current.body].join(" "); const matches = urls.match(/https?:\/\/[^\s"'<>)]*/g) || [];
       for (const value of new Set(matches)) { const key = imageKeyFromUrl(value, IMAGE_BASE, "buying-guides/"); if (key) await bucket.delete(key); }
       await db.prepare("DELETE FROM buying_guides WHERE id=?").bind(id).run(); return json({success:true,deleted_id:id});
     }
