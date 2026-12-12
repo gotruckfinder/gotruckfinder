@@ -85,8 +85,15 @@ export async function onRequest(context) {
   const title = item.seo_title || item.title;
   const description = item.meta_description || item.summary || "";
   const canonical = SITE_ORIGIN + "/buying-guides/" + encodeURIComponent(item.slug) + "/";
-  const cover = item.cover_url
-    ? '<img class="cover" src="' + escapeHtml(item.cover_url) + '" alt="' + escapeHtml(item.image_alt || item.title) + '">'
+  let safeCoverUrl = "";
+  if (item.cover_url) {
+    try {
+      const coverUrl = new URL(String(item.cover_url).trim());
+      if (coverUrl.protocol === "https:" && coverUrl.hostname === "images.gotruckfinder.com") safeCoverUrl = coverUrl.href;
+    } catch {}
+  }
+  const cover = safeCoverUrl
+    ? '<img class="cover" src="' + escapeHtml(safeCoverUrl) + '" alt="' + escapeHtml(item.image_alt || item.title) + '">'
     : "";
   const body = safeArticleHtml(item.body);
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -94,7 +101,7 @@ export async function onRequest(context) {
     '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
     '<meta property="og:type" content="article"><meta property="og:title" content="' + escapeHtml(title) + '">' +
     '<meta property="og:description" content="' + escapeHtml(description) + '">' +
-    (item.cover_url ? '<meta property="og:image" content="' + escapeHtml(item.cover_url) + '">' : "") +
+    (safeCoverUrl ? '<meta property="og:image" content="' + escapeHtml(safeCoverUrl) + '">' : "") +
     '<style>*{box-sizing:border-box}body{margin:0;color:#26364a;font:16px/1.75 Arial,sans-serif;background:#fff}.site-header{background:#0646ad;color:#fff;padding:18px max(20px,calc((100% - 1180px)/2));font-weight:bold}.site-header a{color:#fff;text-decoration:none}.wrap{max-width:1000px;margin:42px auto;padding:0 22px}.crumb{color:#64748b;font-size:14px;margin-bottom:18px}.crumb a{color:#0646ad}.article h1{font-size:36px;line-height:1.2;color:#17365f;margin:0 0 18px}.intro{font-size:18px;color:#52657d;margin-bottom:26px}.cover{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:24px auto;border-radius:8px}.article-content{overflow-wrap:anywhere}.article-content img{max-width:100%;height:auto}.article-content table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}.article-content th,.article-content td{border:1px solid #d8e0ea;padding:9px 12px;text-align:left}.article-content a{color:#0646ad;font-weight:600}@media(max-width:650px){.wrap{margin:26px auto;padding:0 16px}.article h1{font-size:28px}}</style></head><body>' +
     '<header class="site-header"><a href="/">GO TRUCK FINDER</a></header><main class="wrap"><div class="crumb"><a href="/">Home</a> / <a href="/our-service.html">Our Service</a> / Buying Guides</div>' +
     '<article class="article"><h1>' + escapeHtml(item.title) + '</h1>' +
