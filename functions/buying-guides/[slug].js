@@ -19,7 +19,8 @@ function safeArticleHtml(value) {
     if (kind === "src") {
       try {
         const url = new URL(value);
-        return url.protocol === "https:" && url.hostname === "images.gotruckfinder.com" ? url.href : "";
+        return url.protocol === "https:" && url.hostname === "images.gotruckfinder.com" &&
+          url.pathname.startsWith("/buying-guides/") && !url.search && !url.hash ? url.href : "";
       } catch { return ""; }
     }
     if (value.startsWith("/") && !value.startsWith("//")) return value;
@@ -89,7 +90,8 @@ export async function onRequest(context) {
   if (item.cover_url) {
     try {
       const coverUrl = new URL(String(item.cover_url).trim());
-      if (coverUrl.protocol === "https:" && coverUrl.hostname === "images.gotruckfinder.com") safeCoverUrl = coverUrl.href;
+      if (coverUrl.protocol === "https:" && coverUrl.hostname === "images.gotruckfinder.com" &&
+          coverUrl.pathname.startsWith("/buying-guides/") && !coverUrl.search && !coverUrl.hash) safeCoverUrl = coverUrl.href;
     } catch {}
   }
   const cover = safeCoverUrl
