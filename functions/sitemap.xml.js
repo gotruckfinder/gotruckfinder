@@ -7,7 +7,8 @@ const STATIC_URLS = [
   "/sanitation-trucks",
   "/tank-trucks",
   "/about-us.html",
-  "/our-service.html"
+  "/our-service.html",
+  "/second-hand-truck-mounted-crane-buying-guide"
 ];
 
 function xmlEscape(value) {
@@ -30,6 +31,7 @@ export async function onRequest(context) {
 
   let vehicles;
   let videos;
+  let buyingGuides = [];
   try {
     if (!context.env?.DB) {
       throw new Error("Pages D1 binding DB is unavailable");
@@ -54,6 +56,15 @@ export async function onRequest(context) {
 
     vehicles = vehicleResult.results || [];
     videos = videoResult.results || [];
+    // Buying Guides is independent: its absence must not break the sitemap.
+    try {
+      const guideResult = await context.env.DB.prepare(
+        "SELECT slug FROM buying_guides WHERE status = 'published' ORDER BY published_at DESC, created_at DESC LIMIT 500"
+      ).all();
+      buyingGuides = guideResult.results || [];
+    } catch (guideError) {
+      console.warn("Buying Guides sitemap lookup skipped:", guideError);
+    }
   } catch (error) {
     console.error("Sitemap content lookup failed:", error);
     return new Response("Unable to generate sitemap at this time.", {
@@ -87,6 +98,13 @@ export async function onRequest(context) {
       seen.add(url);
       urls.push(url);
     }
+  }
+
+  for (const guide of buyingGuides) {
+    const slug = String(guide?.slug || "").trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+    const url = SITE_ORIGIN + "/buying-guides/" + encodeURIComponent(slug) + "/";
+    if (!seen.has(url)) { seen.add(url); urls.push(url); }
   }
 
   const body = [
