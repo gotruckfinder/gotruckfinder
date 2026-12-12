@@ -2663,7 +2663,13 @@ async function handle(request, env) {
       return json({ error: "One or more fields exceed their limits or the cover image URL is not an approved Buying Guides image" }, 400);
     }
     const status = data.status === "published" ? "published" : "draft";
-    const result = await db.prepare("INSERT INTO buying_guides (title,slug,summary,body,cover_url,status,seo_title,meta_description,focus_keyword,related_keywords,image_alt,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CASE WHEN ? = 'published' THEN CURRENT_TIMESTAMP ELSE NULL END)").bind(title,slug,String(data.summary||""),String(data.body||""),String(data.cover_url||""),status,String(data.seo_title||""),String(data.meta_description||""),String(data.focus_keyword||""),String(data.related_keywords||""),String(data.image_alt||""),status).run();
+    let result;
+    try {
+      result = await db.prepare("INSERT INTO buying_guides (title,slug,summary,body,cover_url,status,seo_title,meta_description,focus_keyword,related_keywords,image_alt,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CASE WHEN ? = 'published' THEN CURRENT_TIMESTAMP ELSE NULL END)").bind(title,slug,String(data.summary||""),String(data.body||""),String(data.cover_url||""),status,String(data.seo_title||""),String(data.meta_description||""),String(data.focus_keyword||""),String(data.related_keywords||""),String(data.image_alt||""),status).run();
+    } catch (error) {
+      if (String(error?.message || error).includes("UNIQUE constraint failed")) return json({ error:"This URL slug is already in use. Choose a different slug." },409);
+      throw error;
+    }
     return json({ success:true, id:result.meta.last_row_id }, 201);
   }
   const buyingGuideMatch = path.match(/^\/api\/admin\/buying-guides\/(\d+)$/);
@@ -2685,7 +2691,12 @@ async function handle(request, env) {
       if (!fields.length) return json({error:"No changes supplied"},400);
       const assignments = fields.map(k=>k+" = ?").join(", "); const values = fields.map(k=>String(data[k] ?? ""));
       const publishSql = data.status === "published" ? ", published_at = COALESCE(published_at,CURRENT_TIMESTAMP)" : data.status === "draft" ? ", published_at = NULL" : "";
-      await db.prepare("UPDATE buying_guides SET "+assignments+", updated_at=CURRENT_TIMESTAMP"+publishSql+" WHERE id=?").bind(...values,id).run();
+      try {
+        await db.prepare("UPDATE buying_guides SET "+assignments+", updated_at=CURRENT_TIMESTAMP"+publishSql+" WHERE id=?").bind(...values,id).run();
+      } catch (error) {
+        if (String(error?.message || error).includes("UNIQUE constraint failed")) return json({ error:"This URL slug is already in use. Choose a different slug." },409);
+        throw error;
+      }
       return json({success:true,id});
     }
     if (method === "DELETE") {
