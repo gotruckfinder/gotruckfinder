@@ -7,14 +7,61 @@ function escapeHtml(value) {
 }
 
 function safeArticleHtml(value) {
-  // The editor stores trusted administrator-authored markup. Remove active
-  // document-level elements and inline event handlers before rendering.
-  return String(value || "")
-    .replace(/<\s*(script|style|iframe|object|embed|form|input|button)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(/<\s*(script|style|iframe|object|embed|form|input|button)\b[^>]*\/?>/gi, "")
-    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s+javascript\s*:/gi, " ")
-    .replace(/\b(href|src)\s*=\s*(["'])\s*(?:javascript|data)\s*:[\s\S]*?\2/gi, '$1="#"');
+  const allowedTags = new Set([
+    "p","h2","h3","h4","ul","ol","li","strong","b","em","i",
+    "blockquote","pre","code","table","thead","tbody","tr","th","td",
+    "a","img","figure","figcaption","hr","br"
+  ]);
+  const voidTags = new Set(["img","hr","br"]);
+  const safeUrl = (raw, kind) => {
+    const value = String(raw || "").trim();
+    if (!value || /[\u0000-\u0020]/.test(value)) return "";
+    if (kind === "src") {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" && url.hostname === "images.gotruckfinder.com" ? url.href : "";
+      } catch { return ""; }
+    }
+    if (value.startsWith("/") && !value.startsWith("//")) return value;
+    if (value.startsWith("#")) return value;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" ? url.href : "";
+    } catch { return ""; }
+  };
+  let html = String(value || "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<\s*(script|style|iframe|object|embed|form|svg|math|template)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed|form|svg|math|template)\b[^>]*\/?>/gi, "");
+  return html.replace(/<\/?([a-z0-9]+)\b([^>]*)>/gi, (whole, rawTag, rawAttrs) => {
+    const tag = String(rawTag).toLowerCase();
+    if (!allowedTags.has(tag)) return "";
+    const closing = /^<\s*\//.test(whole);
+    if (closing) return voidTags.has(tag) ? "" : "</" + tag + ">";
+    const attrs = [];
+    const attrPattern = /([a-zA-Z][a-zA-Z0-9_-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+))/g;
+    let match;
+    while ((match = attrPattern.exec(rawAttrs))) {
+      const name = match[1].toLowerCase();
+      const raw = match[2] ?? match[3] ?? match[4] ?? "";
+      if (name === "href" && tag === "a") {
+        const url = safeUrl(raw, "href");
+        if (url) attrs.push('href="' + escapeHtml(url) + '"');
+      } else if (name === "src" && tag === "img") {
+        const url = safeUrl(raw, "src");
+        if (url) attrs.push('src="' + escapeHtml(url) + '"');
+      } else if ((name === "alt" || name === "title") && (tag === "img" || tag === "a" || tag === "th" || tag === "td")) {
+        attrs.push(name + '="' + escapeHtml(raw) + '"');
+      } else if (["width","height","colspan","rowspan"].includes(name) && /^\d{1,4}$/.test(raw)) {
+        attrs.push(name + '="' + raw + '"');
+      } else if (name === "target" && tag === "a" && raw === "_blank") {
+        attrs.push('target="_blank"');
+      }
+    }
+    if (tag === "a" && attrs.some(x => x.startsWith('target="_blank"'))) attrs.push('rel="noopener noreferrer"');
+    if (tag === "img" && !attrs.some(x => x.startsWith("src="))) return "";
+    return "<" + tag + (attrs.length ? " " + attrs.join(" ") : "") + ">";
+  });
 }
 
 export async function onRequest(context) {
