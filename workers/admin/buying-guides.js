@@ -30,6 +30,30 @@ export const BUYING_GUIDES_ADMIN_HTML = `<!doctype html>
 const $=id=>document.getElementById(id);let editingId=null,items=[],sourceMode=false;
 async function api(url,options){const r=await fetch(url,Object.assign({credentials:"same-origin"},options||{}));const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d}
 function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function sanitizePreviewHtml(input){
+  const allowed=new Set(["p","h2","h3","h4","ul","ol","li","strong","b","em","i","blockquote","pre","code","table","thead","tbody","tr","th","td","a","img","figure","figcaption","hr","br"]);
+  const parsed=new DOMParser().parseFromString("<body>"+String(input||"")+"</body>","text/html");
+  const clean=node=>{for(const child of Array.from(node.childNodes)){
+    if(child.nodeType===Node.COMMENT_NODE){child.remove();continue}
+    if(child.nodeType!==Node.ELEMENT_NODE)continue;
+    const tag=child.tagName.toLowerCase();
+    if(!allowed.has(tag)){child.remove();continue}
+    for(const attr of Array.from(child.attributes)){
+      const name=attr.name.toLowerCase(),value=attr.value.trim();let keep=false;
+      if(tag==="a"&&name==="href"){
+        if((value.startsWith("/")&&!value.startsWith("//"))||value.startsWith("#"))keep=true;
+        else{try{keep=new URL(value).protocol==="https:"}catch{}}
+      }else if(tag==="img"&&name==="src"){
+        try{const u=new URL(value);keep=u.protocol==="https:"&&u.hostname==="images.gotruckfinder.com";if(keep)child.setAttribute("src",u.href)}catch{}
+      }else if((tag==="img"||tag==="a"||tag==="th"||tag==="td")&&(name==="alt"||name==="title"))keep=true;
+      else if(["width","height","colspan","rowspan"].includes(name)&&/^\\d{1,4}$/.test(value))keep=true;
+      if(!keep)child.removeAttribute(attr.name);
+    }
+    if(tag==="img"&&!child.hasAttribute("src")){child.remove();continue}
+    clean(child);
+  }};
+  clean(parsed.body);return parsed.body.innerHTML;
+}
 async function load(){ $("items").textContent="Loading...";try{const q=$("filter").value;const d=await api("/api/admin/buying-guides"+(q?"?status="+q:""));items=d.items||[];$("items").innerHTML=items.length?items.map(x=>'<div class="item"><div class="item-main"><strong>'+esc(x.title)+'</strong><div class="muted">/buying-guides/'+esc(x.slug)+'/ · '+esc(x.status)+' · Updated '+esc(x.updated_at)+'</div></div><div class="item-actions"><button onclick="editGuide('+x.id+')">Edit</button><button onclick="previewItem('+x.id+')">Preview</button><button class="danger" onclick="removeGuide('+x.id+')">Delete</button></div></div>').join(""):'<p class="muted">No buying guides yet.</p>'}catch(e){$("items").textContent=e.message}}
 function newGuide(){editingId=null;sourceMode=false;$("guideForm").reset();$("bodyEditor").innerHTML="";$("sourceEditor").value="";$("sourceEditor").classList.add("hidden");$("bodyEditor").classList.remove("hidden");$("editorTitle").textContent="New Buying Guide";$("save").textContent="Save Buying Guide";$("msg").textContent="";$("editorPanel").classList.remove("hidden");$("editorPanel").scrollIntoView({behavior:"smooth"})}
 function closeEditor(){$("editorPanel").classList.add("hidden");editingId=null}
@@ -43,8 +67,8 @@ $("title").addEventListener("input",()=>{if(!editingId)$("slug").value=$("title"
 $("filter").addEventListener("change",load);
 $("guideForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("save");b.disabled=true;const body=sourceMode?$("sourceEditor").value:$("bodyEditor").innerHTML;const data={title:$("title").value.trim(),slug:$("slug").value.trim().toLowerCase(),summary:$("summary").value,body,cover_url:$("cover").value.trim(),image_alt:$("imageAlt").value.trim(),status:$("status").value,focus_keyword:$("focusKeyword").value.trim(),seo_title:$("seoTitle").value.trim(),meta_description:$("metaDescription").value.trim(),related_keywords:$("relatedKeywords").value.trim()};try{if(editingId)await api("/api/admin/buying-guides/"+editingId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});else await api("/api/admin/buying-guides",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});$("msg").textContent="Saved successfully.";closeEditor();await load()}catch(err){$("msg").textContent=err.message;alert("Save failed: "+err.message)}finally{b.disabled=false}});
 async function removeGuide(id){const x=items.find(v=>v.id===id);if(!x||!confirm("Delete '"+x.title+"'?"))return;try{await api("/api/admin/buying-guides/"+id,{method:"DELETE"});await load()}catch(e){alert(e.message)}}
-function previewGuide(){const html=sourceMode?$("sourceEditor").value:$("bodyEditor").innerHTML;const title=$("title").value;const w=window.open("","_blank");if(!w)return;w.document.write("<!doctype html><meta charset=utf-8><title>"+esc(title)+"</title><main style='max-width:900px;margin:40px auto;font:17px/1.7 Arial'>"+html+"</main>");w.document.close()}
-async function previewItem(id){try{const d=await api("/api/admin/buying-guides/"+id),x=d.item;const w=window.open("","_blank");if(!w)throw new Error("Allow pop-ups to preview this article.");const title=x.seo_title||x.title;const safe=String(x.body||"").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,"");w.document.write("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>"+esc(title)+"</title><main style='max-width:900px;margin:40px auto;padding:0 18px;font:17px/1.7 Arial;color:#26364a'><h1>"+esc(x.title)+"</h1>"+(x.summary||"")+"<article>"+safe+"</article></main>");w.document.close()}catch(e){alert(e.message)}}
+function previewGuide(){const html=sanitizePreviewHtml(sourceMode?$("sourceEditor").value:$("bodyEditor").innerHTML);const summary=sanitizePreviewHtml($("summary").value);const title=$("title").value;const w=window.open("","_blank");if(!w)return;w.document.write("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>"+esc(title)+"</title><main style='max-width:900px;margin:40px auto;padding:0 18px;font:17px/1.7 Arial;color:#26364a'><h1>"+esc(title)+"</h1>"+(summary?"<div>"+summary+"</div>":"")+"<article>"+html+"</article></main>");w.document.close()}
+async function previewItem(id){try{const d=await api("/api/admin/buying-guides/"+id),x=d.item;const w=window.open("","_blank");if(!w)throw new Error("Allow pop-ups to preview this article.");const title=x.seo_title||x.title;const summary=sanitizePreviewHtml(x.summary||"");const safe=sanitizePreviewHtml(x.body||"");w.document.write("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>"+esc(title)+"</title><main style='max-width:900px;margin:40px auto;padding:0 18px;font:17px/1.7 Arial;color:#26364a'><h1>"+esc(x.title)+"</h1>"+(summary?"<div>"+summary+"</div>":"")+"<article>"+safe+"</article></main>");w.document.close()}catch(e){alert(e.message)}}
 load();
 </script></body></html>`;
 
