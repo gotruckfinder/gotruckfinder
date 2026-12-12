@@ -1,3 +1,5 @@
+import { BUYING_GUIDES_ADMIN_HTML, ensureBuyingGuidesTable } from "./buying-guides.js";
+
 const DASHBOARD_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -140,7 +142,7 @@ th:nth-child(4),td:nth-child(4){width:36%}
 </style>
 </head>
 <body>
-<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">TRUCK FINDER　 /　 ADMIN <a href="/admin/content" style="color:#fff;font-size:14px;text-decoration:underline;">Manage NEWS & VIDEO</a></header>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">TRUCK FINDER　 /　 ADMIN <a href="/admin/content" style="color:#fff;font-size:14px;text-decoration:underline;">Manage NEWS & VIDEO</a> <a href="/admin/buying-guides" style="color:#fff;font-size:14px;text-decoration:underline;">Manage BUYING GUIDES</a></header>
 <main>
 <h1>Dashboard</h1>
 <div class="stats">
@@ -2359,6 +2361,10 @@ async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
+  if ((path === "/admin/buying-guides" || path === "/admin/buying-guides/") && method === "GET") {
+    if (!(await verifySession(request, env.ADMIN_TOKEN))) return new Response(ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "no-store" } });
+    return new Response(BUYING_GUIDES_ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "no-store" } });
+  }
   if ((path === "/admin/content" || path === "/admin/content/") && method === "GET") {
     if (!(await verifySession(request, env.ADMIN_TOKEN))) {
       return new Response(ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "no-store" } });
@@ -2376,6 +2382,20 @@ async function handle(request, env) {
     }
   });
 }
+  // Public Buying Guides API: published records only; separate from site_content.
+  if (path === "/api/public/buying-guides" || path.startsWith("/api/public/buying-guides/")) {
+    if (method !== "GET") return json({ error: "Method not allowed" }, 405);
+    if (!env.DB) return json({ error: "Database unavailable" }, 503);
+    await ensureBuyingGuidesTable(env.DB);
+    const slug = path.split("/").filter(Boolean)[3] || "";
+    if (slug) {
+      const item = await env.DB.prepare("SELECT title, slug, summary, body, cover_url, seo_title, meta_description, focus_keyword, related_keywords, image_alt, published_at, created_at, updated_at FROM buying_guides WHERE slug = ? AND status = 'published'").bind(slug).first();
+      return item ? json({ item }) : json({ error: "Buying guide not found" }, 404);
+    }
+    const result = await env.DB.prepare("SELECT title, slug, summary, cover_url, seo_title, meta_description, image_alt, published_at, created_at, updated_at FROM buying_guides WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC, id DESC LIMIT 200").all();
+    return json({ items: result.results || [] });
+  }
+
   // Public, read-only NEWS and VIDEO feeds.
   if (path === "/api/public/news" || path === "/api/public/videos") {
     const origin = request.headers.get("Origin") || "";
@@ -2619,7 +2639,52 @@ async function handle(request, env) {
   const bucket = env.BUCKET;
   await ensureVehicleColumns(db);
   await ensureFeaturedTable(db);
-  await ensureContentTable(db);
+  await ensureContentTable(db);\n  await ensureBuyingGuidesTable(db);
+
+  // Buying Guides media uploads are isolated under buying-guides/.
+  if (path === "/api/admin/buying-guides/images" && method === "POST") {
+    const form = await request.formData(); const file = form.get("file");
+    if (!file || typeof file.arrayBuffer !== "function" || !IMAGE_TYPES[file.type] || file.size <= 0 || file.size > MAX_IMAGE_SIZE) return json({ error: "Upload a JPEG, PNG, WebP or AVIF image up to 12 MB" }, 400);
+    const key = `buying-guides/${crypto.randomUUID()}.${IMAGE_TYPES[file.type]}`;
+    await bucket.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+    return json({ success: true, url: makeImageUrl(key, IMAGE_BASE) }, 201);
+  }
+
+  if (path === "/api/admin/buying-guides" && method === "GET") {
+    const status = url.searchParams.get("status");
+    const result = await db.prepare("SELECT * FROM buying_guides WHERE (? = '' OR status = ?) ORDER BY updated_at DESC, id DESC LIMIT 300").bind(status === "draft" || status === "published" ? status : "", status === "draft" || status === "published" ? status : "").all();
+    return json({ items: result.results || [] });
+  }
+  if (path === "/api/admin/buying-guides" && method === "POST") {
+    const data = await readJson(request); const title = String(data.title || "").trim(); const slug = String(data.slug || "").trim().toLowerCase();
+    if (!title || !slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({ error: "A title and valid lowercase URL slug are required" }, 400);
+    const status = data.status === "published" ? "published" : "draft";
+    const result = await db.prepare("INSERT INTO buying_guides (title,slug,summary,body,cover_url,status,seo_title,meta_description,focus_keyword,related_keywords,image_alt,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CASE WHEN ? = 'published' THEN CURRENT_TIMESTAMP ELSE NULL END)").bind(title,slug,String(data.summary||""),String(data.body||""),String(data.cover_url||""),status,String(data.seo_title||""),String(data.meta_description||""),String(data.focus_keyword||""),String(data.related_keywords||""),String(data.image_alt||""),status).run();
+    return json({ success:true, id:result.meta.last_row_id }, 201);
+  }
+  const buyingGuideMatch = path.match(/^\\/api\\/admin\\/buying-guides\\/(\\d+)$/);
+  if (buyingGuideMatch) {
+    const id = validId(buyingGuideMatch[1]); if (!id) return json({ error:"Invalid buying guide ID" },400);
+    const current = await db.prepare("SELECT * FROM buying_guides WHERE id = ?").bind(id).first(); if (!current) return json({ error:"Buying guide not found" },404);
+    if (method === "GET") return json({ item:current });
+    if (method === "PATCH") {
+      const data = await readJson(request); const allowed = ["title","slug","summary","body","cover_url","seo_title","meta_description","focus_keyword","related_keywords","image_alt"];
+      const fields = allowed.filter(k => data[k] !== undefined);
+      if (data.status !== undefined) { if (!["draft","published"].includes(data.status)) return json({error:"Invalid status"},400); fields.push("status"); }
+      if (data.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(data.slug))) return json({error:"Invalid slug"},400);
+      if (!fields.length) return json({error:"No changes supplied"},400);
+      const assignments = fields.map(k=>k+" = ?").join(", "); const values = fields.map(k=>String(data[k] ?? ""));
+      const publishSql = data.status === "published" ? ", published_at = COALESCE(published_at,CURRENT_TIMESTAMP)" : data.status === "draft" ? ", published_at = NULL" : "";
+      await db.prepare("UPDATE buying_guides SET "+assignments+", updated_at=CURRENT_TIMESTAMP"+publishSql+" WHERE id=?").bind(...values,id).run();
+      return json({success:true,id});
+    }
+    if (method === "DELETE") {
+      const urls = [current.cover_url,current.body].join(" "); const matches = urls.match(/https:\\/\\/images\\.gotruckfinder\\.com\\/buying-guides\\/[^\\s"'<>)]*/g) || [];
+      for (const value of new Set(matches)) { const key = imageKeyFromUrl(value, IMAGE_BASE, "buying-guides/"); if (key) await bucket.delete(key); }
+      await db.prepare("DELETE FROM buying_guides WHERE id=?").bind(id).run(); return json({success:true,deleted_id:id});
+    }
+    return json({error:"Method not allowed"},405);
+  }
 
   // Upload images used inside rich-text descriptions (authenticated).
   if (path === "/api/admin/description-images" && method === "POST") {
