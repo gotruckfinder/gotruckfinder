@@ -2628,6 +2628,17 @@ async function handle(request, env) {
   await ensureContentTable(db);
   if (path === "/api/admin/buying-guides" || path.startsWith("/api/admin/buying-guides/")) await ensureBuyingGuidesTable(db);
 
+  const isSafeBuyingGuideImageUrl = value => {
+    if (!String(value || "").trim()) return true;
+    try {
+      const imageUrl = new URL(String(value).trim());
+      return imageUrl.protocol === "https:" &&
+        imageUrl.hostname === "images.gotruckfinder.com" &&
+        imageUrl.pathname.startsWith("/buying-guides/") &&
+        !imageUrl.search && !imageUrl.hash;
+    } catch { return false; }
+  };
+
   // Buying Guides media uploads are isolated under buying-guides/.
   if (path === "/api/admin/buying-guides/images" && method === "POST") {
     const form = await request.formData(); const file = form.get("file");
@@ -2644,7 +2655,13 @@ async function handle(request, env) {
   }
   if (path === "/api/admin/buying-guides" && method === "POST") {
     const data = await readJson(request); const title = String(data.title || "").trim(); const slug = String(data.slug || "").trim().toLowerCase();
-    if (!title || !slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({ error: "A title and valid lowercase URL slug are required" }, 400);
+    if (!title || title.length > 200 || !slug || slug.length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({ error: "A title (max 200 characters) and valid URL slug (max 180 characters) are required" }, 400);
+    if (String(data.summary || "").length > 10000 || String(data.body || "").length > 1000000 ||
+        String(data.seo_title || "").length > 255 || String(data.meta_description || "").length > 320 ||
+        String(data.focus_keyword || "").length > 200 || String(data.related_keywords || "").length > 4000 ||
+        String(data.image_alt || "").length > 300 || !isSafeBuyingGuideImageUrl(data.cover_url)) {
+      return json({ error: "One or more fields exceed their limits or the cover image URL is not an approved Buying Guides image" }, 400);
+    }
     const status = data.status === "published" ? "published" : "draft";
     const result = await db.prepare("INSERT INTO buying_guides (title,slug,summary,body,cover_url,status,seo_title,meta_description,focus_keyword,related_keywords,image_alt,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CASE WHEN ? = 'published' THEN CURRENT_TIMESTAMP ELSE NULL END)").bind(title,slug,String(data.summary||""),String(data.body||""),String(data.cover_url||""),status,String(data.seo_title||""),String(data.meta_description||""),String(data.focus_keyword||""),String(data.related_keywords||""),String(data.image_alt||""),status).run();
     return json({ success:true, id:result.meta.last_row_id }, 201);
@@ -2658,7 +2675,13 @@ async function handle(request, env) {
       const data = await readJson(request); const allowed = ["title","slug","summary","body","cover_url","seo_title","meta_description","focus_keyword","related_keywords","image_alt"];
       const fields = allowed.filter(k => data[k] !== undefined);
       if (data.status !== undefined) { if (!["draft","published"].includes(data.status)) return json({error:"Invalid status"},400); fields.push("status"); }
-      if (data.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(data.slug))) return json({error:"Invalid slug"},400);
+      if (data.slug !== undefined && (String(data.slug).length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(data.slug)))) return json({error:"Invalid slug"},400);
+      const limits = { title:200, summary:10000, body:1000000, seo_title:255, meta_description:320, focus_keyword:200, related_keywords:4000, image_alt:300, cover_url:2048 };
+      for (const key of fields) {
+        if (String(data[key] ?? "").length > (limits[key] ?? 2048)) return json({error:"Field exceeds its allowed length: " + key},400);
+      }
+      if (data.title !== undefined && !String(data.title).trim()) return json({error:"Title cannot be empty"},400);
+      if (data.cover_url !== undefined && !isSafeBuyingGuideImageUrl(data.cover_url)) return json({error:"Cover image must be an HTTPS image in the Buying Guides storage folder"},400);
       if (!fields.length) return json({error:"No changes supplied"},400);
       const assignments = fields.map(k=>k+" = ?").join(", "); const values = fields.map(k=>String(data[k] ?? ""));
       const publishSql = data.status === "published" ? ", published_at = COALESCE(published_at,CURRENT_TIMESTAMP)" : data.status === "draft" ? ", published_at = NULL" : "";
@@ -2666,8 +2689,8 @@ async function handle(request, env) {
       return json({success:true,id});
     }
     if (method === "DELETE") {
-      const urls = [current.cover_url,current.body].join(" "); const matches = urls.match(/https?:\/\/[^\s"'<>)]*/g) || [];
-      for (const value of new Set(matches)) { const key = imageKeyFromUrl(value, IMAGE_BASE, "buying-guides/"); if (key) await bucket.delete(key); }
+      // Keep R2 objects on article deletion: images may be reused by another guide.
+      // Orphan cleanup should be a separate reference-aware maintenance task.
       await db.prepare("DELETE FROM buying_guides WHERE id=?").bind(id).run(); return json({success:true,deleted_id:id});
     }
     return json({error:"Method not allowed"},405);
