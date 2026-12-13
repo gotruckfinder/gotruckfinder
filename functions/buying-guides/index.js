@@ -1,5 +1,6 @@
 const SITE_ORIGIN = "https://gotruckfinder.cscvehicle.workers.dev";
 const PUBLIC_ORIGIN = "https://gotruckfinder.com";
+const PUBLIC_ORIGIN = "https://gotruckfinder.com";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
