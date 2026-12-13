@@ -2382,6 +2382,53 @@ async function handle(request, env) {
     }
   });
 }
+  // Public, read-only Buying Guides feed. Exposes published article fields only.
+  if (path === "/api/public/buying-guides" || path.startsWith("/api/public/buying-guides/")) {
+    const origin = request.headers.get("Origin") || "";
+    const allowedOrigins = new Set([
+      "https://gotruckfinder.com",
+      "https://www.gotruckfinder.com"
+    ]);
+    const isPagesPreviewOrigin =
+      /^https:\/\/[a-z0-9-]+\.gotruckfinder\.pages\.dev$/i.test(origin);
+    if (origin && !allowedOrigins.has(origin) && !isPagesPreviewOrigin) {
+      return json({ error: "Origin not allowed" }, 403);
+    }
+    const corsHeaders = origin
+      ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" }
+      : {};
+    if (method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: {
+        ...corsHeaders,
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400"
+      }});
+    }
+    if (method !== "GET") return json({ error: "Method not allowed" }, 405, corsHeaders);
+    if (!env.DB) return json({ error: "Database unavailable" }, 503, corsHeaders);
+    await ensureBuyingGuidesTable(env.DB);
+    const guideMatch = path.match(/^\/api\/public\/buying-guides\/([^/]+)$/);
+    if (path !== "/api/public/buying-guides" && !guideMatch) {
+      return json({ error: "Not found" }, 404, corsHeaders);
+    }
+    if (guideMatch) {
+      let slug = "";
+      try { slug = decodeURIComponent(guideMatch[1]); } catch {}
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({ error: "Not found" }, 404, corsHeaders);
+      const item = await env.DB.prepare(
+        "SELECT title,slug,summary,body,cover_url,seo_title,meta_description,image_alt,published_at FROM buying_guides WHERE slug=? AND status='published' LIMIT 1"
+      ).bind(slug).first();
+      return item
+        ? json({ item }, 200, { ...corsHeaders, "Cache-Control": "public, max-age=60, s-maxage=300" })
+        : json({ error: "Not found" }, 404, corsHeaders);
+    }
+    const result = await env.DB.prepare(
+      "SELECT title,slug,summary,cover_url,image_alt,published_at FROM buying_guides WHERE status='published' ORDER BY published_at DESC, created_at DESC, id DESC LIMIT 300"
+    ).all();
+    return json({ items: result.results || [] }, 200, { ...corsHeaders, "Cache-Control": "public, max-age=60, s-maxage=300" });
+  }
+
   // Public, read-only NEWS and VIDEO feeds.
   if (path === "/api/public/news" || path === "/api/public/videos") {
     const origin = request.headers.get("Origin") || "";

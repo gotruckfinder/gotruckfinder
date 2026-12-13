@@ -43,24 +43,28 @@ async function safeArticleHtml(value) {
         }
         return;
       }
+      const attributesToRemove = [];
+      const attributesToSet = [];
       for (const [name, raw] of element.attributes) {
         const attr = name.toLowerCase();
         const value = String(raw || "").trim();
         let keep = false;
         if (tag === "a" && attr === "href") {
           const url = safeUrl(value, "href");
-          if (url) { element.setAttribute("href", url); keep = true; }
+          if (url) { attributesToSet.push(["href", url]); keep = true; }
         } else if (tag === "img" && attr === "src") {
           const url = safeUrl(value, "src");
-          if (url) { element.setAttribute("src", url); keep = true; }
+          if (url) { attributesToSet.push(["src", url]); keep = true; }
         } else if ((tag === "img" || tag === "a" || tag === "th" || tag === "td") &&
                    (attr === "alt" || attr === "title")) {
           keep = true;
-        } else if (["width","height","colspan","rowspan"].includes(attr) && /^\d{1,4}$/.test(value)) {
+        } else if (["width","height","colspan","rowspan"].includes(attr) && /^\\d{1,4}$/.test(value)) {
           keep = true;
         }
-        if (!keep) element.removeAttribute(name);
+        if (!keep) attributesToRemove.push(name);
       }
+      for (const name of attributesToRemove) element.removeAttribute(name);
+      for (const [name, value] of attributesToSet) element.setAttribute(name, value);
       if (tag === "img" && !element.getAttribute("src")) element.remove();
     }
   }).transform(response).text();
@@ -70,15 +74,17 @@ export async function onRequest(context) {
   if (context.request.method !== "GET" && context.request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status:405, headers:{Allow:"GET, HEAD"} });
   }
-  const db = context.env?.DB;
-  if (!db) return new Response("Database unavailable", {status:503});
   const slug = String(context.params?.slug || "").trim();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return new Response("Not Found",{status:404});
   let item;
   try {
-    item = await db.prepare(
-      "SELECT title,slug,summary,body,cover_url,seo_title,meta_description,image_alt,published_at FROM buying_guides WHERE slug=? AND status='published' LIMIT 1"
-    ).bind(slug).first();
+    const response = await fetch(SITE_ORIGIN + "/api/public/buying-guides/" + encodeURIComponent(slug), {
+      headers: { "Accept": "application/json" }
+    });
+    if (response.status === 404) return new Response("Not Found", {status:404});
+    if (!response.ok) throw new Error("Public Buying Guides API returned " + response.status);
+    const data = await response.json();
+    item = data.item || null;
   } catch (error) {
     console.error("Buying Guide lookup failed:", error);
     return new Response("Buying Guides are temporarily unavailable.",{status:503,headers:{"Cache-Control":"no-store"}});

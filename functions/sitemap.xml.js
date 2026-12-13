@@ -8,6 +8,7 @@ const STATIC_URLS = [
   "/tank-trucks",
   "/about-us.html",
   "/our-service.html",
+  "/buying-guides/",
   "/second-hand-truck-mounted-crane-buying-guide"
 ];
 
