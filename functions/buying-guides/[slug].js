@@ -43,24 +43,28 @@ async function safeArticleHtml(value) {
         }
         return;
       }
+      const attributesToRemove = [];
+      const attributesToSet = [];
       for (const [name, raw] of element.attributes) {
         const attr = name.toLowerCase();
         const value = String(raw || "").trim();
         let keep = false;
         if (tag === "a" && attr === "href") {
           const url = safeUrl(value, "href");
-          if (url) { element.setAttribute("href", url); keep = true; }
+          if (url) { attributesToSet.push(["href", url]); keep = true; }
         } else if (tag === "img" && attr === "src") {
           const url = safeUrl(value, "src");
-          if (url) { element.setAttribute("src", url); keep = true; }
+          if (url) { attributesToSet.push(["src", url]); keep = true; }
         } else if ((tag === "img" || tag === "a" || tag === "th" || tag === "td") &&
                    (attr === "alt" || attr === "title")) {
           keep = true;
-        } else if (["width","height","colspan","rowspan"].includes(attr) && /^\d{1,4}$/.test(value)) {
+        } else if (["width","height","colspan","rowspan"].includes(attr) && /^\\d{1,4}$/.test(value)) {
           keep = true;
         }
-        if (!keep) element.removeAttribute(name);
+        if (!keep) attributesToRemove.push(name);
       }
+      for (const name of attributesToRemove) element.removeAttribute(name);
+      for (const [name, value] of attributesToSet) element.setAttribute(name, value);
       if (tag === "img" && !element.getAttribute("src")) element.remove();
     }
   }).transform(response).text();
