@@ -74,15 +74,17 @@ export async function onRequest(context) {
   if (context.request.method !== "GET" && context.request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status:405, headers:{Allow:"GET, HEAD"} });
   }
-  const db = context.env?.DB;
-  if (!db) return new Response("Database unavailable", {status:503});
   const slug = String(context.params?.slug || "").trim();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return new Response("Not Found",{status:404});
   let item;
   try {
-    item = await db.prepare(
-      "SELECT title,slug,summary,body,cover_url,seo_title,meta_description,image_alt,published_at FROM buying_guides WHERE slug=? AND status='published' LIMIT 1"
-    ).bind(slug).first();
+    const response = await fetch(SITE_ORIGIN + "/api/public/buying-guides/" + encodeURIComponent(slug), {
+      headers: { "Accept": "application/json" }
+    });
+    if (response.status === 404) return new Response("Not Found", {status:404});
+    if (!response.ok) throw new Error("Public Buying Guides API returned " + response.status);
+    const data = await response.json();
+    item = data.item || null;
   } catch (error) {
     console.error("Buying Guide lookup failed:", error);
     return new Response("Buying Guides are temporarily unavailable.",{status:503,headers:{"Cache-Control":"no-store"}});
