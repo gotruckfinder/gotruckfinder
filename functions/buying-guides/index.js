@@ -1,4 +1,5 @@
 const SITE_ORIGIN = "https://gotruckfinder.cscvehicle.workers.dev";
+const PUBLIC_ORIGIN = "https://gotruckfinder.com";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -11,7 +12,7 @@ function safeCover(value) {
     const url = new URL(String(value || "").trim());
     return url.protocol === "https:" &&
       url.hostname === "images.gotruckfinder.com" &&
-      url.pathname.startsWith("/buying-guides/") &&
+      url.pathname !== "/" &&
       !url.search && !url.hash ? url.href : "";
   } catch {
     return "";
