@@ -1,4 +1,5 @@
 const SITE_ORIGIN = "https://gotruckfinder.cscvehicle.workers.dev";
+const PUBLIC_ORIGIN = "https://gotruckfinder.com";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -19,7 +20,7 @@ async function safeArticleHtml(value) {
       try {
         const url = new URL(candidate);
         return url.protocol === "https:" && url.hostname === "images.gotruckfinder.com" &&
-          url.pathname.startsWith("/buying-guides/") && !url.search && !url.hash ? url.href : "";
+          url.pathname !== "/" && !url.search && !url.hash ? url.href : "";
       } catch { return ""; }
     }
     if (candidate.startsWith("/") && !candidate.startsWith("//")) return candidate;
@@ -92,7 +93,7 @@ export async function onRequest(context) {
   if (!item) return new Response("Not Found",{status:404});
   const title = item.seo_title || item.title;
   const description = item.meta_description || item.summary || "";
-  const canonical = SITE_ORIGIN + "/buying-guides/" + encodeURIComponent(item.slug) + "/";
+  const canonical = PUBLIC_ORIGIN + "/buying-guides/" + encodeURIComponent(item.slug) + "/";
   let safeCoverUrl = "";
   if (item.cover_url) {
     try {
