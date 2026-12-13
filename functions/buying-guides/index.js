@@ -41,7 +41,7 @@ export async function onRequest(context) {
   }
 
   const cards = items.map(item => {
-    const href = item.slug === "second-hand-truck-mounted-crane-buying-guide" ? "/second-hand-truck-mounted-crane-buying-guide.html" : "/buying-guides/" + encodeURIComponent(item.slug) + "/";
+    const href = item.slug === "second-hand-truck-mounted-crane-buying-guide" ? "/second-hand-truck-mounted-crane-buying-guide" : "/buying-guides/" + encodeURIComponent(item.slug) + "/";
     const coverUrl = safeCover(item.cover_url);
     const image = coverUrl
       ? '<img class="card-image" src="' + escapeHtml(coverUrl) + '" alt="' + escapeHtml(item.image_alt || item.title) + '" loading="lazy">'
