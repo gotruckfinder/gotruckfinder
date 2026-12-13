@@ -99,7 +99,7 @@ export async function onRequest(context) {
     try {
       const coverUrl = new URL(String(item.cover_url).trim());
       if (coverUrl.protocol === "https:" && coverUrl.hostname === "images.gotruckfinder.com" &&
-          coverUrl.pathname.startsWith("/buying-guides/") && !coverUrl.search && !coverUrl.hash) safeCoverUrl = coverUrl.href;
+          coverUrl.pathname !== "/" && !coverUrl.search && !coverUrl.hash) safeCoverUrl = coverUrl.href;
     } catch {}
   }
   const cover = safeCoverUrl
