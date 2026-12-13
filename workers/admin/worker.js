@@ -2408,7 +2408,7 @@ async function handle(request, env) {
     if (method !== "GET") return json({ error: "Method not allowed" }, 405, corsHeaders);
     if (!env.DB) return json({ error: "Database unavailable" }, 503, corsHeaders);
     await ensureBuyingGuidesTable(env.DB);
-    const guideMatch = path.match(/^\\/api\\/public\\/buying-guides\\/([^/]+)$/);
+    const guideMatch = path.match(/^\/api\/public\/buying-guides\/([^/]+)$/);
     if (path !== "/api/public/buying-guides" && !guideMatch) {
       return json({ error: "Not found" }, 404, corsHeaders);
     }
