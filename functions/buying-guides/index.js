@@ -12,7 +12,7 @@ function safeCover(value) {
     const url = new URL(String(value || "").trim());
     return url.protocol === "https:" &&
       url.hostname === "images.gotruckfinder.com" &&
-      url.pathname !== "/" &&
+      (url.pathname.startsWith("/buying-guides/") || url.pathname.startsWith("/vehicles/")) &&
       !url.search && !url.hash ? url.href : "";
   } catch {
     return "";
