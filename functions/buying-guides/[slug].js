@@ -20,7 +20,7 @@ async function safeArticleHtml(value) {
       try {
         const url = new URL(candidate);
         return url.protocol === "https:" && url.hostname === "images.gotruckfinder.com" &&
-          url.pathname !== "/" && !url.search && !url.hash ? url.href : "";
+          (url.pathname.startsWith("/buying-guides/") || url.pathname.startsWith("/vehicles/")) && !url.search && !url.hash ? url.href : "";
       } catch { return ""; }
     }
     if (candidate.startsWith("/") && !candidate.startsWith("//")) return candidate;
@@ -93,13 +93,13 @@ export async function onRequest(context) {
   if (!item) return new Response("Not Found",{status:404});
   const title = item.seo_title || item.title;
   const description = item.meta_description || item.summary || "";
-  const canonical = item.slug === "second-hand-truck-mounted-crane-buying-guide" ? PUBLIC_ORIGIN + "/second-hand-truck-mounted-crane-buying-guide.html" : PUBLIC_ORIGIN + "/buying-guides/" + encodeURIComponent(item.slug) + "/";
+  const canonical = item.slug === "second-hand-truck-mounted-crane-buying-guide" ? PUBLIC_ORIGIN + "/second-hand-truck-mounted-crane-buying-guide" : PUBLIC_ORIGIN + "/buying-guides/" + encodeURIComponent(item.slug) + "/";
   let safeCoverUrl = "";
   if (item.cover_url) {
     try {
       const coverUrl = new URL(String(item.cover_url).trim());
       if (coverUrl.protocol === "https:" && coverUrl.hostname === "images.gotruckfinder.com" &&
-          coverUrl.pathname !== "/" && !coverUrl.search && !coverUrl.hash) safeCoverUrl = coverUrl.href;
+          (coverUrl.pathname.startsWith("/buying-guides/") || coverUrl.pathname.startsWith("/vehicles/")) && !coverUrl.search && !coverUrl.hash) safeCoverUrl = coverUrl.href;
     } catch {}
   }
   const cover = safeCoverUrl
