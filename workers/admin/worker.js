@@ -2681,7 +2681,7 @@ async function handle(request, env) {
       const imageUrl = new URL(String(value).trim());
       return imageUrl.protocol === "https:" &&
         imageUrl.hostname === "images.gotruckfinder.com" &&
-        imageUrl.pathname !== "/" &&
+        (imageUrl.pathname.startsWith("/buying-guides/") || imageUrl.pathname.startsWith("/vehicles/")) &&
         !imageUrl.search && !imageUrl.hash;
     } catch { return false; }
   };
