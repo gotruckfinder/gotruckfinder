@@ -23,20 +23,14 @@ export async function onRequest(context) {
     return new Response("Method Not Allowed", { status:405, headers:{Allow:"GET, HEAD"} });
   }
 
-  const db = context.env?.DB;
-  if (!db) {
-    return new Response("Buying Guides are temporarily unavailable.", {
-      status:503,
-      headers:{"Content-Type":"text/plain; charset=UTF-8","Cache-Control":"no-store"}
-    });
-  }
-
   let items;
   try {
-    const result = await db.prepare(
-      "SELECT title,slug,summary,cover_url,image_alt,published_at FROM buying_guides WHERE status='published' ORDER BY published_at DESC, created_at DESC, id DESC LIMIT 300"
-    ).all();
-    items = result.results || [];
+    const response = await fetch(SITE_ORIGIN + "/api/public/buying-guides", {
+      headers: { "Accept": "application/json" }
+    });
+    if (!response.ok) throw new Error("Public Buying Guides API returned " + response.status);
+    const data = await response.json();
+    items = Array.isArray(data.items) ? data.items : [];
   } catch (error) {
     console.error("Buying Guides list lookup failed:", error);
     return new Response("Buying Guides are temporarily unavailable.", {
