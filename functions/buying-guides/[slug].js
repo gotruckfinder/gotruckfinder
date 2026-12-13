@@ -1,4 +1,4 @@
-const SITE_ORIGIN = "https://gotruckfinder.com";
+const SITE_ORIGIN = "https://gotruckfinder.cscvehicle.workers.dev";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
