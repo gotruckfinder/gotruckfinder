@@ -84,6 +84,15 @@ h1{
   color:#526581;
   margin-bottom:30px;
 }
+
+/* Truck crane brand subcategories */
+.crane-subcategories{margin:8px 0 28px}
+.crane-subcategories .section-title{margin:0 0 16px}
+.crane-subcategory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.crane-subcategory{min-height:58px;padding:14px 16px;border:1px solid #dce9ff;border-radius:9px;background:#f4f8ff;color:#0646ad;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.crane-subcategory:hover,.crane-subcategory[aria-pressed="true"]{background:#0646ad;border-color:#0646ad;color:#fff}
+.crane-subcategory:focus-visible{outline:3px solid #ffbd00;outline-offset:3px}
+@media(max-width:640px){.crane-subcategory-grid{grid-template-columns:1fr;gap:9px}.crane-subcategory{min-height:48px;padding:12px;font-size:14px}}
 .section-title{
   font-size:25px;
   margin:35px 0 18px;
@@ -551,6 +560,15 @@ Find different brands, lifting capacities, truck chassis and configurations.
 Contact Truck Finder for vehicle details, photos and export quotations.
 </p>
 
+<section class="crane-subcategories" aria-label="Truck crane brands">
+  <h2 class="section-title">Browse Truck Cranes by Crane Brand</h2>
+  <div class="crane-subcategory-grid">
+    <button type="button" class="crane-subcategory" data-crane-category="xcmg" aria-pressed="false">XCMG Truck Mounted Crane</button>
+    <button type="button" class="crane-subcategory" data-crane-category="sany" aria-pressed="false">SANY Truck Mounted Crane</button>
+    <button type="button" class="crane-subcategory" data-crane-category="others" aria-pressed="false">Others Truck Mounted Crane</button>
+  </div>
+</section>
+
 <h2 class="section-title">Find Your Truck Crane</h2>
 
 <div class="filter-box">
@@ -745,6 +763,29 @@ let currentPage = 1;
 const priceFilter = document.getElementById("priceFilter");
 const tonFilter = document.getElementById("tonFilter");
 const chassisBrandFilter = document.getElementById("chassisBrandFilter");
+const craneSubcategoryButtons = document.querySelectorAll("[data-crane-category]");
+let selectedCraneCategory = "";
+
+// Match the crane manufacturer field to the three brand subcategories.
+function matchesCraneCategory(vehicle){
+  if(!selectedCraneCategory) return true;
+  const craneBrand = String(vehicle.crane || "").trim().toLowerCase();
+  if(selectedCraneCategory === "xcmg") return craneBrand === "xcmg";
+  if(selectedCraneCategory === "sany") return craneBrand === "sany";
+  return craneBrand !== "xcmg" && craneBrand !== "sany";
+}
+
+craneSubcategoryButtons.forEach(button=>{
+  button.addEventListener("click",()=>{
+    const category = button.dataset.craneCategory;
+    selectedCraneCategory = selectedCraneCategory === category ? "" : category;
+    craneSubcategoryButtons.forEach(item=>{
+      item.setAttribute("aria-pressed",String(item.dataset.craneCategory === selectedCraneCategory));
+    });
+    currentPage = 1;
+    renderVehicles();
+  });
+});
 
 // Inquiry form elements
 const inquiryModal = document.getElementById("inquiryModal");
@@ -1000,6 +1041,7 @@ inquiryForm.addEventListener("submit",async(event)=>{
 function renderVehicles(){
 
   const filtered = sortByPriceThenUploadTime(vehicles.filter(v=>
+    matchesCraneCategory(v) &&
     matchesPrice(v,priceFilter.value) &&
     (!chassisBrandFilter.value || getChassisBrand(v)===chassisBrandFilter.value) &&
     (!tonFilter.value || getLiftingCapacityNumber(v.ton)===Number(tonFilter.value))
