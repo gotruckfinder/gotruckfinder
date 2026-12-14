@@ -613,12 +613,12 @@ Contact Truck Finder for vehicle details, photos and export quotations.
   </div>
 </div>
 
-<div class="subtype-filters" id="truckCraneSubtypeFilters" role="group" aria-label="Filter by truck crane brand">
-  <button type="button" class="subtype-filter" data-crane-category="all" aria-pressed="false">All Truck Cranes</button>
-  <button type="button" class="subtype-filter" data-crane-category="xcmg" aria-pressed="false">XCMG Truck Mounted Crane</button>
-  <button type="button" class="subtype-filter" data-crane-category="sany" aria-pressed="false">SANY Truck Mounted Crane</button>
-  <button type="button" class="subtype-filter" data-crane-category="others" aria-pressed="false">Others Truck Mounted Crane</button>
-</div>
+<nav class="subtype-filters" id="truckCraneSubtypeFilters" aria-label="Truck crane categories">
+  <a class="subtype-filter" data-crane-category="all" href="/truck-cranes.html">All Truck Cranes</a>
+  <a class="subtype-filter" data-crane-category="xcmg" href="/truck-cranes/xcmg/">XCMG Truck Mounted Crane</a>
+  <a class="subtype-filter" data-crane-category="sany" href="/truck-cranes/sany/">SANY Truck Mounted Crane</a>
+  <a class="subtype-filter" data-crane-category="others" href="/truck-cranes/others/">Others Truck Mounted Crane</a>
+</nav>
 
 <h2 class="section-title">Available Truck Cranes</h2>
 
@@ -804,21 +804,13 @@ function matchesCraneCategory(vehicle){
 
 const craneCategoryButtons = Array.from(document.querySelectorAll("#truckCraneSubtypeFilters [data-crane-category]"));
 function updateCraneCategoryButtons(){
-  craneCategoryButtons.forEach(button=>{
-    const active = button.dataset.craneCategory === (selectedCraneCategory || "all");
-    button.classList.toggle("active",active);
-    button.setAttribute("aria-pressed",active ? "true" : "false");
+  craneCategoryButtons.forEach(link=>{
+    const active = link.dataset.craneCategory === (selectedCraneCategory || "all");
+    link.classList.toggle("active",active);
+    if(active) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
   });
 }
-craneCategoryButtons.forEach(button=>{
-  button.addEventListener("click",()=>{
-    const nextCategory = button.dataset.craneCategory;
-    selectedCraneCategory = nextCategory === "all" ? "" : nextCategory;
-    currentPage = 1;
-    updateCraneCategoryButtons();
-    renderVehicles();
-  });
-});
 updateCraneCategoryButtons();
 
 function applyCraneCategoryPage(){
