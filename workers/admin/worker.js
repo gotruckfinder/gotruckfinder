@@ -203,6 +203,18 @@ th:nth-child(4),td:nth-child(4){width:36%}
   <button type="button" onclick="loadVehicles()">Refresh</button>
 
 </div>
+<div id="bulkSubtypePanel" style="display:none;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;margin:12px 0;background:#eef4fb;border:1px solid #cbd9ea;border-radius:6px;">
+  <strong>Bulk Sub Category:</strong>
+  <span id="bulkSelectedCount">0 selected</span>
+  <select id="bulkTruckCraneSubtype" style="min-width:230px;">
+    <option value="">Select Truck Crane Brand</option>
+    <option value="XCMG Truck Mounted Crane">XCMG Truck Mounted Crane</option>
+    <option value="SANY Truck Mounted Crane">SANY Truck Mounted Crane</option>
+    <option value="Others Truck Mounted Crane">Others Truck Mounted Crane</option>
+  </select>
+  <button type="button" onclick="applyBulkTruckCraneSubtype()">Apply to Selected</button>
+  <button type="button" onclick="clearBulkVehicleSelection()">Clear Selection</button>
+</div>
 <!-- Add New Vehicle Form -->
 <div id="vehicleFormPanel" class="panel" style="display:none;margin-bottom:20px;">
 
@@ -451,6 +463,7 @@ th:nth-child(4),td:nth-child(4){width:36%}
 <table>
 <thead>
 <tr>
+<th style="width:42px;"><input id="selectVisibleTruckCranes" type="checkbox" title="Select all Truck Cranes on this page" onchange="toggleVisibleTruckCraneSelection(this.checked)"></th>
 <th>Vehicle Code</th>
 <th>Vehicle</th>
 <th>Category</th>
@@ -1667,6 +1680,79 @@ async function saveVehicle(event) {
   }
 }
 
+const selectedTruckCraneIds = new Set();
+
+function updateBulkSubtypePanel() {
+  const panel = document.getElementById("bulkSubtypePanel");
+  const count = document.getElementById("bulkSelectedCount");
+  const category = document.getElementById("categoryFilter").value;
+  if (panel) panel.style.display = category === "Truck Cranes" ? "flex" : "none";
+  if (count) count.textContent = selectedTruckCraneIds.size + " selected";
+}
+
+function toggleTruckCraneSelection(id, checked) {
+  if (checked) selectedTruckCraneIds.add(Number(id));
+  else selectedTruckCraneIds.delete(Number(id));
+  updateBulkSubtypePanel();
+  syncVisibleTruckCraneSelectAll();
+}
+
+function syncVisibleTruckCraneSelectAll() {
+  const boxes = Array.from(document.querySelectorAll(".vehicle-bulk-select:not(:disabled)"));
+  const selectAll = document.getElementById("selectVisibleTruckCranes");
+  if (!selectAll) return;
+  selectAll.checked = boxes.length > 0 && boxes.every(box => box.checked);
+  selectAll.indeterminate = boxes.some(box => box.checked) && !selectAll.checked;
+}
+
+function toggleVisibleTruckCraneSelection(checked) {
+  document.querySelectorAll(".vehicle-bulk-select:not(:disabled)").forEach(box => {
+    const id = Number(box.dataset.vehicleId);
+    box.checked = checked;
+    if (checked) selectedTruckCraneIds.add(id);
+    else selectedTruckCraneIds.delete(id);
+  });
+  updateBulkSubtypePanel();
+  syncVisibleTruckCraneSelectAll();
+}
+
+function clearBulkVehicleSelection() {
+  selectedTruckCraneIds.clear();
+  document.querySelectorAll(".vehicle-bulk-select").forEach(box => { box.checked = false; });
+  const selectAll = document.getElementById("selectVisibleTruckCranes");
+  if (selectAll) { selectAll.checked = false; selectAll.indeterminate = false; }
+  updateBulkSubtypePanel();
+}
+
+async function applyBulkTruckCraneSubtype() {
+  const ids = Array.from(selectedTruckCraneIds);
+  const subCategory = document.getElementById("bulkTruckCraneSubtype").value;
+  if (!ids.length) { alert("Please select at least one Truck Cranes product."); return; }
+  if (!["XCMG Truck Mounted Crane", "SANY Truck Mounted Crane", "Others Truck Mounted Crane"].includes(subCategory)) {
+    alert("Please select a valid Sub Category."); return;
+  }
+  if (!confirm("Update the Sub Category of " + ids.length + " selected Truck Cranes products to " + subCategory + "?")) return;
+  const button = document.querySelector("#bulkSubtypePanel button[onclick='applyBulkTruckCraneSubtype()']");
+  if (button) { button.disabled = true; button.textContent = "Updating..."; }
+  try {
+    const response = await fetch("/api/vehicles/bulk-subcategory", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids, sub_category: subCategory })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Bulk update failed");
+    alert("Successfully updated " + result.updated + " products.");
+    clearBulkVehicleSelection();
+    document.getElementById("bulkTruckCraneSubtype").value = "";
+    await loadVehicles();
+  } catch (error) {
+    alert("Bulk update failed: " + error.message);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Apply to Selected"; }
+  }
+}
+
 function getCurrentFilters() {
   return {
     search: document.getElementById("search").value.trim(),
@@ -1751,7 +1837,7 @@ async function loadVehicles() {
 document.getElementById("vehicles").innerHTML =
   (data.vehicles || []).map(v =>
     "<tr><td class='vehicle-code-cell' title='" + escapeHtml(v.vehicle_code) + "'>" + escapeHtml(v.vehicle_code) +
-    "</td><td class='vehicle-title-cell' title='" + escapeHtml(v.title) + "'>" + escapeHtml(v.title) +
+    "</td><td><input type='checkbox' class='vehicle-bulk-select' data-vehicle-id='" + Number(v.id) + "' " + (v.category === "Truck Cranes" ? "" : "disabled") + " " + (selectedTruckCraneIds.has(Number(v.id)) ? "checked" : "") + " onchange='toggleTruckCraneSelection(" + Number(v.id) + ",this.checked)'></td><td class='vehicle-title-cell' title='" + escapeHtml(v.title) + "'>" + escapeHtml(v.title) +
     "</td><td>" + escapeHtml(v.category) +
     "</td><td>" + escapeHtml(v.price || "—") +
     "</td><td class='action-cell'><div class='action-controls'>" +
@@ -1767,6 +1853,9 @@ document.getElementById("vehicles").innerHTML =
     "</div></td></tr>"
   ).join("");
 
+
+updateBulkSubtypePanel();
+syncVisibleTruckCraneSelectAll();
 
 const start = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
 const end = Math.min(currentPage * PAGE_SIZE, total);
@@ -2924,6 +3013,35 @@ async function handle(request, env) {
   // Check login session
   if (path === "/api/me" && method === "GET") {
     return json({ authenticated: true });
+  }
+
+  // Bulk update Truck Cranes Sub Category only; all other vehicle fields remain untouched.
+  if (path === "/api/vehicles/bulk-subcategory" && method === "POST") {
+    const data = await readJson(request);
+    const allowedSubCategories = new Set([
+      "XCMG Truck Mounted Crane",
+      "SANY Truck Mounted Crane",
+      "Others Truck Mounted Crane"
+    ]);
+    if (!Array.isArray(data.ids) || data.ids.length < 1 || data.ids.length > 100 ||
+        !allowedSubCategories.has(data.sub_category)) {
+      return json({ error: "Select 1 to 100 Truck Cranes products and a valid Sub Category." }, 400);
+    }
+    const ids = [...new Set(data.ids.map(id => Number(id)))];
+    if (ids.some(id => !Number.isSafeInteger(id) || id <= 0)) {
+      return json({ error: "Invalid vehicle selection." }, 400);
+    }
+    const placeholders = ids.map(() => "?").join(",");
+    const matching = await db.prepare(
+      `SELECT COUNT(*) AS total FROM vehicles WHERE category = 'Truck Cranes' AND id IN (${placeholders})`
+    ).bind(...ids).first();
+    if (Number(matching?.total || 0) !== ids.length) {
+      return json({ error: "One or more selected products are not Truck Cranes. No products were changed." }, 400);
+    }
+    await db.prepare(
+      `UPDATE vehicles SET sub_category = ?, updated_at = CURRENT_TIMESTAMP WHERE category = 'Truck Cranes' AND id IN (${placeholders})`
+    ).bind(data.sub_category, ...ids).run();
+    return json({ success: true, updated: ids.length });
   }
 
   // List and search vehicles
