@@ -24,11 +24,27 @@ export async function onRequest(context) {
 
   // The page is displayed under a nested URL. Make its relative scripts,
   // images and links resolve from the site root without changing its URL.
-  return new HTMLRewriter()
+  const rewrittenResponse = new HTMLRewriter()
     .on("head", {
       element(element) {
         element.prepend('<base href="/">', { html: true });
       }
     })
     .transform(response);
+
+  // This HTML is dynamically served for three different subcategory paths.
+  // Prevent a shared cached generic Truck Cranes response from being reused
+  // for another subcategory URL.
+  const headers = new Headers(rewrittenResponse.headers);
+  headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  headers.set("CDN-Cache-Control", "no-store");
+  headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+
+  return new Response(rewrittenResponse.body, {
+    status: rewrittenResponse.status,
+    statusText: rewrittenResponse.statusText,
+    headers
+  });
 }
