@@ -18,26 +18,22 @@ h1{font-size:26px}
 .panel{margin-top:24px}
 button{background:#182536;color:white;border:0;padding:11px 18px;border-radius:6px;cursor:pointer}
 input{padding:11px;border:1px solid #ddd;border-radius:6px;width:260px;max-width:100%}
-table{width:100%;border-collapse:collapse;margin-top:18px;table-layout:fixed}
-table th:nth-child(1),table td:nth-child(1){width:15%}
-table th:nth-child(2),table td:nth-child(2){width:29%}
-table th:nth-child(3),table td:nth-child(3){width:14%}
-table th:nth-child(4),table td:nth-child(4){width:14%}
-table th:nth-child(5),table td:nth-child(5){width:28%}
-.action-cell{overflow:visible}
-.action-controls{justify-content:flex-start;gap:5px}
-.action-controls button{padding:8px 9px;font-size:12px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;margin-top:18px;table-layout:auto}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle}
 th{color:#777}
-th:nth-child(1),td:nth-child(1){width:16%}
-th:nth-child(2),td:nth-child(2){width:34%}
-th:nth-child(3),td:nth-child(3){width:14%}
-th:nth-child(4),td:nth-child(4){width:36%}
-.vehicle-code-cell,.vehicle-title-cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.action-cell{white-space:nowrap}
-.action-controls{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
-.action-controls select{max-width:108px;min-width:88px;padding:8px 5px}
-.action-controls button{padding:9px 12px;white-space:nowrap;font-size:13px;flex:0 0 auto}
+table th:nth-child(1),table td:nth-child(1){width:34px;min-width:34px;max-width:34px;padding-left:7px;padding-right:4px}
+table th:nth-child(2),table td:nth-child(2){width:150px;min-width:150px}
+table th:nth-child(3),table td:nth-child(3){width:auto}
+table th:nth-child(4),table td:nth-child(4){width:135px}
+table th:nth-child(5),table td:nth-child(5){width:95px}
+table th:nth-child(6),table td:nth-child(6){width:260px}
+.vehicle-bulk-select,#selectVisibleTruckCranes{width:14px;height:14px;margin:0;vertical-align:middle}
+.vehicle-code-cell{white-space:nowrap}
+.vehicle-title-cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.action-cell{white-space:nowrap;overflow:visible}
+.action-controls{display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:nowrap;white-space:nowrap}
+.action-controls select{max-width:100px;min-width:82px;padding:7px 4px}
+.action-controls button{padding:7px 8px;white-space:nowrap;font-size:12px;flex:0 0 auto}
 @media(max-width:900px){.panel{overflow-x:auto}table{min-width:900px}}
 #message{color:#777;margin-top:15px}
 @media(max-width:700px){
@@ -1836,8 +1832,8 @@ async function loadVehicles() {
 
 document.getElementById("vehicles").innerHTML =
   (data.vehicles || []).map(v =>
-    "<tr><td class='vehicle-code-cell' title='" + escapeHtml(v.vehicle_code) + "'>" + escapeHtml(v.vehicle_code) +
-    "</td><td><input type='checkbox' class='vehicle-bulk-select' data-vehicle-id='" + Number(v.id) + "' " + (v.category === "Truck Cranes" ? "" : "disabled") + " " + (selectedTruckCraneIds.has(Number(v.id)) ? "checked" : "") + " onchange='toggleTruckCraneSelection(" + Number(v.id) + ",this.checked)'></td><td class='vehicle-title-cell' title='" + escapeHtml(v.title) + "'>" + escapeHtml(v.title) +
+    "<tr><td><input type='checkbox' class='vehicle-bulk-select' data-vehicle-id='" + Number(v.id) + "' " + (v.category === "Truck Cranes" ? "" : "disabled") + " " + (selectedTruckCraneIds.has(Number(v.id)) ? "checked" : "") + " onchange='toggleTruckCraneSelection(" + Number(v.id) + ",this.checked)'></td><td class='vehicle-code-cell' title='" + escapeHtml(v.vehicle_code) + "'>" + escapeHtml(v.vehicle_code) +
+    "</td><td class='vehicle-title-cell' title='" + escapeHtml(v.title) + "'>" + escapeHtml(v.title) +
     "</td><td>" + escapeHtml(v.category) +
     "</td><td>" + escapeHtml(v.price || "—") +
     "</td><td class='action-cell'><div class='action-controls'>" +
