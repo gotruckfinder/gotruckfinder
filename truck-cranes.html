@@ -796,6 +796,17 @@ let selectedCraneCategory = craneCategorySlugs[window.location.pathname.toLowerC
 
 function matchesCraneCategory(vehicle){
   if(!selectedCraneCategory) return true;
+
+  // Admin assigns the dedicated Sub Category field; use it as the source
+  // of truth so the three category URLs match the backend assignments.
+  const subCategory = String(vehicle.sub_category || vehicle.subCategory || "").trim().toLowerCase();
+  if(subCategory){
+    if(selectedCraneCategory === "xcmg") return subCategory === "xcmg truck mounted crane";
+    if(selectedCraneCategory === "sany") return subCategory === "sany truck mounted crane";
+    return subCategory === "others truck mounted crane";
+  }
+
+  // Backward-compatible fallback for legacy static inventory records.
   const craneBrand = String(vehicle.crane || "").trim().toLowerCase();
   if(selectedCraneCategory === "xcmg") return craneBrand.includes("xcmg");
   if(selectedCraneCategory === "sany") return craneBrand.includes("sany");
