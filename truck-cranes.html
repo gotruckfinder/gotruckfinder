@@ -793,7 +793,7 @@ const craneCategorySlugs = {
   "/truck-cranes/others": "others"
 };
 // Cloudflare may normalize the trailing slash; match both URL forms.
-const normalizedCranePath = window.location.pathname.toLowerCase().replace(/\\/+$/, "");
+const normalizedCranePath = window.location.pathname.toLowerCase().replace(/\/+$/, "");
 let selectedCraneCategory = craneCategorySlugs[normalizedCranePath] || "";
 
 function matchesCraneCategory(vehicle){
