@@ -245,6 +245,15 @@ th:nth-child(4),td:nth-child(4){width:36%}
           <option value="Water Trucks">Water Trucks</option>
         </select>
       </div>
+      <div id="truckCraneSubtypeField" style="display:none;">
+        <label>Truck Crane Sub Category *</label>
+        <select id="truckCraneSubtype" name="crane_sub_category">
+          <option value="">Select Truck Crane Brand</option>
+          <option value="XCMG Truck Mounted Crane">XCMG Truck Mounted Crane</option>
+          <option value="SANY Truck Mounted Crane">SANY Truck Mounted Crane</option>
+          <option value="Others Truck Mounted Crane">Others Truck Mounted Crane</option>
+        </select>
+      </div>
       <div id="generalSubtypeField" style="display:none;">
         <label>Sub Category</label>
         <input id="generalSubtype" placeholder="Enter vehicle subcategory">
@@ -473,8 +482,10 @@ function toggleCategoryFields() {
   const isSanitation = category === "Sanitation Trucks";
   const isTruckCrane = category === "Truck Cranes";
   const sanitationField = document.getElementById("sanitationSubtypeField");
+  const truckCraneSubtypeField = document.getElementById("truckCraneSubtypeField");
   const generalField = document.getElementById("generalSubtypeField");
   const sanitationSubtype = document.getElementById("sanitationSubtype");
+  const truckCraneSubtype = document.getElementById("truckCraneSubtype");
   const generalSubtype = document.getElementById("generalSubtype");
   const videoField = document.getElementById("vehicleVideoField");
   const craneField = document.getElementById("craneSpecificationsField");
@@ -509,7 +520,9 @@ function toggleCategoryFields() {
   if (mileageField) mileageField.placeholder = isTankTruck ? "Enter tank volume, e.g. 28.5" : "Enter mileage in km";
   const subtypeValue = isSanitation
     ? (sanitationSubtype ? sanitationSubtype.value : "")
-    : (generalSubtype ? generalSubtype.value : "");
+    : (isTruckCrane
+      ? (truckCraneSubtype ? truckCraneSubtype.value : "")
+      : (generalSubtype ? generalSubtype.value : ""));
   const specificationPrompts = {
     "Truck Cranes": "Crane tonnage, boom sections and length, maximum lifting moment, working radius, outrigger span, lifting configuration.",
     "Aerial Work Platforms": "Maximum working height, platform height, rated load, platform type, working radius, chassis and stabilizer configuration.",
@@ -528,7 +541,8 @@ function toggleCategoryFields() {
     specificationsField.placeholder = prompt;
   }
   if (sanitationField) sanitationField.style.display = isSanitation ? "block" : "none";
-  if (generalField) generalField.style.display = category && !isSanitation ? "block" : "none";
+  if (truckCraneSubtypeField) truckCraneSubtypeField.style.display = isTruckCrane ? "block" : "none";
+  if (generalField) generalField.style.display = category && !isSanitation && !isTruckCrane ? "block" : "none";
   if (videoField) videoField.style.display = "block";
   if (craneField) craneField.style.display = isTruckCrane ? "block" : "none";
   if (aerialBoomLengthField) aerialBoomLengthField.style.display = category === "Aerial Work Platforms" ? "block" : "none";
@@ -537,8 +551,12 @@ function toggleCategoryFields() {
     sanitationSubtype.disabled = !isSanitation;
     sanitationSubtype.required = isSanitation;
   }
+  if (truckCraneSubtype) {
+    truckCraneSubtype.disabled = !isTruckCrane;
+    truckCraneSubtype.required = isTruckCrane;
+  }
   if (generalSubtype) {
-    generalSubtype.disabled = !category || isSanitation;
+    generalSubtype.disabled = !category || isSanitation || isTruckCrane;
     generalSubtype.required = false;
   }
 }
@@ -865,7 +883,9 @@ async function editVehicle(id) {
     const driveTypeField = form.elements.namedItem("drive_type");
     if (driveTypeField) driveTypeField.value = vehicle.location || "";
     const generalSubtype = document.getElementById("generalSubtype");
+    const truckCraneSubtype = document.getElementById("truckCraneSubtype");
     if (generalSubtype) generalSubtype.value = vehicle.sub_category || "";
+    if (truckCraneSubtype) truckCraneSubtype.value = vehicle.sub_category || "";
     toggleCategoryFields();
     editingVehicleId = Number(vehicle.id);
 
@@ -1487,9 +1507,13 @@ async function saveVehicle(event) {
     data.featured_order = Number(form.elements.featured_order.value || 1);
     const selectedCategory = form.elements.category.value;
     const generalSubtype = document.getElementById("generalSubtype");
-    if (selectedCategory !== "Sanitation Trucks") {
+    const truckCraneSubtype = document.getElementById("truckCraneSubtype");
+    if (selectedCategory === "Truck Cranes") {
+      data.sub_category = truckCraneSubtype ? truckCraneSubtype.value : "";
+    } else if (selectedCategory !== "Sanitation Trucks") {
       data.sub_category = generalSubtype ? generalSubtype.value.trim() : "";
     }
+    delete data.crane_sub_category;
     toggleCategoryFields();
 
     const numberFields = [
