@@ -112,6 +112,20 @@ h1{
   font-size:14px;
 }
 
+.subtype-filters{
+  display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px;
+}
+.subtype-filter{
+  border:1px solid #cbdaf1;border-radius:7px;background:#fff;color:var(--blue);
+  padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.subtype-filter:hover,.subtype-filter.active{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+}
+.subtype-filter:focus-visible{outline:3px solid #9fc5ff;outline-offset:2px}
+@media(max-width:600px){.subtype-filters{gap:7px}.subtype-filter{flex:1 1 calc(50% - 7px);padding:10px 8px;font-size:12px}}
+
 .inventory-count{
   margin-bottom:18px;
   color:#71809a;
@@ -599,6 +613,13 @@ Contact Truck Finder for vehicle details, photos and export quotations.
   </div>
 </div>
 
+<div class="subtype-filters" id="truckCraneSubtypeFilters" role="group" aria-label="Filter by truck crane brand">
+  <button type="button" class="subtype-filter" data-crane-category="all" aria-pressed="false">All Truck Cranes</button>
+  <button type="button" class="subtype-filter" data-crane-category="xcmg" aria-pressed="false">XCMG Truck Mounted Crane</button>
+  <button type="button" class="subtype-filter" data-crane-category="sany" aria-pressed="false">SANY Truck Mounted Crane</button>
+  <button type="button" class="subtype-filter" data-crane-category="others" aria-pressed="false">Others Truck Mounted Crane</button>
+</div>
+
 <h2 class="section-title">Available Truck Cranes</h2>
 
 <div id="vehicleCount" class="inventory-count"></div>
@@ -780,6 +801,25 @@ function matchesCraneCategory(vehicle){
   if(selectedCraneCategory === "sany") return craneBrand.includes("sany");
   return !craneBrand.includes("xcmg") && !craneBrand.includes("sany");
 }
+
+const craneCategoryButtons = Array.from(document.querySelectorAll("#truckCraneSubtypeFilters [data-crane-category]"));
+function updateCraneCategoryButtons(){
+  craneCategoryButtons.forEach(button=>{
+    const active = button.dataset.craneCategory === (selectedCraneCategory || "all");
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",active ? "true" : "false");
+  });
+}
+craneCategoryButtons.forEach(button=>{
+  button.addEventListener("click",()=>{
+    const nextCategory = button.dataset.craneCategory;
+    selectedCraneCategory = nextCategory === "all" ? "" : nextCategory;
+    currentPage = 1;
+    updateCraneCategoryButtons();
+    renderVehicles();
+  });
+});
+updateCraneCategoryButtons();
 
 function applyCraneCategoryPage(){
   if(!selectedCraneCategory) return;
