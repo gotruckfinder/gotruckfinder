@@ -50,7 +50,7 @@ function sanitizePreviewHtml(input){
         if((value.startsWith("/")&&!value.startsWith("//"))||value.startsWith("#"))keep=true;
         else{try{keep=new URL(value).protocol==="https:"}catch{}}
       }else if(tag==="img"&&name==="src"){
-        try{const u=new URL(value);keep=u.protocol==="https:"&&u.hostname==="images.gotruckfinder.com"&&u.pathname.startsWith("/buying-guides/")&&!u.search&&!u.hash;if(keep)child.setAttribute("src",u.href)}catch{}
+        try{const u=new URL(value);keep=u.protocol==="https:"&&u.hostname==="images.gotruckfinder.com"&&(u.pathname.startsWith("/buying-guides/")||u.pathname.startsWith("/vehicles/"))&&!u.search&&!u.hash;if(keep)child.setAttribute("src",u.href)}catch{}
       }else if((tag==="img"||tag==="a"||tag==="th"||tag==="td")&&(name==="alt"||name==="title"))keep=true;
       else if(["width","height","colspan","rowspan"].includes(name)&&/^\d{1,4}$/.test(value))keep=true;
       if(!keep)child.removeAttribute(attr.name);
