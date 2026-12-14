@@ -1295,7 +1295,8 @@ function renderVehicles(){
 function setInventory(allVehicles){
   vehicles = (Array.isArray(allVehicles) ? allVehicles : []).filter(v =>
     v.category === "Truck Cranes" &&
-    ["Available", "Sold"].includes(String(v.status || "").trim())
+    ["Available", "Sold"].includes(String(v.status || "").trim()) &&
+    matchesCraneCategory(v)
   );
 
   addOptions(chassisBrandFilter, vehicles.map(getChassisBrand));
