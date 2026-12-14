@@ -14,6 +14,9 @@ export async function onRequest(context) {
   // visitor's original /truck-cranes/<subcategory>/ URL unchanged.
   const assetUrl = new URL(context.request.url);
   assetUrl.pathname = "/truck-cranes";
+  // Keep the internally rewritten asset cache key unique per subcategory.
+  // The public browser URL remains /truck-cranes/<subcategory>/.
+  assetUrl.searchParams.set("__crane_subcategory", subcategory);
 
   const assetRequest = new Request(assetUrl.toString(), context.request);
   const response = await context.next(assetRequest);
