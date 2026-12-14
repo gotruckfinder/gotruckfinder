@@ -788,11 +788,13 @@ const priceFilter = document.getElementById("priceFilter");
 const tonFilter = document.getElementById("tonFilter");
 const chassisBrandFilter = document.getElementById("chassisBrandFilter");
 const craneCategorySlugs = {
-  "/truck-cranes/xcmg/": "xcmg",
-  "/truck-cranes/sany/": "sany",
-  "/truck-cranes/others/": "others"
+  "/truck-cranes/xcmg": "xcmg",
+  "/truck-cranes/sany": "sany",
+  "/truck-cranes/others": "others"
 };
-let selectedCraneCategory = craneCategorySlugs[window.location.pathname.toLowerCase()] || "";
+// Cloudflare may normalize the trailing slash; match both URL forms.
+const normalizedCranePath = window.location.pathname.toLowerCase().replace(/\\/+$/, "");
+let selectedCraneCategory = craneCategorySlugs[normalizedCranePath] || "";
 
 function matchesCraneCategory(vehicle){
   if(!selectedCraneCategory) return true;
