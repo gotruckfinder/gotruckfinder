@@ -266,7 +266,7 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
     <a class="nav-link" href="index.html">HOME</a>
     <div class="nav-dropdown">
       <button class="nav-products" type="button" aria-expanded="false">PRODUCTS <span aria-hidden="true">⌄</span></button>
-      <div class="nav-dropdown-menu"><a href="truck-cranes.html">TRUCK CRANES</a>
+      <div class="nav-dropdown-menu"><div class="nav-subdropdown"><button class="nav-subproducts" type="button" aria-expanded="false">TRUCK CRANES <span aria-hidden="true">›</span></button><div class="nav-subdropdown-menu"><a href="/truck-cranes/xcmg/">XCMG TRUCK MOUNTED CRANE</a><a href="/truck-cranes/sany/">SANY TRUCK MOUNTED CRANE</a><a href="/truck-cranes/others/">OTHERS TRUCK MOUNTED CRANE</a></div></div>
       <a href="aerial-work-platforms.html">AERIAL WORK PLATFORMS</a>
       <a href="sanitation-trucks.html">SANITATION TRUCKS</a>
       <a href="tank-trucks.html">TANK TRUCKS</a></div>
@@ -569,6 +569,7 @@ document.querySelectorAll(".site-header").forEach(function(header){
 <script src="category-vehicles.js?v=20261210-mobile-webp1"></script>
 
 <script src="/footer.js?v=12" defer></script>
+<script>(function(){document.querySelectorAll(".site-header .nav-subproducts").forEach(function(button){button.addEventListener("click",function(){var item=button.closest(".nav-subdropdown");if(!item)return;var open=item.classList.toggle("submenu-open");button.setAttribute("aria-expanded",String(open));});});})();</script>
 </body>
 </html>
 
