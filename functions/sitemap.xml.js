@@ -104,6 +104,8 @@ export async function onRequest(context) {
   for (const guide of buyingGuides) {
     const slug = String(guide?.slug || "").trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+    // This guide remains canonical at its legacy URL; omit the duplicate path.
+    if (slug === "second-hand-truck-mounted-crane-buying-guide") continue;
     const url = SITE_ORIGIN + "/buying-guides/" + encodeURIComponent(slug) + "/";
     if (!seen.has(url)) { seen.add(url); urls.push(url); }
   }
