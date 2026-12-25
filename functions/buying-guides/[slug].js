@@ -77,6 +77,15 @@ export async function onRequest(context) {
   }
   const slug = String(context.params?.slug || "").trim();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return new Response("Not Found",{status:404});
+  if (slug === "second-hand-truck-mounted-crane-buying-guide") {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        "Location": PUBLIC_ORIGIN + "/second-hand-truck-mounted-crane-buying-guide",
+        "Cache-Control": "public, max-age=3600"
+      }
+    });
+  }
   let item;
   try {
     const response = await fetch(SITE_ORIGIN + "/api/public/buying-guides/" + encodeURIComponent(slug), {
