@@ -181,17 +181,26 @@
  function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function rich(value){
   const doc=new DOMParser().parseFromString(String(value||""),"text/html");
-  const allowed=new Set(["P","BR","STRONG","B","EM","I","U","UL","OL","LI","H2","H3","BLOCKQUOTE","DIV","SPAN","IMG","A","TABLE","THEAD","TBODY","TR","TH","TD"]);
-  const clean=node=>Array.from(node.childNodes).forEach(ch=>{
+  const allowed=new Set(["P","BR","STRONG","B","EM","I","U","UL","OL","LI","H1","H2","H3","H4","BLOCKQUOTE","DIV","SPAN","IMG","A","TABLE","THEAD","TBODY","TR","TH","TD","FIGURE","FIGCAPTION","HR","PRE","CODE"]);
+  const dangerous=new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","SVG","MATH","TEMPLATE"]);
+  const cleanNode=ch=>{
    if(ch.nodeType===Node.ELEMENT_NODE){
-    if(!allowed.has(ch.tagName)){ch.replaceWith(document.createTextNode(ch.textContent||""));return;}
+    if(dangerous.has(ch.tagName)){ch.remove();return;}
+    if(!allowed.has(ch.tagName)){
+     const parent=ch.parentNode;
+     const children=Array.from(ch.childNodes);
+     ch.replaceWith(...children);
+     children.forEach(cleanNode);
+     return;
+    }
     Array.from(ch.attributes).forEach(a=>{if(ch.tagName==="IMG"&&["src","alt","title","width","height"].includes(a.name))return;if(ch.tagName==="A"&&["href","title"].includes(a.name))return;ch.removeAttribute(a.name);});
     if(ch.tagName==="IMG"){try{const u=new URL(ch.getAttribute("src")||"",location.href);if(u.protocol!=="https:"){ch.remove();return;}}catch{ch.remove();return;}ch.loading="lazy";}
     if(ch.tagName==="A"){try{const u=new URL(ch.getAttribute("href")||"",location.href);if(u.protocol!=="https:")ch.removeAttribute("href");else{ch.rel="noopener noreferrer";ch.target="_blank";}}catch{ch.removeAttribute("href");}}
-    clean(ch);
+    Array.from(ch.childNodes).forEach(cleanNode);
    }else if(ch.nodeType!==Node.TEXT_NODE)ch.remove();
-  });
-  clean(doc.body);return doc.body.innerHTML;
+  };
+  Array.from(doc.body.childNodes).forEach(cleanNode);
+  return doc.body.innerHTML;
  }
  if(!slug){target.innerHTML='<div class="detail-state">Content not found.</div>';return;}
  fetch("https://gotruckfinder.com/api/public/news",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Unable to load content.");return r.json();}).then(data=>{
