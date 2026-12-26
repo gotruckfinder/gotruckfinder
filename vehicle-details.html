@@ -524,14 +524,9 @@ footer{
         type="tel" maxlength="50"
         placeholder="Include country code">
 
-      <label for="inquiryEmail">Email Address</label>
-      <input id="inquiryEmail" name="email"
-        type="email" maxlength="254">
-
-      <label for="inquiryMessage">Message</label>
-      <textarea id="inquiryMessage" name="message"
-        maxlength="3000"
-        placeholder="Please tell us what information you need."></textarea>
+      <label for="inquiryVehicle">Vehicle Required</label>
+      <input id="inquiryVehicle" name="vehicleTitle"
+        type="text" maxlength="200" readonly>
 
       <button class="inquiry-submit" id="inquirySubmit"
         type="submit">Submit Inquiry</button>
@@ -975,6 +970,7 @@ if(!vehicle){
   email.textContent = "Inquiry Now";
 
   email.addEventListener("click", () => {
+    document.getElementById("inquiryVehicle").value = vehicle.title || "";
     document.getElementById("inquiryModal").classList.add("show");
     document.getElementById("inquiryName").focus();
   });
@@ -1385,13 +1381,11 @@ inquiryForm.addEventListener("submit", async (event) => {
   const formData = new FormData(inquiryForm);
 
   const inquiryData = {
-    name: formData.get("name").trim(),
-    country: formData.get("country").trim(),
-    whatsapp: formData.get("whatsapp").trim(),
-    email: formData.get("email").trim(),
-    message: formData.get("message").trim(),
-    vehicleId: vehicle.id,
-    vehicleTitle: vehicle.title
+    name: String(formData.get("name") || "").trim(),
+    country: String(formData.get("country") || "").trim(),
+    whatsapp: String(formData.get("whatsapp") || "").trim(),
+    vehicleTitle: String(formData.get("vehicleTitle") || "").trim(),
+    pageUrl: window.location.href
   };
 
   try {
