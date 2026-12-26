@@ -802,11 +802,9 @@ nav a:nth-child(6){
     const data = {
       name: String(formData.get("name") || "").trim(),
       country: String(formData.get("country") || "").trim(),
-      email: String(formData.get("email") || "").trim(),
       whatsapp: String(formData.get("whatsapp") || "").trim(),
       vehicleTitle: String(formData.get("vehicleTitle") || "").trim(),
-      vehicleId: "",
-      message: String(formData.get("message") || "").trim()
+      pageUrl: window.location.href
     };
 
     status.className = "";
