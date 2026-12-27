@@ -615,7 +615,7 @@ Contact Truck Finder for vehicle details, photos and export quotations.
 </div>
 
 <nav class="subtype-filters" id="truckCraneSubtypeFilters" aria-label="Truck crane categories">
-  <a class="subtype-filter" data-crane-category="all" href="//truck-cranes">All Truck Cranes</a>
+  <a class="subtype-filter" data-crane-category="all" href="/truck-cranes">All Truck Cranes</a>
   <a class="subtype-filter" data-crane-category="xcmg" href="/truck-cranes/xcmg/">XCMG Truck Mounted Crane</a>
   <a class="subtype-filter" data-crane-category="sany" href="/truck-cranes/sany/">SANY Truck Mounted Crane</a>
   <a class="subtype-filter" data-crane-category="others" href="/truck-cranes/others/">Others Truck Mounted Crane</a>
@@ -845,7 +845,7 @@ function applyCraneCategoryPage(){
   const intro = document.querySelector("main .intro");
   if(intro) intro.textContent = "Explore our selection of " + details.name + " truck-mounted cranes from China. Compare available lifting capacities, truck chassis and configurations. Contact Truck Finder for vehicle details, photos and export quotations.";
   const crumb = document.querySelector("main .crumb");
-  if(crumb) crumb.innerHTML = '<a href="/">Home</a> &nbsp;›&nbsp; <a href="//truck-cranes">Truck Cranes</a> &nbsp;›&nbsp; ' + details.name;
+  if(crumb) crumb.innerHTML = '<a href="/">Home</a> &nbsp;›&nbsp; <a href="/truck-cranes">Truck Cranes</a> &nbsp;›&nbsp; ' + details.name;
   const inventoryHeading = Array.from(document.querySelectorAll("main h2.section-title")).find(el=>el.textContent.includes("Available Truck Cranes"));
   if(inventoryHeading) inventoryHeading.textContent = "Available " + details.name + " Truck Cranes";
 }
