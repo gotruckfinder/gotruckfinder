@@ -6,8 +6,10 @@ const STATIC_URLS = [
   "/aerial-work-platforms",
   "/sanitation-trucks",
   "/tank-trucks",
-  "/about-us.html",
-  "/our-service.html",
+  "/about-us",
+  "/our-service",
+  "/news",
+  "/video",
   "/buying-guides/",
   "/second-hand-truck-mounted-crane-buying-guide"
 ];
