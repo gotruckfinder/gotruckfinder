@@ -458,6 +458,7 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
   const buttons=Array.from(filters.querySelectorAll("[data-subtype]"));
   let activeSubtype="all";
   let inventory=[];
+  let inventoryReady=false;
   let selectedSanitationVehicle=null;
 
   function subtypeOf(vehicle){
@@ -528,6 +529,12 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
   }
 
   function render(){
+    if(!inventoryReady){
+      grid.replaceChildren();
+      count.textContent="Loading available vehicles...";
+      empty.hidden=true;
+      return;
+    }
     const available=inventory.filter(v=>v.category==="Sanitation Trucks"&&["Available","Sold"].includes(String(v.status||"").trim()));
     const subtypeFiltered=activeSubtype==="all"?available:available.filter(v=>subtypeOf(v)===activeSubtype);
     const filtered=sortByPriceThenUploadTime(subtypeFiltered.filter(v=>!searchTerm||String(v.title||"").toLowerCase().includes(searchTerm)));
@@ -582,10 +589,25 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
       addTextLine(specs,"Year",vehicle.year);
       addTextLine(specs,"Capacity",vehicle.capacity||vehicle.ton);
       addTextLine(specs,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
+      const price=document.createElement("p");
+      price.className="category-vehicle-price";
+      const rawMin=vehicle.priceUSD??vehicle.price_usd??vehicle.priceMinUSD??vehicle.price_min_usd;
+      const rawMax=vehicle.priceMaxUSD??vehicle.price_max_usd;
+      const minPrice=rawMin===null||rawMin===undefined||rawMin===""?NaN:Number(String(rawMin).replace(/[$,\s]/g,""));
+      const maxPrice=rawMax===null||rawMax===undefined||rawMax===""?minPrice:Number(String(rawMax).replace(/[$,\s]/g,""));
+      const rawPrice=String(vehicle.price||"").trim();
+      const fmt=new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+      if(Number.isFinite(minPrice)&&minPrice>0){
+        price.textContent="$"+fmt.format(minPrice)+(Number.isFinite(maxPrice)&&maxPrice>minPrice?" - $"+fmt.format(maxPrice):"");
+      }else if(/^\$?\s*\d[\d,]*(?:\.\d+)?$/.test(rawPrice)){
+        price.textContent="$"+fmt.format(Number(rawPrice.replace(/[$,\s]/g,"")));
+      }else{
+        price.textContent=rawPrice||"Contact for Price";
+      }
       const detailsHint=document.createElement("span");
       detailsHint.className="sanitation-details-hint";
       detailsHint.textContent="View Details →";
-      body.append(heading,specs,detailsHint);
+      body.append(heading,specs,price,detailsHint);
       link.append(image,body);
       if(isSold){
         card.appendChild(link);
@@ -613,11 +635,14 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
     render();
   }));
 
-  render();
+  count.textContent="Loading available vehicles...";
+  empty.hidden=true;
   if(window.TRUCK_FINDER_VEHICLES_READY&&typeof window.TRUCK_FINDER_VEHICLES_READY.then==="function"){
-    window.TRUCK_FINDER_VEHICLES_READY.then(data=>{inventory=Array.isArray(data)?data:[];render();});
+    window.TRUCK_FINDER_VEHICLES_READY.then(data=>{inventory=Array.isArray(data)?data:[];inventoryReady=true;render();})
+      .catch(()=>{inventory=Array.isArray(window.TRUCK_FINDER_VEHICLES)?window.TRUCK_FINDER_VEHICLES:[];inventoryReady=true;render();});
   }else{
     inventory=Array.isArray(window.TRUCK_FINDER_VEHICLES)?window.TRUCK_FINDER_VEHICLES:[];
+    inventoryReady=true;
     render();
   }
 })();
