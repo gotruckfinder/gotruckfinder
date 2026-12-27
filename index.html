@@ -601,18 +601,20 @@ nav a:nth-child(6){
 }
 </style>
 
+  <link rel="stylesheet" href="/site-header.css?v=20261227-1">
 </head>
 <body>
 <header class="topbar site-header home-header">
   
-  <button class="nav-toggle" type="button" aria-label="OPEN MENU" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+    <a class="brand" href="/" aria-label="TRUCK FINDER HOME">TRUCK <span>FINDER</span></a>
+<button class="nav-toggle" type="button" aria-label="OPEN MENU" aria-expanded="false"><span aria-hidden="true">☰</span></button>
   <nav class="site-nav" aria-label="MAIN NAVIGATION">
     <a class="nav-link" href="#home">HOME</a>
     <div class="nav-dropdown">
-      <button class="nav-products" type="button" aria-expanded="false">PRODUCTS <span aria-hidden="true">⌄</span></button>
+      <button class="nav-products" type="button" aria-expanded="false">PRODUCTS <span class="nav-chevron" aria-hidden="true"></span></button>
       <div class="nav-dropdown-menu">
         <div class="nav-subdropdown">
-          <button class="nav-subproducts" type="button" aria-expanded="false">TRUCK CRANES <span aria-hidden="true">›</span></button>
+          <button class="nav-subproducts" type="button" aria-expanded="false">TRUCK CRANES <span class="nav-chevron-right" aria-hidden="true"></span></button>
           <div class="nav-subdropdown-menu">
             <a href="https://gotruckfinder.com/truck-cranes/xcmg/">XCMG TRUCK MOUNTED CRANE</a>
             <a href="https://gotruckfinder.com/truck-cranes/sany/">SANY TRUCK MOUNTED CRANE</a>
@@ -627,7 +629,7 @@ nav a:nth-child(6){
     <a class="nav-link" href="/news">NEWS</a>
     <a class="nav-link" href="/video">VIDEO</a>
     <div class="nav-dropdown">
-      <button class="nav-products" type="button" aria-expanded="false">OUR SERVICE <span aria-hidden="true">⌄</span></button>
+      <button class="nav-products" type="button" aria-expanded="false">OUR SERVICE <span class="nav-chevron" aria-hidden="true"></span></button>
       <div class="nav-dropdown-menu">
         <a href="/our-service">OUR SERVICE</a>
         <a href="/about-us">ABOUT US</a>
@@ -1135,6 +1137,6 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
 </script>
 
 
-<script src="/footer.js?v=15" defer></script>
+<script src="/footer.js?v=20261227-2" defer></script>
 </body>
 </html>
