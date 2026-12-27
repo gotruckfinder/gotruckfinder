@@ -784,6 +784,7 @@ const emptyMessage = document.getElementById("emptyMessage");
 const vehicleCount = document.getElementById("vehicleCount");
 const pagination = document.getElementById("pagination");
 const pageSize = 6;
+let inventoryReady = false;
 let currentPage = 1;
 
 const priceFilter = document.getElementById("priceFilter");
@@ -1105,6 +1106,14 @@ inquiryForm.addEventListener("submit",async(event)=>{
 
 function renderVehicles(){
 
+  if(!inventoryReady){
+    grid.replaceChildren();
+    vehicleCount.textContent = "Loading available vehicles...";
+    emptyMessage.style.display = "none";
+    pagination.innerHTML = "";
+    return;
+  }
+
   const filtered = sortByPriceThenUploadTime(vehicles.filter(v=>
     matchesCraneCategory(v) &&
     matchesPrice(v,priceFilter.value) &&
@@ -1310,14 +1319,20 @@ function setInventory(allVehicles){
   renderVehicles();
 }
 
-// First paint uses the local inventory and does not wait for the network.
-setInventory(window.TRUCK_FINDER_VEHICLES || []);
-
-// Refresh the listing when the API completes. Failure/timeout resolves to
-// the same static inventory, so the existing cards remain available.
+// Do not show a partial static count before the authoritative inventory is ready.
+vehicleCount.textContent = "Loading available vehicles...";
 if(window.TRUCK_FINDER_VEHICLES_READY &&
    typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function"){
-  window.TRUCK_FINDER_VEHICLES_READY.then(setInventory);
+  window.TRUCK_FINDER_VEHICLES_READY.then(function(data){
+    inventoryReady = true;
+    setInventory(data);
+  }).catch(function(){
+    inventoryReady = true;
+    setInventory(window.TRUCK_FINDER_VEHICLES || []);
+  });
+}else{
+  inventoryReady = true;
+  setInventory(window.TRUCK_FINDER_VEHICLES || []);
 }
 </script>
 
