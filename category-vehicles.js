@@ -8,6 +8,9 @@
   const empty = document.getElementById("categoryVehicleEmpty");
   const searchInput = document.getElementById("categoryVehicleSearch");
   let searchTerm = "";
+  let currentVehicles = Array.isArray(window.TRUCK_FINDER_VEHICLES) ? window.TRUCK_FINDER_VEHICLES : [];
+  const vehiclesReady = window.TRUCK_FINDER_VEHICLES_READY && typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function";
+  let inventoryReady = !vehiclesReady;
   if (!grid || !count || !empty) return;
 
   function addLine(parent, label, value) {
@@ -24,6 +27,11 @@
   }
 
   function render(allVehicles) {
+    if (!inventoryReady) {
+      count.textContent = "Loading available vehicles...";
+      empty.hidden = true;
+      return;
+    }
     const targetCategory = normalizeCategory(category);
     const vehicles = (Array.isArray(allVehicles) ? allVehicles : []).filter(vehicle => {
       const status = String(vehicle.status || "").trim().toLowerCase();
@@ -86,7 +94,7 @@
       card.className = "category-vehicle-card";
       const link = document.createElement("a");
       link.className = "category-vehicle-link";
-      link.href = "vehicle-details.html?id=" + encodeURIComponent(vehicle.id);
+      link.href = "/vehicle-details?id=" + encodeURIComponent(vehicle.id);
       if (vehicle.image) {
         const picture = document.createElement("picture");
         picture.style.display = "block";
@@ -140,7 +148,15 @@
       }
       const price = document.createElement("p");
       price.className = "category-vehicle-price";
-      price.textContent = vehicle.price || "Contact for Price";
+      const usdValue = Number(vehicle.priceUSD);
+      const rawPrice = String(vehicle.price || "").trim();
+      if (vehicle.priceUSD !== null && vehicle.priceUSD !== "" && Number.isFinite(usdValue) && usdValue > 0) {
+        price.textContent = "$" + usdValue.toLocaleString("en-US");
+      } else if (/^\$?\s*\d+(?:\.\d+)?$/.test(rawPrice)) {
+        price.textContent = "$" + Number(rawPrice.replace(/[$,\s]/g, "")).toLocaleString("en-US");
+      } else {
+        price.textContent = rawPrice || "Contact for Price";
+      }
       body.appendChild(price);
       const hint = document.createElement("span");
       hint.className = "details-hint";
@@ -166,11 +182,24 @@
     });
   }
 
-  if (searchInput) searchInput.addEventListener("input", function () { searchTerm = searchInput.value.trim().toLowerCase(); render(window.TRUCK_FINDER_VEHICLES || []); });
+  if (searchInput) searchInput.addEventListener("input", function () {
+    searchTerm = searchInput.value.trim().toLowerCase();
+    render(currentVehicles);
+  });
 
-  render(window.TRUCK_FINDER_VEHICLES || []);
-  if (window.TRUCK_FINDER_VEHICLES_READY &&
-      typeof window.TRUCK_FINDER_VEHICLES_READY.then === "function") {
-    window.TRUCK_FINDER_VEHICLES_READY.then(render);
+  if (vehiclesReady) {
+    count.textContent = "Loading available vehicles...";
+    empty.hidden = true;
+    window.TRUCK_FINDER_VEHICLES_READY.then(function (vehicles) {
+      currentVehicles = Array.isArray(vehicles) ? vehicles : [];
+      inventoryReady = true;
+      render(currentVehicles);
+    }).catch(function () {
+      currentVehicles = Array.isArray(window.TRUCK_FINDER_VEHICLES) ? window.TRUCK_FINDER_VEHICLES : [];
+      inventoryReady = true;
+      render(currentVehicles);
+    });
+  } else {
+    render(currentVehicles);
   }
 })();
