@@ -555,10 +555,10 @@ const params = new URLSearchParams(window.location.search);
 const vehicleId = params.get("id");
 
 const categoryListingPages = {
-  "Truck Cranes": "truck-cranes.html",
-  "Aerial Work Platforms": "aerial-work-platforms.html",
-  "Sanitation Trucks": "sanitation-trucks.html",
-  "Tank Trucks": "tank-trucks.html"
+  "Truck Cranes": "/truck-cranes",
+  "Aerial Work Platforms": "/aerial-work-platforms",
+  "Sanitation Trucks": "/sanitation-trucks",
+  "Tank Trucks": "/tank-trucks"
 };
 
 function renderRichContent(value){
@@ -588,7 +588,7 @@ function updateVehicleBreadcrumb(category, title) {
     link.textContent = category;
     link.hidden = false;
   } else {
-    link.href = "index.html";
+    link.href = "/";
     link.textContent = category || "Vehicles";
   }
 }
@@ -978,7 +978,7 @@ if(!vehicle){
   // Browser history preserves its page number, filters and scroll position.
   const back = document.createElement("a");
   back.className = "back";
-  back.href = categoryListingPages[String(vehicle.category || "").trim()] || "index.html";
+  back.href = categoryListingPages[String(vehicle.category || "").trim()] || "/";
   back.textContent = "Back to Listings";
   back.addEventListener("click", (event) => {
     if (!document.referrer || window.history.length <= 1) return;
@@ -1468,7 +1468,7 @@ document.querySelectorAll(".site-header").forEach(function(header){
 });
 </script>
 
-<script src="/footer.js?v=12" defer></script>
+<script src="/footer.js?v=20261227-5" defer></script>
 <script>(function(){document.querySelectorAll(".site-header .nav-subproducts").forEach(function(button){button.addEventListener("click",function(){var item=button.closest(".nav-subdropdown");if(!item)return;var open=item.classList.toggle("submenu-open");button.setAttribute("aria-expanded",String(open));});});})();</script>
 </body>
 </html>
