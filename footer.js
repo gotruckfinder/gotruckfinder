@@ -22,7 +22,7 @@
       </a>`;
     document.body.appendChild(dock);
 
-    const applySocialDockPosition = () => { dock.style.removeAttribute("style"); };
+    const applySocialDockPosition = () => { dock.removeAttribute("style"); };
     applySocialDockPosition();
 
     const style = document.createElement("style");
