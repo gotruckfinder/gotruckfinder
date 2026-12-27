@@ -128,9 +128,9 @@
           </section>
           <nav class="gtf-footer-col" aria-label="Quick links">
             <h2>QUICK LINKS</h2>
-            <a href="/">Home</a><a href="/about-us.html">About Us</a>
-            <a href="/our-service.html">Our Service</a><a href="/news.html">News &amp; Insights</a>
-            <a href="/video.html">Video Gallery</a>
+            <a href="/">Home</a><a href="/about-us">About Us</a>
+            <a href="/our-service">Our Service</a><a href="/news">News &amp; Insights</a>
+            <a href="/video">Video Gallery</a>
           </nav>
           <nav class="gtf-footer-col" aria-label="Our products">
             <h2>OUR PRODUCTS</h2>
