@@ -89,8 +89,8 @@ export async function onRequest(context) {
     const url = SITE_ORIGIN + "/vehicle-details?id=" + encodeURIComponent(code);
     if (!seen.has(url)) {
       seen.add(url);
-      const lastmod = vehicle.updated_at ? String(vehicle.updated_at).slice(0, 10) : staticLastmod;
-      urls.push({ loc: url, lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? lastmod : staticLastmod });
+      const lastmod = vehicle.updated_at ? String(vehicle.updated_at).slice(0, 10) : "";
+      urls.push({ loc: url, ...( /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? { lastmod } : {} ) });
     }
   }
 
@@ -100,8 +100,8 @@ export async function onRequest(context) {
     const url = SITE_ORIGIN + "/video-detail?slug=" + encodeURIComponent(slug);
     if (!seen.has(url)) {
       seen.add(url);
-      const lastmod = video.published_at ? String(video.published_at).slice(0, 10) : staticLastmod;
-      urls.push({ loc: url, lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? lastmod : staticLastmod });
+      const lastmod = video.published_at ? String(video.published_at).slice(0, 10) : "";
+      urls.push({ loc: url, ...( /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? { lastmod } : {} ) });
     }
   }
 
@@ -113,8 +113,8 @@ export async function onRequest(context) {
     const url = SITE_ORIGIN + "/buying-guides/" + encodeURIComponent(slug) + "/";
     if (!seen.has(url)) {
       seen.add(url);
-      const lastmod = guide.published_at ? String(guide.published_at).slice(0, 10) : staticLastmod;
-      urls.push({ loc: url, lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? lastmod : staticLastmod });
+      const lastmod = guide.published_at ? String(guide.published_at).slice(0, 10) : "";
+      urls.push({ loc: url, ...( /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? { lastmod } : {} ) });
     }
   }
 
