@@ -28,9 +28,9 @@
     const style = document.createElement("style");
     style.id = "gtf-social-dock-styles";
     style.textContent = `
-      #gtf-social-dock{position:fixed!important;top:50%!important;right:12px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:9999!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0!important;padding:7px;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:#fff;border:1px solid #e3eaf3;border-radius:16px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
+      #gtf-social-dock{position:fixed!important;top:auto!important;right:12px!important;left:auto!important;bottom:24px!important;transform:none!important;z-index:9999!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0!important;padding:7px;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:#fff;border:1px solid #e3eaf3;border-radius:16px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
       #gtf-social-dock *{box-sizing:border-box}
-      #gtf-social-dock .gtf-social-link{appearance:none;-webkit-appearance:none;width:48px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid #e3e8ef;border-radius:13px;background:#fff;color:#092b4c;text-decoration:none;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+      #gtf-social-dock .gtf-social-link{appearance:none;-webkit-appearance:none;width:40px;height:40px;min-height:40px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid #e3e8ef;border-radius:13px;background:#fff;color:#092b4c;text-decoration:none;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
       #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:scale(1.06);box-shadow:0 3px 10px rgba(9,35,75,.12)}
       #gtf-social-dock svg{display:block;width:27px;height:27px;flex:0 0 27px;fill:currentColor}
       #gtf-social-dock .gtf-share{background:#092b4c;color:#fff;border-color:#092b4c}
