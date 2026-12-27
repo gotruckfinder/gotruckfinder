@@ -80,7 +80,21 @@ export async function onRequest(context) {
     });
   }
 
-  const urls = STATIC_URLS.map(path => ({ loc: SITE_ORIGIN + path }));
+  const staticLastmodByPath = {
+    "/": "2026-12-27",
+    "/truck-cranes": "2026-12-27",
+    "/aerial-work-platforms": "2026-12-27",
+    "/sanitation-trucks": "2026-12-27",
+    "/tank-trucks": "2026-12-27",
+    "/about-us": "2026-12-27",
+    "/our-service": "2026-12-27",
+    "/news": "2026-12-27",
+    "/video": "2026-12-27"
+  };
+  const urls = STATIC_URLS.map(path => ({
+    loc: SITE_ORIGIN + path,
+    ...(staticLastmodByPath[path] ? { lastmod: staticLastmodByPath[path] } : {})
+  }));
   const seen = new Set(urls.map(item => item.loc));
 
   for (const vehicle of vehicles) {
