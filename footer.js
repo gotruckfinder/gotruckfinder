@@ -1,4 +1,5 @@
 (() => {
+  // Desktop social dock: fixed at the lower-right corner; mobile positioning remains unchanged.
   const installSocialDock = () => {
     if (document.getElementById("gtf-social-dock")) return;
     const dock = document.createElement("nav");
