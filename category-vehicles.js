@@ -148,12 +148,17 @@
       }
       const price = document.createElement("p");
       price.className = "category-vehicle-price";
-      const usdValue = Number(vehicle.priceUSD);
+      const rawMin = vehicle.priceUSD ?? vehicle.price_usd ?? vehicle.priceMinUSD ?? vehicle.price_min_usd;
+      const rawMax = vehicle.priceMaxUSD ?? vehicle.price_max_usd;
+      const minPrice = rawMin === null || rawMin === undefined || rawMin === "" ? NaN : Number(String(rawMin).replace(/[$,\s]/g, ""));
+      const maxPrice = rawMax === null || rawMax === undefined || rawMax === "" ? minPrice : Number(String(rawMax).replace(/[$,\s]/g, ""));
       const rawPrice = String(vehicle.price || "").trim();
-      if (vehicle.priceUSD !== null && vehicle.priceUSD !== "" && Number.isFinite(usdValue) && usdValue > 0) {
-        price.textContent = "$" + usdValue.toLocaleString("en-US");
-      } else if (/^\$?\s*\d+(?:\.\d+)?$/.test(rawPrice)) {
-        price.textContent = "$" + Number(rawPrice.replace(/[$,\s]/g, "")).toLocaleString("en-US");
+      const priceFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+      if (Number.isFinite(minPrice) && minPrice > 0) {
+        price.textContent = "$" + priceFormatter.format(minPrice) +
+          (Number.isFinite(maxPrice) && maxPrice > minPrice ? " - $" + priceFormatter.format(maxPrice) : "");
+      } else if (/^\$?\s*\d[\d,]*(?:\.\d+)?$/.test(rawPrice)) {
+        price.textContent = "$" + priceFormatter.format(Number(rawPrice.replace(/[$,\s]/g, "")));
       } else {
         price.textContent = rawPrice || "Contact for Price";
       }
