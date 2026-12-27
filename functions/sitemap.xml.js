@@ -80,8 +80,7 @@ export async function onRequest(context) {
     });
   }
 
-  const staticLastmod = "2026-12-27";
-  const urls = STATIC_URLS.map(path => ({ loc: SITE_ORIGIN + path, lastmod: staticLastmod }));
+  const urls = STATIC_URLS.map(path => ({ loc: SITE_ORIGIN + path }));
   const seen = new Set(urls.map(item => item.loc));
 
   for (const vehicle of vehicles) {
@@ -122,7 +121,7 @@ export async function onRequest(context) {
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map(item => "  <url><loc>" + xmlEscape(item.loc) + "</loc><lastmod>" + xmlEscape(item.lastmod) + "</lastmod></url>"),
+    ...urls.map(item => "  <url><loc>" + xmlEscape(item.loc) + "</loc>" + (item.lastmod ? "<lastmod>" + xmlEscape(item.lastmod) + "</lastmod>" : "") + "</url>"),
     "</urlset>"
   ].join("\n");
 
