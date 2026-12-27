@@ -42,14 +42,14 @@ export async function onRequest(context) {
 
     const [vehicleResult, videoResult] = await Promise.all([
       context.env.DB.prepare(
-        `SELECT vehicle_code
+        `SELECT vehicle_code, updated_at
          FROM vehicles
          WHERE is_published = 1 AND status = 'available'
          ORDER BY updated_at DESC, id DESC
          LIMIT 500`
       ).all(),
       context.env.DB.prepare(
-        `SELECT slug
+        `SELECT slug, published_at
          FROM site_content
          WHERE content_type = 'video' AND status = 'published'
          ORDER BY published_at DESC, created_at DESC
@@ -62,7 +62,7 @@ export async function onRequest(context) {
     // Buying Guides is independent: its absence must not break the sitemap.
     try {
       const guideResult = await context.env.DB.prepare(
-        "SELECT slug FROM buying_guides WHERE status = 'published' ORDER BY published_at DESC, created_at DESC LIMIT 500"
+        "SELECT slug, published_at FROM buying_guides WHERE status = 'published' ORDER BY published_at DESC, created_at DESC LIMIT 500"
       ).all();
       buyingGuides = guideResult.results || [];
     } catch (guideError) {
@@ -80,8 +80,9 @@ export async function onRequest(context) {
     });
   }
 
-  const urls = STATIC_URLS.map(path => SITE_ORIGIN + path);
-  const seen = new Set(urls);
+  const staticLastmod = "2026-12-27";
+  const urls = STATIC_URLS.map(path => ({ loc: SITE_ORIGIN + path, lastmod: staticLastmod }));
+  const seen = new Set(urls.map(item => item.loc));
 
   for (const vehicle of vehicles) {
     const code = String(vehicle?.vehicle_code || "").trim();
@@ -89,7 +90,8 @@ export async function onRequest(context) {
     const url = SITE_ORIGIN + "/vehicle-details?id=" + encodeURIComponent(code);
     if (!seen.has(url)) {
       seen.add(url);
-      urls.push(url);
+      const lastmod = vehicle.updated_at ? String(vehicle.updated_at).slice(0, 10) : staticLastmod;
+      urls.push({ loc: url, lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? lastmod : staticLastmod });
     }
   }
 
@@ -99,7 +101,8 @@ export async function onRequest(context) {
     const url = SITE_ORIGIN + "/video-detail?slug=" + encodeURIComponent(slug);
     if (!seen.has(url)) {
       seen.add(url);
-      urls.push(url);
+      const lastmod = video.published_at ? String(video.published_at).slice(0, 10) : staticLastmod;
+      urls.push({ loc: url, lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? lastmod : staticLastmod });
     }
   }
 
@@ -109,13 +112,17 @@ export async function onRequest(context) {
     // This guide remains canonical at its legacy URL; omit the duplicate path.
     if (slug === "second-hand-truck-mounted-crane-buying-guide") continue;
     const url = SITE_ORIGIN + "/buying-guides/" + encodeURIComponent(slug) + "/";
-    if (!seen.has(url)) { seen.add(url); urls.push(url); }
+    if (!seen.has(url)) {
+      seen.add(url);
+      const lastmod = guide.published_at ? String(guide.published_at).slice(0, 10) : staticLastmod;
+      urls.push({ loc: url, lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? lastmod : staticLastmod });
+    }
   }
 
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map(url => "  <url><loc>" + xmlEscape(url) + "</loc></url>"),
+    ...urls.map(item => "  <url><loc>" + xmlEscape(item.loc) + "</loc><lastmod>" + xmlEscape(item.lastmod) + "</lastmod></url>"),
     "</urlset>"
   ].join("\n");
 
