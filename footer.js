@@ -43,7 +43,7 @@
     const style = document.createElement("style");
     style.id = "gtf-social-dock-styles";
     style.textContent = `
-      #gtf-social-dock{position:fixed!important;top:50%!important;right:18px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:850;display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
+      #gtf-social-dock{position:fixed!important;top:auto!important;right:18px!important;left:auto!important;bottom:20px!important;transform:none!important;z-index:850;display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px;width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 5px 22px rgba(9,35,75,.14)}
       #gtf-social-dock *{box-sizing:border-box}
       #gtf-social-dock .gtf-social-link{appearance:none;-webkit-appearance:none;width:48px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid #e3e8ef;border-radius:13px;background:#fff;color:#092b4c;text-decoration:none;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
       #gtf-social-dock .gtf-social-link:hover{background:#f0f5fb;transform:scale(1.06);box-shadow:0 3px 10px rgba(9,35,75,.12)}
@@ -134,10 +134,10 @@
           </nav>
           <nav class="gtf-footer-col" aria-label="Our products">
             <h2>OUR PRODUCTS</h2>
-            <a href="/truck-cranes.html">Truck Cranes</a>
-            <a href="/aerial-work-platforms.html">Aerial Work Platforms</a>
-            <a href="/sanitation-trucks.html">Sanitation Trucks</a>
-            <a href="/tank-trucks.html">Tank Trucks</a>
+            <a href="/truck-cranes">Truck Cranes</a>
+            <a href="/aerial-work-platforms">Aerial Work Platforms</a>
+            <a href="/sanitation-trucks">Sanitation Trucks</a>
+            <a href="/tank-trucks">Tank Trucks</a>
           </nav>
           <section class="gtf-footer-col gtf-footer-contact">
             <h2>CONTACT US</h2>
@@ -194,7 +194,7 @@
     section.setAttribute("aria-label", "Relative Products");
     section.innerHTML = `
       <div class="gtf-relative-products-header">
-        <h2>RELATIVE PRODUCTS</h2>
+        <h2>RELATED PRODUCTS</h2>
         <div class="gtf-relative-products-controls">
           <button type="button" class="gtf-relative-products-control" data-direction="-1" aria-label="Previous products">‹</button>
           <button type="button" class="gtf-relative-products-control" data-direction="1" aria-label="Next products">›</button>
