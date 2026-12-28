@@ -238,21 +238,21 @@ export async function handleVehicleDetailsRequest(context) {
     legacyUrl.searchParams.set("id", vehicleCode);
     return Response.redirect(legacyUrl.toString(), 301);
   }
-  const isNewAerialPlatform =
-    String(vehicle.category || "").trim().toLowerCase() === "aerial work platforms" &&
+  const isNewVehicle =
+    String(vehicle.category || "").trim().toLowerCase() !== "truck cranes" &&
     String(vehicle.vehicle_condition || "").trim().toLowerCase() === "new";
   let titleText = cleanText(vehicle.seo_title, 70) || (cleanText(vehicle.title, 180) + " | GoTruckFinder");
-  if (isNewAerialPlatform) {
+  if (isNewVehicle) {
     titleText = titleText.replace(/\bused\b/gi, "New");
     if (!/^(?:new|brand new)\b/i.test(titleText)) titleText = "New " + titleText;
   }
   const title = cleanText(titleText, 70);
   const descriptionText = cleanText(vehicle.meta_description, 320) ||
     cleanText(vehicle.description, 320) ||
-    (isNewAerialPlatform
+    (isNewVehicle
       ? "New aerial work platform truck from China. Contact GoTruckFinder for specifications and export details."
       : "Explore this used commercial vehicle from China. Contact Truck Finder for details and an export quotation.");
-  const description = cleanText(isNewAerialPlatform
+  const description = cleanText(isNewVehicle
       ? (/\bused\b/i.test(descriptionText)
       ? descriptionText.replace(/\bused\b/gi, "new")
       : "New aerial work platform truck from China. " + descriptionText)
