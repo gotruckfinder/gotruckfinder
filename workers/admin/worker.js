@@ -499,6 +499,7 @@ function toggleCategoryFields() {
   const isSanitation = category === "Sanitation Trucks";
   const isTruckCrane = category === "Truck Cranes";
   const isAerialPlatform = category === "Aerial Work Platforms";
+  const supportsVehicleCondition = isAerialPlatform || isSanitation;
   const aerialConditionField = document.getElementById("aerialConditionField");
   const aerialVehicleCondition = document.getElementById("aerialVehicleCondition");
   const sanitationField = document.getElementById("sanitationSubtypeField");
@@ -563,10 +564,10 @@ function toggleCategoryFields() {
   if (sanitationField) sanitationField.style.display = isSanitation ? "block" : "none";
   if (truckCraneSubtypeField) truckCraneSubtypeField.style.display = isTruckCrane ? "block" : "none";
   if (generalField) generalField.style.display = category && !isSanitation && !isTruckCrane ? "block" : "none";
-  if (aerialConditionField) aerialConditionField.style.display = isAerialPlatform ? "block" : "none";
+  if (aerialConditionField) aerialConditionField.style.display = supportsVehicleCondition ? "block" : "none";
   if (aerialVehicleCondition) {
-    aerialVehicleCondition.disabled = !isAerialPlatform;
-    aerialVehicleCondition.required = isAerialPlatform;
+    aerialVehicleCondition.disabled = !supportsVehicleCondition;
+    aerialVehicleCondition.required = supportsVehicleCondition;
   }
   if (videoField) videoField.style.display = "block";
   if (craneField) craneField.style.display = isTruckCrane ? "block" : "none";
@@ -1531,9 +1532,9 @@ async function saveVehicle(event) {
     data.is_featured = form.elements.is_featured.checked;
     data.featured_order = Number(form.elements.featured_order.value || 1);
     const selectedCategory = form.elements.category.value;
-    if (selectedCategory === "Aerial Work Platforms") {
+    if (selectedCategory === "Aerial Work Platforms" || selectedCategory === "Sanitation Trucks") {
       if (!["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
-        throw new Error("Please select whether this aerial work platform is New or Used.");
+        throw new Error("Please select whether this vehicle is New or Used.");
       }
     } else {
       delete data.vehicle_condition;
@@ -3151,9 +3152,9 @@ async function handle(request, env) {
       }, 400);
     }
 
-    if (data.category === "Aerial Work Platforms") {
+    if (data.category === "Aerial Work Platforms" || data.category === "Sanitation Trucks") {
       if (!["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
-        return json({ error: "Select whether this aerial work platform is New or Used." }, 400);
+        return json({ error: "Select whether this vehicle is New or Used." }, 400);
       }
     } else if (!["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
       data.vehicle_condition = data.category === "Truck Cranes" ? "Used" : "New";
@@ -3564,8 +3565,8 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
 
       const finalCategory = data.category !== undefined ? data.category : vehicle.category;
       const finalCondition = data.vehicle_condition !== undefined ? data.vehicle_condition : vehicle.vehicle_condition;
-      if (finalCategory === "Aerial Work Platforms" && !["New", "Used"].includes(String(finalCondition || "").trim())) {
-        return json({ error: "Select whether this aerial work platform is New or Used." }, 400);
+      if ((finalCategory === "Aerial Work Platforms" || finalCategory === "Sanitation Trucks") && !["New", "Used"].includes(String(finalCondition || "").trim())) {
+        return json({ error: "Select whether this vehicle is New or Used." }, 400);
       }
       const fields = VEHICLE_FIELDS.filter(
         field => data[field] !== undefined
