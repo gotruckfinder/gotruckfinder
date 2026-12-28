@@ -135,7 +135,7 @@
         conditionBadge.textContent = condition;
         conditionBadge.style.cssText = "display:inline-block;margin:0 0 8px;padding:4px 9px;border-radius:4px;background:" + (condition === "New" ? "#e8f5e9" : "#eaf1fa") + ";color:" + (condition === "New" ? "#18743a" : "#0646ad") + ";font-size:12px;font-weight:800;line-height:1.2;";
         conditionBadge.setAttribute("aria-label", "Vehicle condition: " + condition);
-        body.insertBefore(conditionBadge, heading);
+        body.appendChild(conditionBadge);
       }
       const isSold = String(vehicle.status || "").trim().toLowerCase() === "sold";
       if (isSold) {
