@@ -62,7 +62,12 @@ function parseMileage(value) {
  * Only an exact, explicitly USD-denominated price is a Google Product Offer.
  * A negotiation range for one used vehicle is NOT an AggregateOffer.
  */
-function parseExactUsdOffer(value, canonicalUrl) {
+function schemaCondition(vehicle) {
+  return String(vehicle?.vehicle_condition || "").trim().toLowerCase() === "new"
+    ? "https://schema.org/NewCondition"
+    : "https://schema.org/UsedCondition";
+}
+function parseExactUsdOffer(value, canonicalUrl, itemCondition) {
   const raw = String(value ?? "").trim();
   // The admin form's Price field stores USD amounts as plain numbers
   // (for example, 26700), so an explicit "$" or "USD" marker is optional.
@@ -79,7 +84,7 @@ function parseExactUsdOffer(value, canonicalUrl) {
     price,
     priceCurrency: "USD",
     availability: "https://schema.org/InStock",
-    itemCondition: "https://schema.org/UsedCondition"
+    itemCondition
   };
 }
 function buildVehicleSchema(vehicle, canonicalUrl, mainImage) {
@@ -89,7 +94,8 @@ function buildVehicleSchema(vehicle, canonicalUrl, mainImage) {
   // this node against Product snippet requirements, including offers/review/
   // aggregateRating. Do not emit Vehicle markup when there is no genuine
   // exact USD offer; never invent a price or review to satisfy the report.
-  const offer = parseExactUsdOffer(vehicle.price, canonicalUrl);
+  const itemCondition = schemaCondition(vehicle);
+  const offer = parseExactUsdOffer(vehicle.price, canonicalUrl, itemCondition);
   if (!offer) return null;
 
   const description = cleanText(vehicle.meta_description || vehicle.description, 1000);
@@ -98,7 +104,7 @@ function buildVehicleSchema(vehicle, canonicalUrl, mainImage) {
     "@id": canonicalUrl + "#vehicle",
     name,
     url: canonicalUrl,
-    itemCondition: "https://schema.org/UsedCondition",
+    itemCondition,
     offers: offer
   };
   if (description) vehicleNode.description = description;
@@ -172,13 +178,18 @@ async function ensureVehicleSeoColumns(db) {
   // The admin Worker adds this optional column lazily. Pages Functions must
   // perform the same narrow compatibility check before selecting it.
   const info = await db.prepare("PRAGMA table_info(vehicles)").all();
-  const exists = (info.results || []).some(column => column.name === "description_html_enabled");
-  if (!exists) {
+  const existing = new Set((info.results || []).map(column => column.name));
+  const additions = [
+    ["description_html_enabled", "TEXT NOT NULL DEFAULT ''"],
+    ["vehicle_condition", "TEXT NOT NULL DEFAULT 'Used'"]
+  ];
+  for (const [column, definition] of additions) {
+    if (existing.has(column)) continue;
     try {
-      await db.prepare("ALTER TABLE vehicles ADD COLUMN description_html_enabled TEXT NOT NULL DEFAULT ''").run();
+      await db.prepare(`ALTER TABLE vehicles ADD COLUMN ${column} ${definition}`).run();
     } catch (error) {
       const refreshed = await db.prepare("PRAGMA table_info(vehicles)").all();
-      const wasAdded = (refreshed.results || []).some(column => column.name === "description_html_enabled");
+      const wasAdded = (refreshed.results || []).some(item => item.name === column);
       if (!wasAdded) throw error;
     }
   }
@@ -198,7 +209,7 @@ export async function handleVehicleDetailsRequest(context) {
     await ensureVehicleSeoColumns(context.env.DB);
     vehicle = await context.env.DB.prepare(
       `SELECT vehicle_code, title, description, description_html_enabled, seo_title, meta_description,
-              image_alt, brand, model, category, mileage, price, year
+              image_alt, brand, model, category, mileage, price, year, vehicle_condition
        FROM vehicles
        WHERE vehicle_code = ? AND is_published = 1 AND status IN ('available', 'sold')
        LIMIT 1`
