@@ -90,6 +90,7 @@
     count.textContent = vehicles.length + " matching vehicle(s)";
     empty.hidden = vehicles.length > 0;
     vehicles.forEach(({vehicle}) => {
+      try {
       const card = document.createElement("article");
       card.className = "category-vehicle-card";
       const link = document.createElement("a");
@@ -197,6 +198,17 @@
         card.appendChild(actions);
       }
       grid.appendChild(card);
+      } catch (renderError) {
+        console.error("Unable to render vehicle card:", vehicle && vehicle.id, renderError);
+        const fallbackCard = document.createElement("article");
+        fallbackCard.className = "category-vehicle-card";
+        const fallbackLink = document.createElement("a");
+        fallbackLink.className = "category-vehicle-link";
+        fallbackLink.href = "/vehicle-details?id=" + encodeURIComponent(vehicle && vehicle.id || "");
+        fallbackLink.textContent = String(vehicle && vehicle.title || "View vehicle details");
+        fallbackCard.appendChild(fallbackLink);
+        grid.appendChild(fallbackCard);
+      }
     });
   }
 
