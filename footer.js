@@ -22,6 +22,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5zM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21zm5.4-7.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2s-.8.9-.9 1.1-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6s-.7-1.6-1-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.4z"/></svg>
       </a>`;
     document.body.appendChild(dock);
+    if (document.querySelector("main#home")) dock.classList.add("gtf-home-compact");
 
     const applySocialDockPosition = () => { dock.removeAttribute("style"); };
     applySocialDockPosition();
@@ -36,6 +37,10 @@
       #gtf-social-dock svg{display:block;width:27px;height:27px;flex:0 0 27px;fill:currentColor}
       #gtf-social-dock .gtf-share{background:#092b4c;color:#fff;border-color:#092b4c}
       #gtf-social-dock .gtf-share:hover{background:#0646ad}
+      #gtf-social-dock.gtf-home-compact .gtf-social-link:not(.gtf-share){display:none}
+      #gtf-social-dock.gtf-home-compact .gtf-share{width:46px;height:46px;min-height:46px;border-radius:50%;padding:10px;box-shadow:0 3px 12px rgba(9,35,75,.22)}
+      #gtf-social-dock.gtf-home-compact[data-expanded="true"]{padding:7px;background:#fff;border:1px solid #e3eaf3;border-radius:16px;box-shadow:0 5px 22px rgba(9,35,75,.16)}
+      #gtf-social-dock.gtf-home-compact[data-expanded="true"] .gtf-social-link:not(.gtf-share){display:flex}
       #gtf-social-dock .gtf-facebook svg{color:#1877f2}
       #gtf-social-dock .gtf-youtube svg{color:#ff0033}
       #gtf-social-dock .gtf-tiktok svg{color:#111}
@@ -55,7 +60,7 @@
 
     const shareButton = dock.querySelector(".gtf-share");
     shareButton.addEventListener("click", async () => {
-      if (window.matchMedia("(max-width: 700px)").matches) {
+      if (window.matchMedia("(max-width: 700px)").matches || dock.classList.contains("gtf-home-compact")) {
         const expanded = dock.dataset.expanded === "true";
         dock.dataset.expanded = expanded ? "false" : "true";
         shareButton.setAttribute("aria-expanded", expanded ? "false" : "true");
@@ -177,7 +182,7 @@
     section.id = "gtf-relative-products";
     section.className = "gtf-relative-products";
     section.hidden = true;
-    section.setAttribute("aria-label", "Relative Products");
+    section.setAttribute("aria-label", "Related Products");
     section.innerHTML = `
       <div class="gtf-relative-products-header">
         <h2>RELATED PRODUCTS</h2>
