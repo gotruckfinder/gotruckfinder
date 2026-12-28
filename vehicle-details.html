@@ -902,7 +902,7 @@ if(!vehicle){
   addSpec(right,"Lifting Capacity",vehicle.ton);
   addSpec(right,"Boom Length",vehicle.boomLength);
   addSpec(right,"Drive Type",vehicle.drive_type || vehicle.driveType || vehicle.location);
-  const isTruckCrane = vehicle.category === "Truck Cranes";
+
   addSpecTable(right,isTruckCrane ? "TRUCK SPEC" : "CHASSIS SPEC",vehicle.specifications || vehicle.vehicle_specification || vehicle.vehicleSpecification);
   addSpecTable(right,isTruckCrane ? "ENGINE SPEC" : "Engine Specification",vehicle.engine_specification || vehicle.engineSpecification);
   addSpecTable(right,isTruckCrane ? "GEARBOX SPEC" : "Gearbox Specification",vehicle.gearbox_specification || vehicle.gearboxSpecification);
