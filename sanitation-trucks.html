@@ -273,15 +273,15 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
     <a href="/">Home</a> &nbsp;›&nbsp; Sanitation Trucks
   </div>
 
-  <h1>Used Sanitation Trucks for Sale</h1>
+  <h1>New &amp; New &amp; Used Sanitation Trucks for Sale</h1>
 
   <p class="intro">
-    Used sanitation trucks from China for municipal cleaning, waste collection and sewage services. Truck Finder helps international buyers source pre-owned sanitation vehicles and arrange export support.
+    New and used sanitation trucks from China for municipal cleaning, waste collection and sewage services. Compare vehicle types, specifications and condition, and arrange export support with Truck Finder.
   </p>
 
   <section class="sanitation-catalog" aria-labelledby="sanitationCatalogTitle">
     <h2 id="sanitationCatalogTitle">Browse Sanitation Trucks</h2>
-    <p class="catalog-intro">Choose a vehicle type to view available used sanitation trucks from China.</p>
+    <p class="catalog-intro">Choose a vehicle type to view available new and used sanitation trucks from China.</p>
     <div class="filter-box">
       <h3>Filter Vehicles</h3>
       <div class="filters">
@@ -299,7 +299,7 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
     <p class="inventory-count" id="sanitationVehicleCount" aria-live="polite">Loading available vehicles...</p>
     <div class="sanitation-grid" id="sanitationVehicleGrid"></div>
     <div class="empty" id="sanitationEmpty" hidden>
-      <h2 id="sanitationEmptyTitle">Looking for a Used Sanitation Truck?</h2>
+      <h2 id="sanitationEmptyTitle">Looking for a New or Used Sanitation Truck?</h2>
       <p id="sanitationEmptyText">Our sanitation truck inventory is being updated. Contact us with your required vehicle type, capacity and destination.</p>
       <button class="cta" type="button" id="openInquiry">Request Sanitation Truck Information&nbsp; →</button>
     </div>
@@ -311,13 +311,13 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
     <div class="related-category-grid">
       <a class="related-category-card" href="/truck-cranes"><img src="https://images.gotruckfinder.com/categories/truckcrane-image.jpg" alt="Used Truck Cranes" loading="lazy"><span>Used Truck Cranes</span></a>
       <a class="related-category-card" href="/aerial-work-platforms"><img src="https://images.gotruckfinder.com/categories/aerial%20work%20platform-image.jpg" alt="Used Aerial Work Platforms" loading="lazy"><span>Used Aerial Work Platforms</span></a>
-      <a class="related-category-card" href="/tank-trucks"><img src="https://images.gotruckfinder.com/categories/tanker%20truck.png" alt="Used Tank Trucks" loading="lazy"><span>Used Tank Trucks</span></a>
+      <a class="related-category-card" href="/tank-trucks"><img src="https://images.gotruckfinder.com/categories/tanker%20truck.png" alt="New Tank Trucks" loading="lazy"><span>New Tank Trucks</span></a>
     </div>
   </nav>
 
 <section class="sanitation-seo-guide" aria-labelledby="sanitation-guide-title">
   <h2 id="sanitation-guide-title">Sanitation Trucks for Sale from China</h2>
-  <p>Sanitation trucks support municipal cleaning, waste collection, wastewater handling and road maintenance. Different jobs require different vehicle bodies, tanks, pumps and operating equipment. GoTruckFinder lists used sanitation trucks from China, with vehicle types and specifications varying by individual unit. Review each listing and confirm its actual configuration, capacity and condition before purchase.</p>
+  <p>Sanitation trucks support municipal cleaning, waste collection, wastewater handling and road maintenance. Different jobs require different vehicle bodies, tanks, pumps and operating equipment. GoTruckFinder lists new and used sanitation trucks from China, with vehicle types and specifications varying by individual unit. Review each listing and confirm its actual configuration, capacity and condition before purchase.</p>
 
   <h2>Common Types of Sanitation Trucks</h2>
   <div class="sanitation-seo-grid">
@@ -359,8 +359,8 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
   <p>Next, check whether the chassis can carry the body and equipment within its rated limits. Consider road width, turning space, terrain, axle load restrictions, water or waste disposal access and local vehicle regulations. For pump-equipped vehicles, ask for the pump model, operating parameters and a demonstration under suitable conditions.</p>
   <p>Before buying a used unit, inspect the chassis, engine, transmission, tank or body, hydraulic components, pumps, hoses, valves and controls. Request recent photos and operating videos, and confirm registration, mileage, maintenance history, vehicle dimensions and export documents. Agree on the exact equipment and condition of the selected vehicle in writing.</p>
 
-  <h2>Buying Used Sanitation Trucks from GoTruckFinder</h2>
-  <p>Use the subtype filters and vehicle search above to find available sanitation trucks. Open an individual listing to review its photos and published specifications. Used vehicles may vary in year, mileage, body volume, chassis, equipment and condition, so confirm the exact unit before ordering. Price, inspection arrangements, shipping method and export paperwork should be confirmed for the selected vehicle and destination country.</p>
+  <h2>Buying New and New &amp; Used Sanitation Trucks from GoTruckFinder</h2>
+  <p>Use the subtype filters and vehicle search above to find available sanitation trucks. Open an individual listing to review its photos and published specifications. New and used vehicles may vary in year, mileage, body volume, chassis, equipment and condition, so confirm the exact unit before ordering. Price, inspection arrangements, shipping method and export paperwork should be confirmed for the selected vehicle and destination country.</p>
   <div class="sanitation-seo-cta">
     <p>Need a garbage compactor, sewage suction, water sprinkler or road sweeper truck? Tell us the required capacity, application and destination country.</p>
     <a href="/#contact">Request a Sanitation Truck Quote</a>
@@ -542,7 +542,7 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
     count.textContent=filtered.length+" sanitation truck(s) found";
     empty.hidden=filtered.length>0;
     if(filtered.length===0){
-      document.getElementById("sanitationEmptyTitle").textContent=activeSubtype==="all"?"Looking for a Used Sanitation Truck?":"Looking for "+activeSubtype+"?";
+      document.getElementById("sanitationEmptyTitle").textContent=activeSubtype==="all"?"Looking for a New or Used Sanitation Truck?":"Looking for "+activeSubtype+"?";
       document.getElementById("sanitationEmptyText").textContent=activeSubtype==="all"
         ?"Our sanitation truck inventory is being updated. Contact us with your required vehicle type, capacity and destination."
         :"We are updating our "+activeSubtype.toLowerCase()+" inventory. Contact us and our team will help source a suitable vehicle.";
@@ -566,7 +566,7 @@ footer{background:#062f78;color:#dbe8ff;padding:20px 3%;text-align:center;font-s
       const image=document.createElement("img");
       image.className="sanitation-card-image";
       image.src=vehicle.image||"";
-      image.alt=vehicle.title||"Used sanitation truck";
+      image.alt=vehicle.title||"Sanitation truck";
       image.loading="lazy";
       image.onerror=function(){this.style.display="none";};
       picture.appendChild(image);
