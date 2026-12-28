@@ -89,7 +89,9 @@ export async function onRequest(context) {
     "/about-us": "2026-12-27",
     "/our-service": "2026-12-27",
     "/news": "2026-12-27",
-    "/video": "2026-12-27"
+    "/video": "2026-12-27",
+    "/buying-guides/": "2026-12-28",
+    "/second-hand-truck-mounted-crane-buying-guide": "2026-12-28"
   };
   const urls = STATIC_URLS.map(path => ({
     loc: SITE_ORIGIN + path,
