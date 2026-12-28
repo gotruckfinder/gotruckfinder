@@ -2287,7 +2287,10 @@ async function ensureVehicleColumns(db) {
     }
   }
   await db.prepare(
-    "UPDATE vehicles SET vehicle_condition = CASE WHEN category IN ('Truck Cranes', 'Aerial Work Platforms') THEN 'Used' WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END WHERE vehicle_condition IS NULL OR TRIM(vehicle_condition) = ''"
+    "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Truck Cranes' THEN 'Used' WHEN category = 'Aerial Work Platforms' THEN 'Used' WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END WHERE vehicle_condition IS NULL OR TRIM(vehicle_condition) = ''"
+  ).run();
+  await db.prepare(
+    "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END WHERE category NOT IN ('Truck Cranes', 'Aerial Work Platforms') AND vehicle_condition = 'Used'"
   ).run();
 }
 
