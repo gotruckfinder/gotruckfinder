@@ -2294,7 +2294,7 @@ async function ensureVehicleColumns(db) {
   ).first();
   if (!conditionMigration) {
     await db.prepare(
-      "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Truck Cranes' THEN 'Used' WHEN category = 'Aerial Work Platforms' THEN 'Used' WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END"
+      "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Truck Cranes' THEN 'Used' WHEN category = 'Aerial Work Platforms' THEN CASE WHEN LOWER(TRIM(COALESCE(vehicle_condition, ''))) IN ('new', 'used') THEN vehicle_condition ELSE 'Used' END WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' WHEN category = 'Sanitation Trucks' THEN 'New' WHEN category = 'Tank Trucks' THEN 'New' ELSE CASE WHEN LOWER(TRIM(COALESCE(vehicle_condition, ''))) IN ('new', 'used') THEN vehicle_condition ELSE 'New' END END"
     ).run();
     await db.prepare(
       "INSERT INTO vehicle_condition_migrations (migration_key) VALUES ('2026-12-category-condition-v1')"
