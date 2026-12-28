@@ -699,13 +699,16 @@ if(!vehicle){
   const serverSeoTitle = document.querySelector('meta[name="tf:seo-title"]')?.content || "";
   const serverSeoDescription = document.querySelector('meta[name="tf:seo-description"]')?.content || "";
   const serverSeoImageAlt = document.querySelector('meta[name="tf:seo-image-alt"]')?.content || "";
-  const isNewAerialPlatform = String(vehicle.category || "").trim().toLowerCase() === "aerial work platforms" && String(vehicle.vehicle_condition || "").trim().toLowerCase() === "new";
-  const conditionTitle = isNewAerialPlatform && !/^new\b/i.test(String(vehicle.title || "")) ? "New " + vehicle.title : vehicle.title;
+  const vehicleCategory = String(vehicle.category || "").trim();
+  const isTruckCrane = vehicleCategory === "Truck Cranes";
+  const condition = String(vehicle.vehicle_condition || (isTruckCrane ? "Used" : "New")).trim().toLowerCase() === "new" ? "New" : "Used";
+  const isNewVehicle = condition === "New";
+  const conditionTitle = isNewVehicle && !/^new\b/i.test(String(vehicle.title || "")) ? "New " + vehicle.title : vehicle.title;
   const seoTitleRaw = vehicle.seoTitle || serverSeoTitle || (conditionTitle + " | TRUCK FINDER");
-  const seoTitle = isNewAerialPlatform ? seoTitleRaw.replace(/\bused\b/gi, "New") : seoTitleRaw;
+  const seoTitle = isNewVehicle ? seoTitleRaw.replace(/\bused\b/gi, "New") : seoTitleRaw;
   const seoDescriptionRaw = vehicle.metaDescription || serverSeoDescription || vehicle.description ||
-    (isNewAerialPlatform ? "Explore this new aerial work platform truck from China. Contact GoTruckFinder for specifications and an export quotation." : "Explore this used commercial vehicle from China. Contact Truck Finder for details and an export quotation.");
-  const seoDescription = isNewAerialPlatform ? seoDescriptionRaw.replace(/\bused\b/gi, "new") : seoDescriptionRaw;
+    (isNewVehicle ? "Explore this new aerial work platform truck from China. Contact GoTruckFinder for specifications and an export quotation." : "Explore this used commercial vehicle from China. Contact Truck Finder for details and an export quotation.");
+  const seoDescription = isNewVehicle ? seoDescriptionRaw.replace(/\bused\b/gi, "new") : seoDescriptionRaw;
   const seoImage = vehicle.image || (Array.isArray(vehicle.images) ? vehicle.images[0] : "") || "";
   const seoImageAlt = vehicle.imageAlt || serverSeoImageAlt || vehicle.title || "Truck Finder vehicle";
 
@@ -727,8 +730,7 @@ if(!vehicle){
   const title = document.createElement("h1");
   title.textContent = conditionTitle;
   titleRow.appendChild(title);
-  if (String(vehicle.category || "").trim().toLowerCase() === "aerial work platforms") {
-    const condition = isNewAerialPlatform ? "New" : "Used";
+  {
     const conditionBadge = document.createElement("span");
     conditionBadge.textContent = condition;
     conditionBadge.style.cssText = "display:inline-flex;align-items:center;margin:4px 0;padding:6px 12px;border-radius:5px;background:" + (condition === "New" ? "#e8f5e9" : "#eaf1fa") + ";color:" + (condition === "New" ? "#18743a" : "#0646ad") + ";font-size:13px;font-weight:800;";
