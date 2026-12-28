@@ -127,8 +127,9 @@
       heading.style.fontSize = titleLength > 58 ? "14px" : titleLength > 46 ? "15px" : titleLength > 34 ? "16px" : "18px";
       heading.title = titleText.textContent;
       heading.appendChild(titleText);
-      if (category === "Aerial Work Platforms") {
-        const condition = String(vehicle.vehicle_condition || "Used").trim().toLowerCase() === "new" ? "New" : "Used";
+      {
+        const fallbackCondition = category === "Truck Cranes" ? "Used" : "New";
+        const condition = String(vehicle.vehicle_condition || fallbackCondition).trim().toLowerCase() === "new" ? "New" : "Used";
         const conditionBadge = document.createElement("span");
         conditionBadge.textContent = condition;
         conditionBadge.style.cssText = "display:inline-block;margin:0 0 8px;padding:4px 9px;border-radius:4px;background:" + (condition === "New" ? "#e8f5e9" : "#eaf1fa") + ";color:" + (condition === "New" ? "#18743a" : "#0646ad") + ";font-size:12px;font-weight:800;line-height:1.2;";
