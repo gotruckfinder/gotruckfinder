@@ -266,6 +266,14 @@ table th:nth-child(6),table td:nth-child(6){width:260px}
         <label>Sub Category</label>
         <input id="generalSubtype" placeholder="Enter vehicle subcategory">
       </div>
+      <div id="aerialConditionField" style="display:none;">
+        <label>Vehicle Condition *</label>
+        <select name="vehicle_condition" id="aerialVehicleCondition">
+          <option value="">Select Condition</option>
+          <option value="New">New</option>
+          <option value="Used">Used</option>
+        </select>
+      </div>
 
       <div>
         <label>Brand</label>
@@ -490,6 +498,9 @@ function toggleCategoryFields() {
   const category = form.elements.category.value;
   const isSanitation = category === "Sanitation Trucks";
   const isTruckCrane = category === "Truck Cranes";
+  const isAerialPlatform = category === "Aerial Work Platforms";
+  const aerialConditionField = document.getElementById("aerialConditionField");
+  const aerialVehicleCondition = document.getElementById("aerialVehicleCondition");
   const sanitationField = document.getElementById("sanitationSubtypeField");
   const truckCraneSubtypeField = document.getElementById("truckCraneSubtypeField");
   const generalField = document.getElementById("generalSubtypeField");
@@ -552,6 +563,11 @@ function toggleCategoryFields() {
   if (sanitationField) sanitationField.style.display = isSanitation ? "block" : "none";
   if (truckCraneSubtypeField) truckCraneSubtypeField.style.display = isTruckCrane ? "block" : "none";
   if (generalField) generalField.style.display = category && !isSanitation && !isTruckCrane ? "block" : "none";
+  if (aerialConditionField) aerialConditionField.style.display = isAerialPlatform ? "block" : "none";
+  if (aerialVehicleCondition) {
+    aerialVehicleCondition.disabled = !isAerialPlatform;
+    aerialVehicleCondition.required = isAerialPlatform;
+  }
   if (videoField) videoField.style.display = "block";
   if (craneField) craneField.style.display = isTruckCrane ? "block" : "none";
   if (aerialBoomLengthField) aerialBoomLengthField.style.display = category === "Aerial Work Platforms" ? "block" : "none";
@@ -2233,7 +2249,7 @@ const VEHICLE_FIELDS = [
   "crane_specification", "container_dimensions", "crane_brand", "crane_capacity",
   "boom_type", "boom_length", "specifications",
   "description", "description_html_enabled", "seo_title", "meta_description", "focus_keyword",
-  "related_keywords", "image_alt", "sub_category", "video_url",
+  "related_keywords", "image_alt", "sub_category", "vehicle_condition", "video_url",
   "status", "is_published"
 ];
 
@@ -2248,7 +2264,8 @@ async function ensureVehicleColumns(db) {
     "crane_specification",
     "container_dimensions",
     "capacity",
-    "description_html_enabled"
+    "description_html_enabled",
+    "vehicle_condition"
   ];
   for (const column of additions) {
     if (!existing.has(column)) {
@@ -2621,7 +2638,7 @@ async function handle(request, env) {
     await ensureVehicleImageColumns(publicDb);
     await ensureFeaturedTable(publicDb);
     const result = await publicDb.prepare(
-      `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.video_url, v.created_at,
+      `SELECT v.id, v.vehicle_code, v.title, v.category, v.sub_category, v.vehicle_condition, v.video_url, v.created_at,
               v.status,
               v.brand, v.model, v.year, v.mileage, v.price, v.location, v.engine, v.horsepower,
               v.crane_brand, v.crane_capacity, v.boom_type, v.boom_length, v.capacity,
@@ -2668,6 +2685,7 @@ async function handle(request, env) {
         category: vehicle.category,
         created_at: vehicle.created_at || "",
         sub_category: vehicle.sub_category || "",
+        vehicle_condition: vehicle.vehicle_condition || "Used",
         subCategory: vehicle.sub_category || "",
         video_url: vehicle.video_url || "",
         title: vehicle.title,
