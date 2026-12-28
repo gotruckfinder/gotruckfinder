@@ -244,7 +244,7 @@ export async function handleVehicleDetailsRequest(context) {
   let titleText = cleanText(vehicle.seo_title, 70) || (cleanText(vehicle.title, 180) + " | GoTruckFinder");
   if (isNewAerialPlatform) {
     titleText = titleText.replace(/\bused\b/gi, "New");
-    if (!/^(?:new|brand new)\\b/i.test(titleText)) titleText = "New " + titleText;
+    if (!/^(?:new|brand new)\b/i.test(titleText)) titleText = "New " + titleText;
   }
   const title = cleanText(titleText, 70);
   const descriptionText = cleanText(vehicle.meta_description, 320) ||
