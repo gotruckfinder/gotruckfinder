@@ -2287,7 +2287,7 @@ async function ensureVehicleColumns(db) {
     }
   }
   await db.prepare(
-    "UPDATE vehicles SET vehicle_condition = 'Used' WHERE category = 'Aerial Work Platforms' AND (vehicle_condition IS NULL OR TRIM(vehicle_condition) = '')"
+    "UPDATE vehicles SET vehicle_condition = CASE WHEN category IN ('Truck Cranes', 'Aerial Work Platforms') THEN 'Used' WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END WHERE vehicle_condition IS NULL OR TRIM(vehicle_condition) = ''"
   ).run();
 }
 
@@ -3140,8 +3140,12 @@ async function handle(request, env) {
       }, 400);
     }
 
-    if (data.category === "Aerial Work Platforms" && !["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
-      return json({ error: "Select whether this aerial work platform is New or Used." }, 400);
+    if (data.category === "Aerial Work Platforms") {
+      if (!["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
+        return json({ error: "Select whether this aerial work platform is New or Used." }, 400);
+      }
+    } else if (!["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
+      data.vehicle_condition = data.category === "Truck Cranes" ? "Used" : "New";
     }
     const status = data.status || "draft";
     if (!STATUSES.includes(status)) {
