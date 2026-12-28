@@ -2287,11 +2287,19 @@ async function ensureVehicleColumns(db) {
     }
   }
   await db.prepare(
-    "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Truck Cranes' THEN 'Used' WHEN category = 'Aerial Work Platforms' THEN 'Used' WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END WHERE vehicle_condition IS NULL OR TRIM(vehicle_condition) = ''"
+    "CREATE TABLE IF NOT EXISTS vehicle_condition_migrations (migration_key TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
   ).run();
-  await db.prepare(
-    "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END WHERE category NOT IN ('Truck Cranes', 'Aerial Work Platforms') AND vehicle_condition = 'Used'"
-  ).run();
+  const conditionMigration = await db.prepare(
+    "SELECT migration_key FROM vehicle_condition_migrations WHERE migration_key = '2026-12-category-condition-v1' LIMIT 1"
+  ).first();
+  if (!conditionMigration) {
+    await db.prepare(
+      "UPDATE vehicles SET vehicle_condition = CASE WHEN category = 'Truck Cranes' THEN 'Used' WHEN category = 'Aerial Work Platforms' THEN 'Used' WHEN category = 'Sanitation Trucks' AND CAST(year AS INTEGER) BETWEEN 2019 AND 2020 THEN 'Used' ELSE 'New' END"
+    ).run();
+    await db.prepare(
+      "INSERT INTO vehicle_condition_migrations (migration_key) VALUES ('2026-12-category-condition-v1')"
+    ).run();
+  }
 }
 
 async function ensureVehicleImageColumns(db) {
