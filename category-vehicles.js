@@ -121,7 +121,7 @@
       const isNewAerialPlatform = category === "Aerial Work Platforms" && String(vehicle.vehicle_condition || "").trim().toLowerCase() === "new";
       const rawVehicleTitle = String(vehicle.title || (isNewAerialPlatform ? "Aerial Work Platform" : "Used " + category));
       titleText.textContent = isNewAerialPlatform
-        ? (/^new\\b/i.test(rawVehicleTitle) ? rawVehicleTitle : rawVehicleTitle.replace(/^used\\b\\s*/i, "").replace(/^/, "New "))
+        ? (/^new\b/i.test(rawVehicleTitle) ? rawVehicleTitle : rawVehicleTitle.replace(/^used\b\s*/i, "").replace(/^/, "New "))
         : rawVehicleTitle;
       const titleLength = titleText.textContent.trim().length;
       heading.style.fontSize = titleLength > 58 ? "14px" : titleLength > 46 ? "15px" : titleLength > 34 ? "16px" : "18px";
