@@ -1049,7 +1049,7 @@ document.querySelectorAll(".site-header .nav-dropdown > button").forEach(functio
       if(category==="truck cranes"){
         factItems=[
           ["Brand",brand],
-          ["Lifting Capacity",capacity?( /ton/i.test(capacity)?capacity:capacity+" Ton"):"—"],
+          ["Lifting Capacity",capacity?( /ton/i.test(capacity)||/\\bT\\b/i.test(capacity)?capacity:capacity+" Ton"):"—"],
           ["Year",year],
           ["Crane Brand",craneBrand]
         ];
