@@ -243,7 +243,7 @@ export async function handleVehicleDetailsRequest(context) {
     String(vehicle.vehicle_condition || "").trim().toLowerCase() === "new";
   let titleText = cleanText(vehicle.seo_title, 70) || (cleanText(vehicle.title, 180) + " | GoTruckFinder");
   if (isNewAerialPlatform) {
-    titleText = titleText.replace(/\\bused\\b/gi, "New");
+    titleText = titleText.replace(/\bused\b/gi, "New");
     if (!/^(?:new|brand new)\\b/i.test(titleText)) titleText = "New " + titleText;
   }
   const title = cleanText(titleText, 70);
@@ -253,8 +253,8 @@ export async function handleVehicleDetailsRequest(context) {
       ? "New aerial work platform truck from China. Contact GoTruckFinder for specifications and export details."
       : "Explore this used commercial vehicle from China. Contact Truck Finder for details and an export quotation.");
   const description = cleanText(isNewAerialPlatform
-    ? (/\\bused\\b/i.test(descriptionText)
-      ? descriptionText.replace(/\\bused\\b/gi, "new")
+      ? (/\bused\b/i.test(descriptionText)
+      ? descriptionText.replace(/\bused\b/gi, "new")
       : "New aerial work platform truck from China. " + descriptionText)
     : descriptionText, 160);
   const imageAlt = cleanText(vehicle.image_alt, 180) || cleanText(vehicle.title, 180);
