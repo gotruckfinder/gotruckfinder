@@ -238,10 +238,25 @@ export async function handleVehicleDetailsRequest(context) {
     legacyUrl.searchParams.set("id", vehicleCode);
     return Response.redirect(legacyUrl.toString(), 301);
   }
-  const title = cleanText(vehicle.seo_title, 70) || (cleanText(vehicle.title, 180) + " | TRUCK FINDER");
-  const description = cleanText(vehicle.meta_description, 160) ||
-    cleanText(vehicle.description, 160) ||
-    "Explore this used commercial vehicle from China. Contact Truck Finder for details and an export quotation.";
+  const isNewAerialPlatform =
+    String(vehicle.category || "").trim().toLowerCase() === "aerial work platforms" &&
+    String(vehicle.vehicle_condition || "").trim().toLowerCase() === "new";
+  let titleText = cleanText(vehicle.seo_title, 70) || (cleanText(vehicle.title, 180) + " | GoTruckFinder");
+  if (isNewAerialPlatform) {
+    titleText = titleText.replace(/\\bused\\b/gi, "New");
+    if (!/^(?:new|brand new)\\b/i.test(titleText)) titleText = "New " + titleText;
+  }
+  const title = cleanText(titleText, 70);
+  const descriptionText = cleanText(vehicle.meta_description, 320) ||
+    cleanText(vehicle.description, 320) ||
+    (isNewAerialPlatform
+      ? "New aerial work platform truck from China. Contact GoTruckFinder for specifications and export details."
+      : "Explore this used commercial vehicle from China. Contact Truck Finder for details and an export quotation.");
+  const description = cleanText(isNewAerialPlatform
+    ? (/\\bused\\b/i.test(descriptionText)
+      ? descriptionText.replace(/\\bused\\b/gi, "new")
+      : "New aerial work platform truck from China. " + descriptionText)
+    : descriptionText, 160);
   const imageAlt = cleanText(vehicle.image_alt, 180) || cleanText(vehicle.title, 180);
   // Use one canonical URL for both legacy and extensionless detail routes.
   const canonicalUrl = new URL("/vehicle-details", "https://gotruckfinder.com");
