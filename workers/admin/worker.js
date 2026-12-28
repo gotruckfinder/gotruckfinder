@@ -1531,6 +1531,13 @@ async function saveVehicle(event) {
     data.is_featured = form.elements.is_featured.checked;
     data.featured_order = Number(form.elements.featured_order.value || 1);
     const selectedCategory = form.elements.category.value;
+    if (selectedCategory === "Aerial Work Platforms") {
+      if (!["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
+        throw new Error("Please select whether this aerial work platform is New or Used.");
+      }
+    } else {
+      delete data.vehicle_condition;
+    }
     const generalSubtype = document.getElementById("generalSubtype");
     const truckCraneSubtype = document.getElementById("truckCraneSubtype");
     if (selectedCategory === "Truck Cranes") {
@@ -2279,6 +2286,9 @@ async function ensureVehicleColumns(db) {
       }
     }
   }
+  await db.prepare(
+    "UPDATE vehicles SET vehicle_condition = 'Used' WHERE category = 'Aerial Work Platforms' AND (vehicle_condition IS NULL OR TRIM(vehicle_condition) = '')"
+  ).run();
 }
 
 async function ensureVehicleImageColumns(db) {
@@ -3130,6 +3140,9 @@ async function handle(request, env) {
       }, 400);
     }
 
+    if (data.category === "Aerial Work Platforms" && !["New", "Used"].includes(String(data.vehicle_condition || "").trim())) {
+      return json({ error: "Select whether this aerial work platform is New or Used." }, 400);
+    }
     const status = data.status || "draft";
     if (!STATUSES.includes(status)) {
       return json({ error: "Invalid vehicle status" }, 400);
@@ -3534,6 +3547,11 @@ if (isImagesRoute && imageId !== null && method === "PATCH") {
         return json({ error: "Invalid vehicle status" }, 400);
       }
 
+      const finalCategory = data.category !== undefined ? data.category : vehicle.category;
+      const finalCondition = data.vehicle_condition !== undefined ? data.vehicle_condition : vehicle.vehicle_condition;
+      if (finalCategory === "Aerial Work Platforms" && !["New", "Used"].includes(String(finalCondition || "").trim())) {
+        return json({ error: "Select whether this aerial work platform is New or Used." }, 400);
+      }
       const fields = VEHICLE_FIELDS.filter(
         field => data[field] !== undefined
       );
