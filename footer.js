@@ -18,7 +18,7 @@
       <a class="gtf-social-link gtf-tiktok" href="https://www.tiktok.com/@findtruck" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.4v8.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.2 2 1.8 3.6 4.2 3.8v.8z"/></svg>
       </a>
-      <a class="gtf-social-link gtf-whatsapp" href="https://wa.me/8617362687151" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+      <a class="gtf-social-link gtf-whatsapp" href="https://wa.me/8613581390191" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5zM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21zm5.4-7.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2s-.8.9-.9 1.1-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6s-.7-1.6-1-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.4z"/></svg>
       </a>`;
     document.body.appendChild(dock);
@@ -133,7 +133,7 @@
           <section class="gtf-footer-col gtf-footer-contact">
             <h2>CONTACT US</h2>
             <a href="mailto:gotruckfinder@gmail.com">gotruckfinder@gmail.com</a>
-            <a href="https://wa.me/8617362687151" target="_blank" rel="noopener">WhatsApp: +86 173 6268 7151</a>
+            <a href="https://wa.me/8613581390191" target="_blank" rel="noopener">WhatsApp: +86 173 6268 7151</a>
             <p>No. 369, Naojiao Zone,<br>Suizhou City, Hubei Province,<br>China</p>
             <a class="gtf-footer-cta" href="https://gotruckfinder.com/#contact">GET A QUOTE</a>
           </section>
