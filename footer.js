@@ -133,7 +133,7 @@
           <section class="gtf-footer-col gtf-footer-contact">
             <h2>CONTACT US</h2>
             <a href="mailto:gotruckfinder@gmail.com">gotruckfinder@gmail.com</a>
-            <a href="https://wa.me/8613581390191" target="_blank" rel="noopener">WhatsApp: +86 173 6268 7151</a>
+            <a href="https://wa.me/8613581390191" target="_blank" rel="noopener">WhatsApp: +86 135 8139 0191</a>
             <p>No. 369, Naojiao Zone,<br>Suizhou City, Hubei Province,<br>China</p>
             <a class="gtf-footer-cta" href="https://gotruckfinder.com/#contact">GET A QUOTE</a>
           </section>
