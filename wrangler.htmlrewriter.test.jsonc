@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gotruckfinder-htmlrewriter-isolated-test",
+  "main": "tests/htmlrewriter/worker.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "preview_urls": false
+}
