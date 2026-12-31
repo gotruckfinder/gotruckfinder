@@ -65,7 +65,7 @@ async function sanitize(input) {
         }
       }
       if (tag === "a" && el.getAttribute("target") === "_blank") {
-        const rel = new Set((el.getAttribute("rel") || "").split(/\\s+/).filter(Boolean));
+        const rel = new Set((el.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
         rel.add("noopener");
         rel.add("noreferrer");
         el.setAttribute("rel", [...rel].join(" "));
@@ -96,7 +96,7 @@ async function runTests() {
   await test("dangerous elements and contents are removed",
     '<p>before</p><script>alert(1)</script><style>body{display:none}</style><iframe>frame-secret</iframe><object>object-secret</object><embed>embed-secret</embed><svg><text>svg-secret</text></svg><p>after</p>',
     [["safe text retained", s => has(s, "before") && has(s, "after")],
-     ["all dangerous payloads removed", s => !/alert\\(1\\)|display:none|frame-secret|object-secret|embed-secret|svg-secret/.test(s)] ]);
+     ["all dangerous payloads removed", s => !/alert\(1\)|display:none|frame-secret|object-secret|embed-secret|svg-secret/.test(s)] ]);
 
   await test("event attributes and unsafe protocols are removed",
     '<p onclick="evil()">Text</p><img src="https://images.gotruckfinder.com/vehicles/content/descriptions/a.jpg" onerror="evil()" style="x"><a href="javascript:alert(1)" onclick="evil()">bad link</a><a href="https://example.com/good" target="_blank">good link</a>',
@@ -113,7 +113,7 @@ async function runTests() {
   await test("comments and void elements",
     '<!--comment--><p>Text<br><img src="https://images.gotruckfinder.com/vehicles/content/descriptions/a.jpg" alt="A"></p>',
     [["comment removed by serialization", s => !has(s, "comment")],
-     ["br retained", s => /<br\\s*\\/?\s*>/.test(s)],
+     ["br retained", s => /<br\s*\/?\s*>/.test(s)],
      ["img retained", s => has(s, "<img")]]);
 
   const results = {
