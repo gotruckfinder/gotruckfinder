@@ -38,45 +38,51 @@ function safeImage(value) {
 }
 
 async function sanitize(input) {
-  const rewriter = new HTMLRewriter().on("*", {
-    element(el) {
-      const tag = el.tagName.toLowerCase();
-      if (DROP_CONTENT_TAGS.has(tag)) {
-        el.remove();
-        return;
-      }
-      if (!ALLOWED_TAGS.has(tag)) {
-        el.removeAndKeepContent();
-        return;
-      }
-      const allowed = ATTRS[tag] || new Set();
-      for (const [name, value] of [...el.attributes]) {
-        const n = name.toLowerCase();
-        if (!allowed.has(n)) {
-          el.removeAttribute(name);
-          continue;
-        }
-        if (tag === "a" && n === "href" && !safeHref(value)) {
-          el.removeAttribute("href");
-        }
-        if (tag === "img" && n === "src" && !safeImage(value)) {
+  const rewriter = new HTMLRewriter()
+    .on("*", {
+      element(el) {
+        const tag = el.tagName.toLowerCase();
+        if (DROP_CONTENT_TAGS.has(tag)) {
           el.remove();
           return;
         }
+        if (!ALLOWED_TAGS.has(tag)) {
+          el.removeAndKeepContent();
+          return;
+        }
+        const allowed = ATTRS[tag] || new Set();
+        for (const [name, value] of [...el.attributes]) {
+          const n = name.toLowerCase();
+          if (!allowed.has(n)) {
+            el.removeAttribute(name);
+            continue;
+          }
+          if (tag === "a" && n === "href" && !safeHref(value)) {
+            el.removeAttribute("href");
+          }
+          if (tag === "img" && n === "src" && !safeImage(value)) {
+            el.remove();
+            return;
+          }
+        }
+        if (tag === "a" && el.getAttribute("target") === "_blank") {
+          const rel = new Set((el.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
+          rel.add("noopener");
+          rel.add("noreferrer");
+          el.setAttribute("rel", [...rel].join(" "));
+        }
       }
-      if (tag === "a" && el.getAttribute("target") === "_blank") {
-        const rel = new Set((el.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
-        rel.add("noopener");
-        rel.add("noreferrer");
-        el.setAttribute("rel", [...rel].join(" "));
+    })
+    .onDocument({
+      comments(comment) {
+        comment.remove();
       }
-    }
-  }).transform(new Response(input, { headers: { "content-type": "text/html; charset=utf-8" } }));
+    })
+    .transform(new Response(input, { headers: { "content-type": "text/html; charset=utf-8" } }));
   return await rewriter.text();
 }
 
 function has(s, part) { return s.includes(part); }
-function count(s, re) { return [...s.matchAll(re)].length; }
 
 async function runTests() {
   const cases = [];
@@ -94,9 +100,10 @@ async function runTests() {
      ["unknown wrappers removed", s => !/message-content|response-element|section/.test(s)] ]);
 
   await test("dangerous elements and contents are removed",
-    '<p>before</p><script>alert(1)</script><style>body{display:none}</style><iframe>frame-secret</iframe><object>object-secret</object><embed>embed-secret</embed><svg><text>svg-secret</text></svg><p>after</p>',
+    '<p>before</p><script>alert(1)</script><style>body{display:none}</style><iframe>frame-secret</iframe><object>object-secret</object><embed src="https://evil.example/payload"><svg><text>svg-secret</text></svg><p>after</p>',
     [["safe text retained", s => has(s, "before") && has(s, "after")],
-     ["all dangerous payloads removed", s => !/alert\(1\)|display:none|frame-secret|object-secret|embed-secret|svg-secret/.test(s)] ]);
+     ["dangerous element contents removed", s => !/alert\(1\)|display:none|frame-secret|object-secret|svg-secret/.test(s)],
+     ["void embed element removed", s => !/<embed\b/i.test(s)] ]);
 
   await test("event attributes and unsafe protocols are removed",
     '<p onclick="evil()">Text</p><img src="https://images.gotruckfinder.com/vehicles/content/descriptions/a.jpg" onerror="evil()" style="x"><a href="javascript:alert(1)" onclick="evil()">bad link</a><a href="https://example.com/good" target="_blank">good link</a>',
@@ -112,9 +119,9 @@ async function runTests() {
 
   await test("comments and void elements",
     '<!--comment--><p>Text<br><img src="https://images.gotruckfinder.com/vehicles/content/descriptions/a.jpg" alt="A"></p>',
-    [["comment removed by serialization", s => !has(s, "comment")],
+    [["comment removed", s => !has(s, "comment")],
      ["br retained", s => /<br\s*\/?\s*>/.test(s)],
-     ["img retained", s => has(s, "<img")]]);
+     ["img retained", s => has(s, "<img")] ]);
 
   const results = {
     runtime: "Cloudflare Workers / workerd (wrangler dev test worker)",
