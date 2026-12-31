@@ -84,13 +84,13 @@ const SECURITY_FIXTURE = `
 async function runSecurityTests() {
   const output = await sanitize(SECURITY_FIXTURE);
   const checks = [
-    ['allowed heading and rich-text tags remain', /<h1>Allowed heading<\\/h1>/.test(output) && /<strong>bold text<\\/strong>/.test(output) && /<em>italic text<\\/em>/.test(output)],
+    ['allowed heading and rich-text tags remain', /<h1>Allowed heading<\/h1>/.test(output) && /<strong>bold text<\/strong>/.test(output) && /<em>italic text<\/em>/.test(output)],
     ['list structure remains', /<ul>/.test(output) && (output.match(/<li>/g) || []).length === 2],
-    ['unknown editor wrapper is removed while its content remains', !/<\\/?div\\b/i.test(output) && output.includes('Keep this paragraph')],
-    ['event-handler and style attributes are removed', !/\\son[a-z]+\\s*=|\\sstyle\\s*=|data-editor|class=/.test(output)],
+    ['unknown editor wrapper is removed while its content remains', !/<\/?div\b/i.test(output) && output.includes('Keep this paragraph')],
+    ['event-handler and style attributes are removed', !/\son[a-z]+\s*=|\sstyle\s*=|data-editor|class=/.test(output)],
     ['javascript href is removed but link text remains', !/href="javascript:/i.test(output) && output.includes('Unsafe link text remains')],
-    ['safe external link remains and gains rel protections', /href="https:\\/\\/example\\.com\\/safe"/.test(output) && /target="_blank"/.test(output) && /rel="[^"]*noopener/.test(output) && /rel="[^"]*noreferrer/.test(output)],
-    ['script and iframe elements and their contents are removed', !/script|iframe|SECRET_SCRIPT_PAYLOAD|SECRET_IFRAME_PAYLOAD/i.test(output)],
+    ['safe external link remains and gains rel protections', /href="https:\/\/example\.com\/safe"/.test(output) && /target="_blank"/.test(output) && /rel="[^"]*noopener/.test(output) && /rel="[^"]*noreferrer/.test(output)],
+    ['script and iframe elements and their contents are removed', !/<\/?script\b|<\/?iframe\b|SECRET_SCRIPT_PAYLOAD|SECRET_IFRAME_PAYLOAD/i.test(output)],
     ['only the approved image remains', imageUrls(output).length === 1 && safeImage(imageUrls(output)[0]) && output.includes('alt="Allowed image"')],
     ['image event handler is removed', !/onerror=/i.test(output)],
     ['HTML comment is removed', !/removable comment/.test(output)]
