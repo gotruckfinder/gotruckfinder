@@ -34,13 +34,14 @@ export async function onRequest(context) {
 
   let vehicles;
   let videos;
+  let news = [];
   let buyingGuides = [];
   try {
     if (!context.env?.DB) {
       throw new Error("Pages D1 binding DB is unavailable");
     }
 
-    const [vehicleResult, videoResult] = await Promise.all([
+    const [vehicleResult, videoResult, newsResult] = await Promise.all([
       context.env.DB.prepare(
         `SELECT vehicle_code, updated_at
          FROM vehicles
@@ -54,11 +55,19 @@ export async function onRequest(context) {
          WHERE content_type = 'video' AND status = 'published'
          ORDER BY published_at DESC, created_at DESC
          LIMIT 500`
+      ).all(),
+      context.env.DB.prepare(
+        `SELECT slug, published_at
+         FROM site_content
+         WHERE content_type = 'news' AND status = 'published'
+         ORDER BY published_at DESC, created_at DESC
+         LIMIT 500`
       ).all()
     ]);
 
     vehicles = vehicleResult.results || [];
     videos = videoResult.results || [];
+    news = newsResult.results || [];
     // Buying Guides is independent: its absence must not break the sitemap.
     try {
       const guideResult = await context.env.DB.prepare(
@@ -118,6 +127,17 @@ export async function onRequest(context) {
       seen.add(url);
       const lastmod = video.published_at ? String(video.published_at).slice(0, 10) : "";
       urls.push({ loc: url, ...( /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? { lastmod } : {} ) });
+    }
+  }
+
+  for (const article of news) {
+    const slug = String(article?.slug || "").trim();
+    if (!/^[A-Za-z0-9-]{1,180}$/.test(slug)) continue;
+    const url = SITE_ORIGIN + "/news-detail?slug=" + encodeURIComponent(slug);
+    if (!seen.has(url)) {
+      seen.add(url);
+      const lastmod = article.published_at ? String(article.published_at).slice(0, 10) : "";
+      urls.push({ loc: url, ...( /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod) ? { lastmod } : {} ) });
     }
   }
 
