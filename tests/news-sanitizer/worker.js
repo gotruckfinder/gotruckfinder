@@ -67,6 +67,40 @@ function normalizedText(html) {
     .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>');
 }
 
+const SECURITY_FIXTURE = `
+<div class="editor-wrapper" data-editor="true">
+  <h1>Allowed heading</h1>
+  <p onclick="alert(1)" style="color:red">Keep this paragraph with <strong>bold text</strong> and <em>italic text</em>.</p>
+  <p><a href="javascript:alert(1)" onclick="alert(2)">Unsafe link text remains</a></p>
+  <p><a href="https://example.com/safe" target="_blank">Safe external link</a></p>
+  <ul><li>First item</li><li>Second item</li></ul>
+  <script>SECRET_SCRIPT_PAYLOAD</script>
+  <iframe src="https://evil.example/frame">SECRET_IFRAME_PAYLOAD</iframe>
+  <img src="https://images.gotruckfinder.com/vehicles/content/descriptions/security-test.jpg" alt="Allowed image" onerror="alert(3)">
+  <img src="https://evil.example/bad.jpg" alt="Blocked image">
+  <!-- removable comment -->
+</div>`;
+
+async function runSecurityTests() {
+  const output = await sanitize(SECURITY_FIXTURE);
+  const checks = [
+    ['allowed heading and rich-text tags remain', /<h1>Allowed heading<\\/h1>/.test(output) && /<strong>bold text<\\/strong>/.test(output) && /<em>italic text<\\/em>/.test(output)],
+    ['list structure remains', /<ul>/.test(output) && (output.match(/<li>/g) || []).length === 2],
+    ['unknown editor wrapper is removed while its content remains', !/<\\/?div\\b/i.test(output) && output.includes('Keep this paragraph')],
+    ['event-handler and style attributes are removed', !/\\son[a-z]+\\s*=|\\sstyle\\s*=|data-editor|class=/.test(output)],
+    ['javascript href is removed but link text remains', !/href="javascript:/i.test(output) && output.includes('Unsafe link text remains')],
+    ['safe external link remains and gains rel protections', /href="https:\\/\\/example\\.com\\/safe"/.test(output) && /target="_blank"/.test(output) && /rel="[^"]*noopener/.test(output) && /rel="[^"]*noreferrer/.test(output)],
+    ['script and iframe elements and their contents are removed', !/script|iframe|SECRET_SCRIPT_PAYLOAD|SECRET_IFRAME_PAYLOAD/i.test(output)],
+    ['only the approved image remains', imageUrls(output).length === 1 && safeImage(imageUrls(output)[0]) && output.includes('alt="Allowed image"')],
+    ['image event handler is removed', !/onerror=/i.test(output)],
+    ['HTML comment is removed', !/removable comment/.test(output)]
+  ];
+  const failures = checks.filter(([, pass]) => !pass).map(([label]) => label);
+  return { name: 'synthetic-security-and-structure', pass: failures.length === 0, failures,
+    check_count: checks.length, passed_checks: checks.length - failures.length,
+    output_length: countCodePoints(output), output_preview: textContent(output).slice(0, 180) };
+}
+
 async function runTests() {
   const cases = [];
   for (const fixture of NEWS_FIXTURES) {
@@ -107,9 +141,12 @@ async function runTests() {
       expected_images: expectedImages.length, actual_images: actualImages.length,
       output_length: countCodePoints(output), output_preview: textContent(output).slice(0, 180) });
   }
+  const securityCase = await runSecurityTests();
+  const allCases = [...cases, securityCase];
   const result = { runtime: 'Cloudflare Workers / workerd (local isolated test worker)',
-    fixture_count: NEWS_FIXTURES.length, passed: cases.filter(x => x.pass).length,
-    failed: cases.filter(x => !x.pass).length, cases };
+    fixture_count: NEWS_FIXTURES.length, security_fixture_count: 1,
+    passed: allCases.filter(x => x.pass).length,
+    failed: allCases.filter(x => !x.pass).length, cases: allCases };
   return new Response(JSON.stringify(result, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
 }
 export default { async fetch(request) {
