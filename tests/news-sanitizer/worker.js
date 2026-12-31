@@ -62,6 +62,10 @@ function textContent(html) {
     .replace(/\s+/g, ' ').trim();
 }
 function countCodePoints(value) { return Array.from(value).length; }
+function normalizedText(html) {
+  return textContent(html).replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>');
+}
 
 async function runTests() {
   const cases = [];
@@ -72,6 +76,7 @@ async function runTests() {
     const checks = [
       ['source body length matches D1 LENGTH', countCodePoints(fixture.body) === fixture.body_length],
       ['sanitized body is not empty', output.trim().length > 0],
+      ['article text is preserved', normalizedText(output) === normalizedText(fixture.body)],
       ['all expected images remain in original order', JSON.stringify(actualImages) === JSON.stringify(expectedImages)],
       ['no disallowed image host remains', actualImages.every(url => safeImage(url))]
     ];
